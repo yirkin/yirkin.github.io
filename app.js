@@ -615,7 +615,7 @@ Object.entries({'bench press (smith machine)':'0FBF7195','bench press (barbell)'
   // Kadir'in Hevy rutininden (diyetisyen/bilgi-bankasi/hareketler/ham/hevy-katalog-ve-rutinler.json).
   'front raise (dumbbell)':'8293E554'}).forEach(([k,v])=>{if(!HEVY_EXERCISE[k])HEVY_EXERCISE[k]=v;});
 // Programlayıcı'nın kilo artırma kuralının kısa hâli (diyetisyen/plan/haftalik-program-5-gun.md, 4.0).
-const ALT_RULE='Kilo artırma: Bütün setler aynı kiloda ve hepsinde aralığın üst sınırı = tam seans. İki ayrı haftada üst üste tam → merdivende bir basamak yukarı, yeni kiloda alt sınırdan başla. İki seansta da bir set alt sınırın altında kaldıysa → bir basamak aşağı. Kilo bitti ya da kademe çok büyükse aynı kiloyla tempo (3 sn indir, altta 1 sn bekle), nota "tempo" yaz. Alternatifle yapılan seans bu hesaba girmez.';
+const ALT_RULE='Kilo artırma: Bütün setlerde üst tekrar 2 ayrı haftada tutunca bir kademe artır, yeni kiloda alt tekrardan başla. Sonraki kilo yoksa önce tempo (3 sn indir, altta 1 sn bekle), sonra merdivende bir sonraki ekipman. İki seansta da bir set alt tekrarın altında kaldıysa bir kademe azalt. Alternatifle yapılan seans bu hesaba girmez.';
 const alt=(ad,ekipman,ne)=>({ad,ekipman,ne});
 // 3.0 listeleri (Spor Takipçisi'nin yazdığı, 29.11.2026). 3.0 sürümü seçilirse görünür; aynı adlı 4.0 listeleri aşağıda bunların yerine geçer.
 const EX_ALT={
@@ -745,6 +745,20 @@ Object.assign(EX_ALT,{
   'behind the back reverse wrist curl (cable)':{alternatifler:[alt('Reverse Wrist Curl (Dumbbell)','Dambıl','Kablo dolu'),alt('Seated Wrist Extension (Barbell)','Hazır bar','Hazır bar 10 kg')],
     merdiven:['Kablo: pim pim artır','Tempo']}
 });
+// Panelde merdiven: Programlayıcı'nın hareket başına tek satırı (01-spor/programlar/calisma/4.0-panel-metinleri.md).
+Object.entries({'bench press (smith machine)':'Smith üst basamak · tekrar → +plaka → tempo · Smith doluysa Floor Press (Barbell)',
+  'incline bench press (smith machine)':'15 kg dambıl yetmez, Smith\'ten başla · tekrar → +plaka → tempo','cable fly crossovers':'Kablo pim → tempo · kablo doluysa 15 kg dambıl fly',
+  'lateral raise (dumbbell)':'Dambıl → 15 kg\'da tempo → kablo lateral','skullcrusher (barbell)':'Z bar 20 → 30 → 40 → 50 · kademe büyük: önce 10 tekrar, sonra tempo · dirsek rahatsızsa tek dambıl',
+  'triceps pushdown':'Kablo pim → tempo → tek kol','cable crunch':'Kablo pim → tempo','lat pulldown (cable)':'Kablo pim → tempo → kablo yetmezse tek kol pulldown',
+  'bent over row (barbell)':'Plakalı bar 40 → 90 (+10) → Smith row · bel yorulursa Smith','seated cable row - v grip (cable)':'Kablo pim → tempo → tek kol cable row',
+  'seated incline hammer curl (dumbbell)':'Dambıl → 15 kg\'da tempo → kablo hammer','ez bar biceps curl':'Z bar 20 → 30 → 40 · kademe büyük: önce tekrar, sonra tempo → kablo curl',
+  'reverse curl (cable)':'Kablo pim → tempo','behind the back wrist curl (cable)':'Kablo pim → tempo','overhead press (smith machine)':'15 kg dambıl yetmez, Smith\'ten başla · tekrar → +plaka → tempo',
+  'single arm lateral raise (cable)':'Kablo pim → tempo · kablo doluysa dambıl lateral','front raise (cable)':'Kablo pim → tempo · kablo doluysa dambıl front raise (Kadir\'in orijinali)',
+  'face pull':'Kablo pim → tempo · yavaş çek, savurma','low cable fly crossovers':'Kablo pim → tempo · kablo doluysa incline dambıl fly','shrug (barbell)':'Plakalı bar 60 → 90 (+10) → Smith shrug',
+  'triceps rope pushdown':'Kablo pim → tempo → tek kol','overhead triceps extension (cable)':'Kablo pim → tempo → tek kol dambıl extension',
+  'lat pulldown - close grip (cable)':'Kablo pim → tempo → tek kol pulldown','chest supported incline row (dumbbell)':'Dambıl → 15 kg\'da üstte 2 sn bekle → geniş tutuş cable row',
+  'romanian deadlift (barbell)':'Plakalı bar 60 → 90 (+10) → Smith RDL · tükeniş yok','bulgarian split squat (dumbbell)':'2 × 10 → 2 × 15 → tempo → Smith squat',
+  'behind the back reverse wrist curl (cable)':'Kablo pim → tempo'}).forEach(([k,v])=>{if(EX_ALT[k])EX_ALT[k].merdiven=[v];});
 // Adla bulunamazsa aynı Hevy kimliğini taşıyan tek hareketin listesi (eski adlar: Cable Cross → Cable Fly Crossovers gibi).
 const EX_ALT_BY_ID=(()=>{const seen=new Map();for(const k of Object.keys(EX_ALT)){const id=HEVY_EXERCISE[k];if(!id)continue;seen.set(id,seen.has(id)?null:k);}return seen;})();
 function exAlternatives(name) {
@@ -1535,7 +1549,7 @@ async function offlineStatus() {
     if(reg?.installing) return 'Çevrimdışı dosyalar hazırlanıyor. Biraz sonra bu bölümü yeniden kontrol et.';
     if(reg?.waiting) return 'Yeni sürüm hazır. Güncellemeyi uygula düğmesine basabilirsin.';
     if(!reg?.active || !navigator.serviceWorker.controller) return 'Çevrimdışı henüz hazır değil. İlk kurulumdan sonra bu adresi yeniden aç.';
-    const keys=await caches.keys(), names=keys.filter(k=>k==='spor-pwa-v5-0-3f9b4c9c9a');
+    const keys=await caches.keys(), names=keys.filter(k=>k==='spor-pwa-v5-0-0ce54dc44f');
     const required=['/','/app.js','/styles.css','/data/telegram-workouts.json','/manifest.webmanifest','/icons/apple-touch-icon.png','/icons/icon-192.png','/icons/icon-512.png'];
     for(const name of names) {const cache=await caches.open(name);const hit=await Promise.all(required.map(p=>cache.match(p)));if(hit.every(r=>r?.ok))return 'Çevrimdışı hazır: uygulama dosyaları önbellekte. Verilerin bu cihazda saklanır.';}
     return 'Çevrimdışı henüz hazır değil; uygulama dosyalarının önbelleği tamamlanmamış.';
