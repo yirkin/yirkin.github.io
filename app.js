@@ -382,6 +382,8 @@ function reconcileDraft(d,type) {
   d.programKey=programKey(type);
   stampPlan(d,!filled);
 }
+const MACHINE_LEG_ID='variant-bacak-makineli-2026-11-26';
+const MACHINE_LEG=[['Hack Squat','3x6-8 RIR 2'],['Yatay Leg Press','3x10 RIR 1-2'],['Oturarak Leg Curl','3x8-12 RIR 0-1 son set failure'],['Smith RDL','3x8-10 RIR 2'],['Leg Extension','3x10-12 RIR 0-1 son set failure'],['Hip Adduction','2x12-15 RIR 0-1']];
 function initializePrograms() {
   state.variantLibraries ||= {};
   for (const type of TYPES) {
@@ -405,6 +407,13 @@ function initializePrograms() {
       state.programs[type]=materialize(reference);
       if(!same)changed.add(type);
     }
+  }
+  // 27.11.2026: makineli bacak programı (diyetisyen/plan/bacak-programi.md) bir kere eklenir ve varsayılan olur.
+  const leg=state.variantLibraries.Bacak;
+  if(leg && typeof SKIP_LEG_MIGRATION==='undefined' && !leg.variants.some(v=>v.id===MACHINE_LEG_ID)) {
+    const entries=MACHINE_LEG.map(([name,target],i)=>entryIdentity('Bacak',{id:`bacak-makineli-${i+1}`,name,target,targetSets:parseTarget(target).totalSets}));
+    leg.variants.push({id:MACHINE_LEG_ID,name:'Bacak 2.0 · makineli',source:sourceMetadata(),entries});
+    leg.selectedId=MACHINE_LEG_ID;state.programs.Bacak=materialize(entries);programs=state.programs;changed.add('Bacak');
   }
   for (const d of Object.values(state.drafts)) {
     if (d.programKey==null) {
@@ -508,8 +517,8 @@ function render() {
   if (view==='home') { $('#previous').hidden=true; return; }
   $('#cards').innerHTML = draft().exercises.map((e,i) => {
     const target=exerciseTarget(e), parsed=parseTarget(target);
-    const hv=hevyId(e.name), hevyURL=hv?`https://hevy.com/exercise/${hv}`:'', photo=hv && selectedType==='Bacak';
-    return `<section class="card ${exerciseOrigin(e)==="reference"?"":"personal-movement"}" data-card="${i}"><div class="card-head"><button class="handle" aria-label="${escapeHTML(e.name)} sırasını sürükleyerek değiştir">⠿</button>${photo?`<a class="ex-thumb" href="${hevyURL}" target="_blank" rel="noopener" aria-label="${escapeHTML(e.name)}: Hevy'de hareketi aç"><img src="data/hareket/${hv}-0.jpg" alt="" loading="lazy"><img src="data/hareket/${hv}-1.jpg" alt="" loading="lazy"></a>`:''}<div class="card-title"><h2>${escapeHTML(e.name)}</h2><small class="origin-label">${originLabel(exerciseOrigin(e),(e.planSnapshot || activeVariant(selectedType))?.source.status)}${hv?` · <a class="hevy-link" href="${hevyURL}" target="_blank" rel="noopener">Hevy ↗</a>`:''}</small>${target?`<p class="target-summary">${escapeHTML(parsed?.summary || target)}</p>`:''}</div><details class="menu"><summary aria-label="Hareket işlemleri">⋯</summary><div class="actions"><button data-action="up">Yukarı taşı</button><button data-action="down">Aşağı taşı</button><button data-action="history">Geçmiş</button><button data-action="remove">Bugünden çıkar</button></div></details></div><div class="rows">${e.sets.map((s,j)=>rowHTML(e,s,j,parsed)).join('')}</div><div class="card-foot"><button class="add-row" data-action="add-row">+ satır</button>${lastSets(e.id)?.sets.some(Boolean)?`<button class="add-row fill-last" data-action="fill-last" aria-label="${escapeHTML(e.name)} boş satırlarını geçen seferki gibi doldur">↺ geçen seferki</button>`:''}</div></section>`;
+    const hv=hevyId(e.name), hevyURL=hv?`https://hevy.com/exercise/${hv}`:'', guide=selectedType==='Bacak'?exGuide(e.name):null, photo=hv && selectedType==='Bacak' && !guide;
+    return `<section class="card ${exerciseOrigin(e)==="reference"?"":"personal-movement"}" data-card="${i}"><div class="card-head"><button class="handle" aria-label="${escapeHTML(e.name)} sırasını sürükleyerek değiştir">⠿</button>${photo?`<a class="ex-thumb" href="${hevyURL}" target="_blank" rel="noopener" aria-label="${escapeHTML(e.name)}: Hevy'de hareketi aç"><img src="data/hareket/${hv}-0.jpg" alt="" loading="lazy"><img src="data/hareket/${hv}-1.jpg" alt="" loading="lazy"></a>`:''}${guide?`<button class="ex-thumb ex-anim" data-action="guide" aria-label="${escapeHTML(e.name)}: nasıl yapılır, hangi kaslar">${exAnimSVG(guide,'thumb-svg')}</button>`:''}<div class="card-title"><h2>${escapeHTML(e.name)}</h2><small class="origin-label">${originLabel(exerciseOrigin(e),(e.planSnapshot || activeVariant(selectedType))?.source.status)}${hv?` · <a class="hevy-link" href="${hevyURL}" target="_blank" rel="noopener">Hevy ↗</a>`:''}</small>${target?`<p class="target-summary">${escapeHTML(parsed?.summary || target)}</p>`:''}</div><details class="menu"><summary aria-label="Hareket işlemleri">⋯</summary><div class="actions"><button data-action="up">Yukarı taşı</button><button data-action="down">Aşağı taşı</button><button data-action="history">Geçmiş</button><button data-action="remove">Bugünden çıkar</button></div></details></div><div class="rows">${e.sets.map((s,j)=>rowHTML(e,s,j,parsed)).join('')}</div><div class="card-foot"><button class="add-row" data-action="add-row">+ satır</button>${lastSets(e.id)?.sets.some(Boolean)?`<button class="add-row fill-last" data-action="fill-last" aria-label="${escapeHTML(e.name)} boş satırlarını geçen seferki gibi doldur">↺ geçen seferki</button>`:''}</div></section>`;
   }).join('');
   document.querySelectorAll('textarea').forEach(resize);
   renderExtras(); renderReminders();
@@ -747,6 +756,7 @@ function bindEvents() {
     if (ensureDay()) return;
     const card=button.closest('.card'), i=Number(card.dataset.card), e=draft().exercises[i];
     const action=button.dataset.action;
+    if (action==='guide') { openExerciseGuide(e); return; }
     if (action==='reference') {
       // Tapping a history bubble writes that value into its own row; "Geri al" restores the old text.
       const text=button.dataset.text, input=text && text!=='—'?button.closest('.row')?.querySelector?.('textarea[data-index]'):null;
@@ -1136,7 +1146,7 @@ async function offlineStatus() {
     if(reg?.installing) return 'Çevrimdışı dosyalar hazırlanıyor. Biraz sonra bu bölümü yeniden kontrol et.';
     if(reg?.waiting) return 'Yeni sürüm hazır. Güncellemeyi uygula düğmesine basabilirsin.';
     if(!reg?.active || !navigator.serviceWorker.controller) return 'Çevrimdışı henüz hazır değil. İlk kurulumdan sonra bu adresi yeniden aç.';
-    const keys=await caches.keys(), names=keys.filter(k=>k==='spor-pwa-v5-0');
+    const keys=await caches.keys(), names=keys.filter(k=>k==='spor-pwa-v5-0-2c749a28f1');
     const required=['/','/app.js','/styles.css','/data/telegram-workouts.json','/manifest.webmanifest','/icons/apple-touch-icon.png','/icons/icon-192.png','/icons/icon-512.png'];
     for(const name of names) {const cache=await caches.open(name);const hit=await Promise.all(required.map(p=>cache.match(p)));if(hit.every(r=>r?.ok))return 'Çevrimdışı hazır: uygulama dosyaları önbellekte. Verilerin bu cihazda saklanır.';}
     return 'Çevrimdışı henüz hazır değil; uygulama dosyalarının önbelleği tamamlanmamış.';
@@ -1343,6 +1353,190 @@ async function init() {
   const resume=readUI();if(resume){selectedType=resume.type;view=resume.view;}
   initializePrograms(); bindEvents(); render(); archivePriorDays(localDate(),true);scheduleMidnight(); if(resume)restoreUIPosition(resume); setupPWA(); startCloud(); paintRest();
   if(seedError && !storageBlocked)notify(seedError);
+}
+// ---- Hareket rehberi ve animasyonlar (27.11.2026) ----
+// Çizimler bu kodla üretilir, Hevy'nin videoları kopyalanmaz. Kas bilgisi: diyetisyen/arastirma/bacak/hareketler.json
+// Ana/yardımcı kaslar Hevy'nin hareket sayfalarından (28.11.2026); araştırmanın farklı dediği yer 'not'ta. İpuçları: diyetisyen/plan/bacak-programi.md.
+const MUSCLE_TR={quad:'Ön bacak (quadriceps)',rectus_femoris:'Rectus femoris (ön bacağın ortası)',hamstring:'Arka bacak (hamstring)',glute_max:'Kalça (gluteus maximus)',adductor:'İç bacak (adductor)',erector:'Bel (erector spinae)',core:'Karın (core)',gastrocnemius:'Baldır (gastrocnemius)',upper_back:'Üst sırt (trapez, rhomboid)',lats:'Kanat (latissimus dorsi)'};
+const EX_GUIDE={
+  '1E42FD5F':{anim:'hack',ana:['quad'],yardimci:['glute_max','hamstring'],not:'Araştırmaya göre iç bacak (adductor) da yardım eder, derin inişte kalça daha çok çalışır.',ozet:'Makinede squat. Ön bacağı en güvenli şekilde ağır yükler; sırt pede yaslı olduğu için bel az yorulur.',
+    adimlar:['Sırtını ve kalçanı pede yasla, omuzlar pedlerin altında.','Ayaklar omuz genişliğinde, platformun ortasında, burunlar hafif dışa.','Kilidi aç, karnını sık ve dizleri bükerek 2-3 saniyede in.','Paralel ya da biraz altına kadar in; diz parmak ucunu geçebilir.','Topuk ve ayak ortasından iterek kalk, tepede dizi kilitleme.'],
+    hatalar:['Kalçanın pedden kalkması','Yarım tekrar yapmak','Dizlerin içe çökmesi'],isinma:'2 ısınma seti: boş kızak ×10, sonra çalışma kilosunun ~%60\'ı ×5.'},
+  '0EB695C9':{anim:'press',ana:['quad'],yardimci:['hamstring','glute_max'],not:'Araştırma kalçayı da ana kas sayıyor, iç bacak da yardım ediyor. En aşağı indikçe kalça daha çok çalışır.',ozet:'Oturarak leg press. Ön bacak ve kalçayı beli yormadan çalıştırır.',
+    adimlar:['Otur, sırtını ve başını arkalığa yasla.','Ayaklar platformda omuz genişliğinde.','Tutamakları tut, kilidi aç.','Platformu kontrollü bırak, en aşağıya kadar in.','Dizler ayak yönünde, topuklar basılı; dizi kilitlemeden it.'],
+    hatalar:['Kuyruk sokumunun koltuktan kalkması','Dizi içe çökertmek','Yarım tekrar ve fazla kilo'],isinma:'1 ısınma seti.'},
+  '11A123F3':{anim:'curl',ana:['hamstring'],yardimci:['gastrocnemius'],not:'Baldır sadece dizi bükerken yardım eder; ayrı baldır hareketi yapmana gerek yok.',ozet:'Oturarak leg curl. Arka bacağı yatarak yapılan curl\'den daha çok büyüttüğü gösterildi (Maeo 2021).',
+    adimlar:['Sırtını arkalığa yasla, üst bacak pedi uyluğu sıkıca bastırsın.','Ped ayak bileğinin hemen üstünde, diz makinenin ekseninde.','Ayak uçlarını kendine doğru çek ve topukları aşağı-geriye çek.','Altta arka bacağı 1 saniye sık.','Pedi 2-3 saniyede tam uzanana kadar geri bırak, en uzun noktada esne.'],
+    hatalar:['Kalçayı koltuktan kaldırmak','Yarım hareket ve hızlı bırakmak','Beli çukurlaştırmak'],isinma:'1 ısınma seti. Son set tükenişe kadar.'},
+  '0B9B92BA':{anim:'rdl',ana:['hamstring'],yardimci:['glute_max','erector','upper_back','lats'],not:'Araştırma kalçayı da ana kas sayıyor. Üst sırt ve kanat barı vücuda yakın tutmak için sabit kasılır, bel düz kalsın diye bel kasları çalışır.',ozet:'Smith makinesinde Romanian deadlift. Kalçadan eğilerek arka bacağın uzun kısmını ve kalçayı çalıştırır.',
+    adimlar:['Barı kalça hizasında tut, dizler hafif bükük.','Karnını sık, belini düz tut.','Kalçanı geriye sürerek barı bacağına yakın indir.','Arka bacakta gerilme gelince dur; yere kadar inme.','Kalçanı öne iterek kalk, tepede kalçanı sık.'],
+    hatalar:['Beli yuvarlamak','Dizleri büküp squat\'a çevirmek','Barı bacaktan uzaklaştırmak'],isinma:'1 ısınma seti. Tükenişe gitme, 2 tekrar cepte kalsın.'},
+  '75A4F6C4':{anim:'ext',ana:['quad'],yardimci:[],not:'Ön bacağın en çok ortadaki rectus femoris kısmını çalıştırır; squat ve leg press bu kısmı az çalıştırır.',ozet:'Leg extension. Squat ve leg press\'in az çalıştırdığı rectus femoris\'i (ön bacağın ortası) iyi çalıştırır.',
+    adimlar:['Sırtını arkalığa yasla; sırtlığı biraz geri yatırırsan rectus femoris daha çok gerilir.','Diz makinenin ekseninde, ped ayak bileğinin hemen üstünde.','Ayak uçları karşıya bakarken dizini düz olana kadar aç.','Tepede 1 saniye sık.','Pedi 2-3 saniyede tam bükülene kadar bırak.'],
+    hatalar:['Ağırlığı fırlatmak','Kalçayı koltuktan kaldırmak','Yarım hareket'],isinma:'1 ısınma seti. Son set tükenişe kadar.'},
+  '8BEBFED6':{anim:'add',ana:['adductor'],yardimci:[],not:'Tenisteki yan adımlarda kasığı korumaya yardım eder.',ozet:'Hip adduction makinesi. İç bacağı çalıştırır; tenisteki yan hareketlerde kasık için iyi.',
+    adimlar:['Makineye otur, sırtını arkalığa yasla.','Dizlerin iç tarafını pedlere koy, rahat açabildiğin en geniş açıdan başla.','Gövdeni sabit tutup bacaklarını birbirine doğru sık.','İçte 1 saniye bekle.','Yavaşça geri aç.'],
+    hatalar:['Pedleri çarpıp sekmek','Çok ağır yükle hareketi kısaltmak','Beli koltuktan ayırmak'],isinma:'Isınma seti gerekmez.'}
+};
+const exGuide = name => { const id=hevyId(name);return id && EX_GUIDE[id] ? {id,...EX_GUIDE[id]} : null; };
+const AL={shin:32,thigh:34,trunk:44,up:21,fore:19,foot:11}, ANIM_FRAMES=48, ANIM_DUR='4.4s';
+const C={bg:'#15171c',floor:'#2b2f37',mach:'#566070',machL:'#7d8796',body:'#b7bdc9',far:'#6c7482',prim:'#ff3b30',sec:'#ff9f0a',txt:'#c9ced6'};
+const MUSCLE_SHORT={quad:'Ön bacak',rectus_femoris:'Rectus femoris',hamstring:'Arka bacak',glute_max:'Kalça',adductor:'İç bacak',erector:'Bel',core:'Karın',gastrocnemius:'Baldır',upper_back:'Üst sırt',lats:'Kanat'};
+const vdir=a=>[Math.cos(a*Math.PI/180),Math.sin(a*Math.PI/180)];
+const vadd=(p,v,k=1)=>[p[0]+v[0]*k,p[1]+v[1]*k];
+const vrot=v=>[-v[1],v[0]];
+const vunit=(a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy) || 1;return [dx/d,dy/d];};
+const f1=n=>{const r=Math.round(n*10)/10;return (r===0?0:r).toString();};
+const pt=p=>f1(p[0])+' '+f1(p[1]);
+function mixPose(A,B,t) { const o={};for(const k in A)o[k]=Array.isArray(A[k])?A[k].map((v,i)=>v+(B[k][i]-v)*t):typeof A[k]==='number'?A[k]+(B[k]-A[k])*t:A[k];return o; }
+function solvePose(p) {
+  const hip=p.hip;let knee,ankle;
+  if(p.ankle){
+    ankle=p.ankle;const u=vunit(ankle,hip),d=Math.min(Math.hypot(hip[0]-ankle[0],hip[1]-ankle[1]),AL.shin+AL.thigh-.01);
+    const a=(AL.shin*AL.shin-AL.thigh*AL.thigh+d*d)/(2*d),h=Math.sqrt(Math.max(0,AL.shin*AL.shin-a*a));
+    knee=vadd(vadd(ankle,u,a),vrot(u),h);
+  } else { knee=vadd(hip,vdir(p.thigh),-AL.thigh);ankle=vadd(knee,vdir(p.shin),-AL.shin); }
+  const sh=vadd(hip,vdir(p.trunk),AL.trunk), neck=vadd(sh,vdir(p.trunk),5), head=vadd(sh,vdir(p.trunk),13), toe=vadd(ankle,vdir(p.foot),AL.foot);
+  let elbow,hand;
+  if(p.hand){hand=p.hand(sh);elbow=vadd([(sh[0]+hand[0])/2,(sh[1]+hand[1])/2],vrot(vunit(sh,hand)),-1.5);}
+  else {elbow=vadd(sh,vdir(p.up),AL.up);hand=vadd(elbow,vdir(p.fore),AL.fore);}
+  return {hip,knee,ankle,toe,sh,neck,head,elbow,hand,trunk:p.trunk};
+}
+const L=(a,b,w,c,cap='round')=>['line',{x1:f1(a[0]),y1:f1(a[1]),x2:f1(b[0]),y2:f1(b[1])},`stroke="${c}" stroke-width="${w}" stroke-linecap="${cap}"`];
+const O=(c,r,fill,extra='')=>['circle',{cx:f1(c[0]),cy:f1(c[1])},`r="${r}" fill="${fill}" ${extra}`];
+const R=(x,y,w,h,fill,rx=2)=>['rect',{x:f1(x),y:f1(y)},`width="${w}" height="${h}" rx="${rx}" fill="${fill}"`];
+// Uzuv: iki ucu yuvarlak, kalından inceye konik gövde (a ucu ra, b ucu rb yarıçaplı).
+function capsule(a,b,ra,rb,fill) {
+  const u=vunit(a,b),n=vrot(u);
+  return ['path',{d:`M${pt(vadd(a,n,ra))}L${pt(vadd(b,n,rb))}A${rb} ${rb} 0 0 0 ${pt(vadd(b,n,-rb))}L${pt(vadd(a,n,-ra))}A${ra} ${ra} 0 0 0 ${pt(vadd(a,n,ra))}Z`},`fill="${fill}"`];
+}
+// Kas karnı: uzvun ön (+1) ya da arka (-1) yüzünde iğ biçimli şekil; w büyüdükçe kas şişer.
+function belly(a,b,side,off,s0,s1,w,c,op) {
+  const u=vunit(a,b),n=vrot(u),len=Math.hypot(b[0]-a[0],b[1]-a[1]),at=(s,o)=>vadd(vadd(a,u,len*s),n,side*o),m=(s0+s1)/2;
+  return {el:['path',{d:`M${pt(at(s0,off))}Q${pt(at(m,off+w))} ${pt(at(s1,off))}Q${pt(at(m,off-w*.55))} ${pt(at(s0,off))}Z`,opacity:f1(op)},`fill="${c}"`],anchor:at(m,off+w*.6),normal:vadd([0,0],n,side)};
+}
+const roleOf=(g,m)=>g.ana.includes(m)?'prim':g.yardimci.includes(m)?'sec':'';
+const opOf=(r,t)=>r==='prim'?.55+.45*t:.35+.35*t;
+function muscleParts(j,g,t) {
+  const out=[],k=1+.3*t, add=(m,fn)=>{const r=roleOf(g,m);if(r)out.push({m,r,...fn(C[r],opOf(r,t))});};
+  add('erector',(c,o)=>belly(j.hip,j.sh,-1,5.5,.05,.55,2.6*k,c,o));
+  add('upper_back',(c,o)=>belly(j.hip,j.sh,-1,6.5,.68,1.02,2.6*k,c,o));
+  add('lats',(c,o)=>belly(j.hip,j.sh,-1,1.5,.42,.86,3*k,c,o));
+  add('core',(c,o)=>belly(j.hip,j.sh,1,5.5,.1,.55,2.6*k,c,o));
+  add('glute_max',(c,o)=>belly(j.knee,j.hip,-1,3.5,.72,1.16,4.6*k,c,o));
+  add('hamstring',(c,o)=>belly(j.knee,j.hip,-1,1.6,.1,.84,4.4*k,c,o));
+  const q=roleOf(g,'quad') || roleOf(g,'rectus_femoris');
+  if(q)out.push({m:roleOf(g,'quad')?'quad':'rectus_femoris',r:q,...belly(j.knee,j.hip,1,1.6,.1,.88,4.6*k,C[q],opOf(q,t))});
+  add('adductor',(c,o)=>belly(j.knee,j.hip,-1,-.6,.42,.96,2.6*k,c,o));
+  add('gastrocnemius',(c,o)=>belly(j.ankle,j.knee,-1,1.4,.5,.93,3.3*k,c,o));
+  return [...out.filter(p=>p.r==='prim'),...out.filter(p=>p.r!=='prim')];
+}
+const FAR=[2.5,-2.2];
+function bodyEls(j,t,g,back=[],front=[]) {
+  const f=p=>vadd(p,FAR), parts=muscleParts(j,g,t);
+  const els=[...back,
+    capsule(f(j.sh),f(j.elbow),3.6,3,C.far),capsule(f(j.elbow),f(j.hand),3,2.4,C.far),
+    capsule(f(j.hip),f(j.knee),7.2,5,C.far),capsule(f(j.knee),f(j.ankle),5,3.2,C.far),capsule(f(j.ankle),f(j.toe),2.8,2,C.far),
+    capsule(j.knee,j.ankle,5.2,3.3,C.body),capsule(j.hip,j.knee,7.6,5.2,C.body),capsule(j.hip,j.sh,8.2,9.6,C.body),
+    capsule(j.sh,j.neck,3.6,3.6,C.body),O(j.head,8.2,C.body),
+    ...parts.map(p=>p.el),capsule(j.ankle,j.toe,3,2.1,C.body),capsule(j.sh,j.elbow,3.8,3.1,C.body),capsule(j.elbow,j.hand,3.1,2.5,C.body),...front];
+  els.parts=parts;return els;
+}
+const stack=(x,lift)=>[R(x,96,20,42,C.floor,3),R(x+2,124-lift,16,5,C.machL,1),L([x+10,96],[x+10,124-lift],1.5,C.machL)];
+const LABELS={
+  down:{phases:[[1,.52],[1,.06],[0,.32],[0,.10]]},
+  squeeze:{phases:[[1,.30],[1,.14],[0,.46],[0,.10]]}
+};
+const ANIMS={
+  hack:{tempo:'down',labels:['İn · 2-3 sn','','İt · dizi kilitleme',''],A:{ankle:[128,126],hip:[89,78],trunk:-122,foot:-18,up:62,fore:-55},B:{ankle:[128,126],hip:[104,102],trunk:-122,foot:-18,up:62,fore:-55},
+    draw(j,t,g){const back=vrot(vdir(-122)).map(v=>-v),r0=vadd([89,78],back,13);
+      return bodyEls(j,t,g,[L(vadd(r0,vdir(-122),-62),vadd(r0,vdir(-122),40),4,C.mach),O(vadd(j.sh,back,15),10,C.floor,`stroke="${C.machL}" stroke-width="2"`),L(vadd(j.hip,back,8),vadd(vadd(j.sh,back,8),vdir(-122),5),6,C.machL),
+        L(vadd(vadd(j.ankle,vdir(-18),-8),vrot(vdir(-18)),5),vadd(vadd(j.ankle,vdir(-18),17),vrot(vdir(-18)),5),5,C.mach),L([126,134],[136,138],4,C.mach)]);}},
+  press:{tempo:'down',labels:['Bırak · 2-3 sn','','İt · dizi kilitleme',''],A:{hip:[62,100],ankle:[126,86],trunk:-128,foot:-84,up:95,fore:15},B:{hip:[62,100],ankle:[103,84],trunk:-128,foot:-80,up:95,fore:15},
+    draw(j,t,g){const back=vrot(vdir(-128)).map(v=>-v);
+      return bodyEls(j,t,g,[...stack(166,(1-t)*14),L([100,90],[164,90],3,C.mach),L(vadd(j.hip,back,10),vadd(vadd(j.hip,vdir(-128),50),back,10),6,C.machL),L([40,110],[80,110],6,C.machL),L([60,112],[60,138],4,C.mach)],
+        [L([j.ankle[0]+4.5,j.ankle[1]-18],[j.ankle[0]+4.5,j.ankle[1]+7],5,C.mach)]);}},
+  curl:{tempo:'squeeze',labels:['Topukları aşağı çek','Sık · 1 sn','Bırak · 2-3 sn',''],A:{hip:[66,96],thigh:180,shin:190,trunk:-100,foot:-75,up:80,fore:10},B:{hip:[66,96],thigh:180,shin:298,trunk:-100,foot:25,up:80,fore:10},
+    draw(j,t,g){const back=vrot(vdir(-100)).map(v=>-v),ak=vunit(j.ankle,j.knee),roll=vadd(vadd(j.ankle,ak,6),vrot(ak),-9);
+      return bodyEls(j,t,g,[...stack(160,t*14),L(vadd(j.hip,back,10),vadd(vadd(j.hip,vdir(-100),46),back,10),6,C.machL),L([44,106],[84,106],6,C.machL),L([64,108],[64,138],4,C.mach)],
+        [O(vadd(j.knee,[-5,-10.5]),5.5,C.machL),L(j.knee,roll,3,C.mach),O(roll,5,C.machL),O(j.knee,2.5,C.mach)]);}},
+  rdl:{tempo:'down',slots:{x:8,y:34,anchor:'start'},labels:['Kalçayı geri sür · in','','Kalçayı öne it · kalk',''],A:{ankle:[108,127],hip:[106,64],trunk:-90,foot:0,hand:sh=>[112,sh[1]+Math.sqrt(Math.max(0,1600-(112-sh[0])**2))]},B:{ankle:[108,127],hip:[80,73],trunk:-30,foot:0},
+    draw(j,t,g){return bodyEls(j,t,g,[L([112,6],[112,138],4,C.mach),O(j.hand,14,C.floor,`stroke="${C.machL}" stroke-width="2.5"`)],[O(j.hand,3.5,C.machL)]);}},
+  ext:{tempo:'squeeze',labels:['Dizini aç','Sık · 1 sn','İndir · 2-3 sn',''],A:{hip:[66,94],thigh:180,shin:277.4,trunk:-105,foot:10,up:80,fore:0},B:{hip:[66,94],thigh:180,shin:174.6,trunk:-105,foot:-75,up:80,fore:0},
+    draw(j,t,g){const back=vrot(vdir(-105)).map(v=>-v),ak=vunit(j.ankle,j.knee),roll=vadd(vadd(j.ankle,ak,6),vrot(ak),9);
+      return bodyEls(j,t,g,[...stack(160,t*14),L(vadd(j.hip,back,10),vadd(vadd(j.hip,vdir(-105),46),back,10),6,C.machL),L([44,104],[84,104],6,C.machL),L([64,106],[64,138],4,C.mach)],
+        [L(j.knee,roll,3,C.mach),O(roll,5,C.machL),O(j.knee,2.5,C.mach)]);}},
+  add:{tempo:'squeeze',labels:['Bacakları kapat','Sık · 1 sn','Yavaşça aç',''],
+    draw(j,t,g){
+      const els=[R(78,26,44,76,C.floor,8),L([74,103],[126,103],6,C.machL),L([100,106],[100,138],4,C.mach),...stack(170,t*14)], parts=[], kneeX=[56+33*t,144-33*t], hips=[[92,98],[108,98]];
+      els.push(capsule([100,96],[100,60],11,13.5,C.body),capsule([100,50],[100,45],3.6,3.6,C.body),O([100,37],8.5,C.body));
+      els.push(capsule([88,60],[80,94],3.8,3,C.body),capsule([112,60],[120,94],3.8,3,C.body));
+      hips.forEach((h,i)=>{const k=[kneeX[i],110],f=[k[0],135];
+        els.push(capsule(k,f,5.2,3.3,C.body),capsule(h,k,7.6,5.4,C.body),capsule(f,[f[0]+(i?5:-5),136],3,2,C.body));
+        const r=roleOf(g,'adductor');if(r){const b=belly(k,h,i?-1:1,1.5,.08,.9,4.2*(1+.3*t),C[r],opOf(r,t));parts.push({m:'adductor',r,...b});els.push(b.el);}
+        els.push(L([k[0]+(i?-8.5:8.5),100],[k[0]+(i?-8.5:8.5),121],6,C.machL));});
+      els.parts=parts.slice(0,1);return els;}}
+};
+// Zaman çizelgesi: faz listesi [hedef t, süre payı]; eksantrik yavaş, sıkma anında kısa bekleme.
+function timeline(tempo,tau) {
+  let prev=0,start=0;const ph=LABELS[tempo].phases;
+  for(let i=0;i<ph.length;i++){const [to,dur]=ph[i];if(tau<=start+dur+1e-9 || i===ph.length-1){const x=Math.min(1,Math.max(0,(tau-start)/dur));return {t:prev+(to-prev)*(1-Math.cos(Math.PI*x))/2,phase:i};}prev=to;start+=dur;}
+}
+// Büyük animasyonda kas adları boş bir köşede alt alta durur; ince çizgi kasın üstündeki noktaya gider.
+function labelEls(parts,big,spec) {
+  if(!big)return [];
+  const s=spec.slots || {x:194,y:30,anchor:'end'};
+  return parts.flatMap((p,i)=>{
+    const y=s.y+i*13,name=MUSCLE_SHORT[p.m],w=name.length*4.1,start=[s.anchor==='end'?s.x-w-3:s.x+w+3,y-2.6];
+    return [L(start,p.anchor,.7,C[p.r]),O(p.anchor,1.7,C[p.r]),['text',{x:String(s.x),y:String(y)},`font-size="7.5" font-weight="600" fill="${C[p.r]}" text-anchor="${s.anchor}"`,name]];
+  });
+}
+const animCache=new Map();
+function exAnimSVG(g,cls='') {
+  if(!g)return '';
+  const key=g.id+'|'+cls;if(!animCache.has(key))animCache.set(key,buildAnimSVG(g,cls));return animCache.get(key);
+}
+function animFrames(g,big) {
+  const spec=ANIMS[g.anim],frames=[],phases=[];
+  for(let i=0;i<=ANIM_FRAMES;i++){
+    const {t,phase}=timeline(spec.tempo,(i%ANIM_FRAMES)/ANIM_FRAMES);
+    const els=spec.draw(spec.A?solvePose(mixPose(spec.A,spec.B,t)):null,t,g);
+    frames.push([...els,...labelEls(els.parts,big,spec)]);phases.push(phase);
+  }
+  return {frames,phases,spec};
+}
+function buildAnimSVG(g,cls) {
+  const big=cls==='guide-svg',{frames,phases,spec}=animFrames(g,big);
+  const anim=(name,vals)=>vals.some(v=>v!==vals[0])?`<animate attributeName="${name}" values="${vals.join(';')}" dur="${ANIM_DUR}" repeatCount="indefinite"/>`:'';
+  const els=frames[0].map((el,k)=>{
+    const [tag,,fixed,text='']=el;let attrs='',kids='';
+    for(const name of Object.keys(el[1])){const vals=frames.map(f=>f[k][1][name]);attrs+=` ${name}="${vals[0]}"`;kids+=anim(name,vals);}
+    return `<${tag}${attrs} ${fixed}>${kids}${escapeHTML(text)}</${tag}>`;
+  }).join('');
+  const tempo=big?spec.labels.map((label,i)=>label?`<text x="6" y="12" font-size="8" font-weight="700" fill="${C.txt}" opacity="${phases[0]===i?1:0}">${anim('opacity',phases.map(p=>p===i?1:0))}${escapeHTML(label)}</text>`:'').join(''):'';
+  return `<svg class="${cls}" viewBox="0 0 200 150" role="img" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="150" fill="${C.bg}"/><rect y="138" width="200" height="12" fill="${C.floor}"/>${els}${tempo}</svg>`;
+}
+// Ön ve arka vücut haritası: ana kaslar kırmızı, yardımcılar turuncu.
+function muscleMapSVG(g) {
+  const role=m=>g.ana.includes(m) || (m==='rectus_femoris' && g.ana.includes('quad'))?C.prim:g.yardimci.includes(m)?C.sec:'#4a505c';
+  const fig=cx=>`<circle cx="${cx}" cy="16" r="9" fill="#3a3f49"/><rect x="${cx-17}" y="28" width="34" height="54" rx="9" fill="#3a3f49"/><line x1="${cx-18}" y1="33" x2="${cx-25}" y2="82" stroke="#3a3f49" stroke-width="8" stroke-linecap="round"/><line x1="${cx+18}" y1="33" x2="${cx+25}" y2="82" stroke="#3a3f49" stroke-width="8" stroke-linecap="round"/>${[-1,1].map(s=>`<line x1="${cx+8*s}" y1="86" x2="${cx+9*s}" y2="128" stroke="#3a3f49" stroke-width="14" stroke-linecap="round"/><line x1="${cx+9*s}" y1="128" x2="${cx+9*s}" y2="160" stroke="#3a3f49" stroke-width="9" stroke-linecap="round"/>`).join('')}`;
+  const pair=(cx,dx,cy,rx,ry,m)=>[-1,1].map(s=>`<ellipse cx="${cx+dx*s}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${role(m)}"/>`).join('');
+  const front=45,back=135;
+  return `<svg class="muscle-map" viewBox="0 0 180 176" role="img" aria-label="Çalışan kaslar" xmlns="http://www.w3.org/2000/svg">${fig(front)}${fig(back)}
+    <ellipse cx="${front}" cy="62" rx="8" ry="14" fill="${role('core')}"/>${pair(front,9.5,108,5.5,15,'quad')}${pair(front,9.5,108,2.2,14,'rectus_femoris')}${pair(front,3.3,100,2.2,9,'adductor')}
+    <ellipse cx="${back}" cy="36" rx="9" ry="5" fill="${role('upper_back')}"/>${pair(back,11,54,4,11,'lats')}${pair(back,4,64,3,12,'erector')}${pair(back,7.5,90,7.5,7,'glute_max')}${pair(back,9.5,112,5.5,13,'hamstring')}${pair(back,9,139,4.5,9,'gastrocnemius')}
+    <text x="${front}" y="174" text-anchor="middle" font-size="9" fill="#8b93a1">Ön</text><text x="${back}" y="174" text-anchor="middle" font-size="9" fill="#8b93a1">Arka</text></svg>`;
+}
+function openExerciseGuide(e) {
+  const g=exGuide(e.name);if(!g)return;
+  const target=exerciseTarget(e), list=(a,c)=>a.map(m=>`<li><span class="dot ${c}"></span>${escapeHTML(MUSCLE_TR[m] || m)}</li>`).join('');
+  openModal(e.name,`<div class="guide-anim">${exAnimSVG(g,'guide-svg')}</div>
+    <p>${escapeHTML(g.ozet)}</p>${target?`<p class="target-summary">Hedef: ${escapeHTML(parseTarget(target)?.summary || target)}</p>`:''}
+    <div class="guide-muscles">${muscleMapSVG(g)}<ul>${list(g.ana,'prim')}${list(g.yardimci,'sec')}<li class="small">Kırmızı: ana kas · turuncu: yardımcı (Hevy)</li></ul></div>${g.not?`<p class="small">Not: ${escapeHTML(g.not)}</p>`:''}
+    <h3>Nasıl yapılır</h3><ol>${g.adimlar.map(s=>`<li>${escapeHTML(s)}</li>`).join('')}</ol>
+    <h3>Sık hatalar</h3><ul>${g.hatalar.map(s=>`<li>${escapeHTML(s)}</li>`).join('')}</ul>
+    <p class="small">${escapeHTML(g.isinma)} Tempo: 2-3 sn kontrollü in, altta zıplatma. Dizde ya da belde batma olursa bırak.</p>
+    <p><a class="hevy-link" href="https://hevy.com/exercise/${g.id}" target="_blank" rel="noopener">Hevy'de hareketi aç ↗</a></p>`);
 }
 init();
 
