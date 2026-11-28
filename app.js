@@ -449,8 +449,16 @@ function allRecords() {
     for(const r of recordsCache)for(const id of new Set(r.exercises.map(e=>e.id))){if(!historyIndex.has(id))historyIndex.set(id,[]);historyIndex.get(id).push(r);}
   }return recordsCache;
 }
-function matchingExercises(record,id) { return record.exercises.filter(e => e.id === id); }
-function historyFor(id) { allRecords(); return (historyIndex.get(id) || []).filter(r => r.id !== draft().id && !(r.source === 'local' && r.date === currentDay && r.typeGuess === selectedType) && matchingExercises(r,id).length); }
+// Bacak 2.0 hareketleri eski karşılıklarının geçmişini de gösterir (Squat → Hack Squat, Leg Press → Yatay Leg Press...).
+// Kayıtlar tarih sırasıyla karışık gelir; yeni hareketin kendi kaydı oldukça en yeni o olur. Eski kayıt kendi adıyla (rawHeading) görünür.
+const HISTORY_LINKS={'bacak-makineli-1':['squat'],'bacak-makineli-2':['leg-press'],'bacak-makineli-3':['leg-curl'],'bacak-makineli-4':['romanian-deadlift'],'bacak-makineli-5':['leg-extension']};
+const historyIds=id=>[id,...(HISTORY_LINKS[id] || [])];
+function matchingExercises(record,id) { const ids=historyIds(id); return record.exercises.filter(e => ids.includes(e.id)); }
+function historyFor(id) {
+  allRecords();const ids=historyIds(id);
+  const pool=ids.length===1?(historyIndex.get(id) || []):(()=>{const hit=new Set(ids.flatMap(i=>historyIndex.get(i) || []));return recordsCache.filter(r=>hit.has(r));})();
+  return pool.filter(r => r.id !== draft().id && !(r.source === 'local' && r.date === currentDay && r.typeGuess === selectedType) && matchingExercises(r,id).length);
+}
 function references(id,index) {
   return historyFor(id).slice(0,4).map(r => {
     const entries = matchingExercises(r,id).map(e => {
@@ -1184,7 +1192,7 @@ async function offlineStatus() {
     if(reg?.installing) return 'Çevrimdışı dosyalar hazırlanıyor. Biraz sonra bu bölümü yeniden kontrol et.';
     if(reg?.waiting) return 'Yeni sürüm hazır. Güncellemeyi uygula düğmesine basabilirsin.';
     if(!reg?.active || !navigator.serviceWorker.controller) return 'Çevrimdışı henüz hazır değil. İlk kurulumdan sonra bu adresi yeniden aç.';
-    const keys=await caches.keys(), names=keys.filter(k=>k==='spor-pwa-v5-0-90cac70fc8');
+    const keys=await caches.keys(), names=keys.filter(k=>k==='spor-pwa-v5-0-7b9ac68430');
     const required=['/','/app.js','/styles.css','/data/telegram-workouts.json','/manifest.webmanifest','/icons/apple-touch-icon.png','/icons/icon-192.png','/icons/icon-512.png'];
     for(const name of names) {const cache=await caches.open(name);const hit=await Promise.all(required.map(p=>cache.match(p)));if(hit.every(r=>r?.ok))return 'Çevrimdışı hazır: uygulama dosyaları önbellekte. Verilerin bu cihazda saklanır.';}
     return 'Çevrimdışı henüz hazır değil; uygulama dosyalarının önbelleği tamamlanmamış.';

@@ -1,5 +1,5 @@
 'use strict';
-const CACHE_NAME = 'spor-pwa-v5-0-90cac70fc8';
+const CACHE_NAME = 'spor-pwa-v5-0-7b9ac68430';
 // The hosting provider redirects /index.html to /. Install only the canonical
 // document so this expected redirect cannot prevent offline installation.
 const CORE = ['/', '/app.js', '/styles.css', '/data/telegram-workouts.json', '/manifest.webmanifest', '/icons/apple-touch-icon.png', '/icons/icon-192.png', '/icons/icon-512.png'];
