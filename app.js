@@ -425,7 +425,43 @@ const NO_MACHINE_UPDATES=[
     ['Seated Incline Hammer Curl (Dumbbell) · 2. tur','3x7 son set failure','cekis1-incline-hammer-2'],
     ['Reverse Curl (Cable)','4x7-10 son set failure','cekis1-reverse-curl'],
     ['Behind the Back Wrist Curl (Cable)','3x8 son set failure','cekis1-arkadan-bilek-curl'],
-    ['Behind the Back Reverse Wrist Curl (Cable)','3x10 son set failure','cekis1-arkadan-ters-bilek-curl']]}
+    ['Behind the Back Reverse Wrist Curl (Cable)','3x10 son set failure','cekis1-arkadan-ters-bilek-curl']]},
+  // 3.0 (28.11.2026 gece): Güray'ın 2026 Hypertrophy Max programı iskelet, kollar Kadir'den, makinesiz (diyetisyen/plan/haftalik-program-5-gun.md, sürüm 2).
+  // Kullanıcı onayladı: "uygulamaya eklettir hızlıca, animasyon gerek yok, Hevy linkleri yeter". 2.x sürümleri listede kalır.
+  // Sıra önemli: İtiş 2 Cable Cross'un, Çekiş 1 V-bar row'un kimliğini henüz değişmemiş eski listeden alır.
+  // İtiş 1'in ilk iki ve İtiş 2'nin ilk hareketi ilk 3-4 hafta 3 set, sonra 2'ye inecek (kullanıcı söyleyince).
+  {type:'İtiş 2',id:'variant-itis2-hmax-2026-11-28',name:'İtiş 2 3.0 · makinesiz',entries:[
+    ['Seated Overhead Press (Barbell)','3x6-8 RIR 1','itis2-oturarak-bar-press'],
+    ['Single Arm Lateral Raise (Cable)','3x8-10 failure','itis2-tek-kol-kablo-lateral'],
+    ['Front Raise (Cable)','2x8-10 failure','itis2-kablo-front-raise'],
+    ['Face Pull','2x8-10 failure','face-pull'],
+    ['Cable Fly Crossovers','2x8-10 failure',null,'Cable Cross'],
+    ['Shrug (Barbell)','2x7-8 failure','itis2-bar-shrug'],
+    ['Triceps Rope Pushdown','3x6-8 failure','itis2-halat-pushdown'],
+    ['Overhead Triceps Extension (Cable)','3x8-10 failure','itis2-bas-ustu-triceps']]},
+  {type:'İtiş 1',id:'variant-itis1-hmax-2026-11-28',name:'İtiş 1 3.0 · makinesiz',entries:[
+    ['Bench Press (Dumbbell)','3x6-8 RIR 1','itis2-dambil-bench'],
+    ['Incline Bench Press (Barbell)','3x6-8 RIR 1',null,'Incline Bench Press'],
+    ['Shoulder Press (Dumbbell)','2x6-8 RIR 1','itis2-dambil-omuz-press'],
+    ['Lateral Raise (Dumbbell)','3x8-10 failure',null,'Lateral Raise'],
+    ['Skullcrusher (Barbell)','3x6-10 son set failure','itis2-skullcrusher'],
+    ['Triceps Pushdown','3x6-8 failure']]},
+  {type:'Çekiş 1',id:'variant-cekis1-hmax-2026-11-28',name:'Çekiş 1 3.0 · makinesiz',entries:[
+    ['Lat Pulldown (Cable)','2x6-8 failure',null,'Lat Pulldown'],
+    ['Chest Supported Incline Row (Dumbbell)','2x6-8 failure','gogus-destekli-row'],
+    ['Seated Cable Row - V Grip (Cable)','1x8-10 failure',null,['Cable Row (V-bar)','Cable Row']],
+    ['Seated Incline Hammer Curl (Dumbbell)','2x6-10 failure','cekis1-incline-hammer'],
+    ['EZ Bar Biceps Curl','2x6-8 failure','cekis1-ez-bar-curl'],
+    ['Reverse Curl (Cable)','2x8-10 failure · süperset','cekis1-reverse-curl'],
+    ['Behind the Back Wrist Curl (Cable)','2x8-10 failure · süperset','cekis1-arkadan-bilek-curl']]},
+  {type:'Çekiş 2',id:'variant-cekis2-hmax-2026-11-28',name:'Çekiş 2 3.0 · makinesiz',entries:[
+    ['Chest Supported Incline Row (Dumbbell)','2x6-8 failure','gogus-destekli-row'],
+    ['Lat Pulldown - Close Grip (Cable)','3x6-8 failure','cekis2-dar-pulldown'],
+    ['Romanian Deadlift (Barbell)','2x8-10 RIR 2',null,['Romanian Deadlift (Barbell)','Romanian Deadlift']],
+    ['Bicep Curl (Cable)','2x6-8 failure','cekis2-kablo-curl'],
+    ['Seated Incline Hammer Curl (Dumbbell)','2x6-8 failure','cekis1-incline-hammer'],
+    ['Behind the Back Reverse Wrist Curl (Cable)','2x8-10 failure','cekis1-arkadan-ters-bilek-curl'],
+    ['Bulgarian Split Squat (Dumbbell)','2x8 RIR 2 her bacak','cekis2-bulgarian-split-squat']]}
 ];
 // Kısa süre yayında kalıp yerini yenisine bırakan sürümler: bir kere kaldırılır (yerine geleni aynı gün ekleniyor).
 const SUPERSEDED_VARIANTS=new Set(['variant-cekis2-makinesiz-2026-11-28','variant-cekis1-makinesiz-2026-11-28',
@@ -476,7 +512,7 @@ function initializePrograms() {
   for(const u of NO_MACHINE_UPDATES){
     const lib=state.variantLibraries[u.type];
     if(!lib || typeof SKIP_LEG_MIGRATION!=='undefined' || lib.variants.some(v=>v.id===u.id))continue;
-    const entries=u.entries.map(([name,target,id,sameAs],i)=>entryIdentity(u.type,{id:id || knownExerciseId(u.type,sameAs || name) || `${u.id}-${i+1}`,name,target,targetSets:parseTarget(target).totalSets}));
+    const entries=u.entries.map(([name,target,id,sameAs],i)=>entryIdentity(u.type,{id:id || [].concat(sameAs || name).map(n=>knownExerciseId(u.type,n)).find(Boolean) || `${u.id}-${i+1}`,name,target,targetSets:parseTarget(target).totalSets}));
     lib.variants.push({id:u.id,name:u.name,source:sourceMetadata(),entries});
     lib.selectedId=u.id;state.programs[u.type]=materialize(entries);programs=state.programs;changed.add(u.type);
   }
@@ -504,7 +540,11 @@ const HEVY_EXERCISE={'bench press':'79D0BB3A','incline dumbbell press':'07B38369
   // Hevy'de kablo bilek curl yok: Kadir ikisini de Behind the Back Wrist Curl (Barbell) diye giriyor, ters tutuşa not düşüyor.
   'seated incline hammer curl (dumbbell)':'C01F58D1','seated incline hammer curl (dumbbell) · 2. tur':'C01F58D1','reverse curl (cable)':'9F48F858',
   'behind the back wrist curl (cable)':'DDB29047','behind the back wrist curl (barbell)':'DDB29047','behind the back reverse wrist curl (cable)':'DDB29047',
-  'skullcrusher (barbell)':'875F585F','triceps rope pushdown':'94B7239B'};
+  'skullcrusher (barbell)':'875F585F','triceps rope pushdown':'94B7239B',
+  // 3.0 (Hypertrophy Max). Yeni kimlikler openGym eşlemesinden; bilinen 5 kimlikle (incline bar, oturarak bar press, face pull, lateral, cable fly) çapraz kontrol edildi.
+  'lateral raise (dumbbell)':'422B08F1','lat pulldown (cable)':'6A6C31A5','seated cable row - v grip (cable)':'0393F233','incline bench press (barbell)':'50DFDFAB',
+  'seated overhead press (barbell)':'91AF29E0','face pull':'BE640BA0','cable fly crossovers':'651F844C','chest supported incline row (dumbbell)':'914F3A96',
+  'single arm lateral raise (cable)':'DE68C825','front raise (cable)':'DBB91A3C','shrug (barbell)':'0B841777','bicep curl (cable)':'ADA8623C'};
 // Gün → Hevy rutin bağlantısı (hevy.com/routine/<kod>); telefonda Hevy uygulamasını açar. Rutini olmayan günde bağlantı görünmez.
 const HEVY_ROUTINE={'Çekiş 1':'ebrUfrwpr0Y','Çekiş 2':'ebrUfrwpr0Y'};
 // İngilizce adlarda Türkçe küçük harf (I→ı) eşleşmeyi bozmasın diye ayrı anahtar.
@@ -1270,7 +1310,7 @@ async function offlineStatus() {
     if(reg?.installing) return 'Çevrimdışı dosyalar hazırlanıyor. Biraz sonra bu bölümü yeniden kontrol et.';
     if(reg?.waiting) return 'Yeni sürüm hazır. Güncellemeyi uygula düğmesine basabilirsin.';
     if(!reg?.active || !navigator.serviceWorker.controller) return 'Çevrimdışı henüz hazır değil. İlk kurulumdan sonra bu adresi yeniden aç.';
-    const keys=await caches.keys(), names=keys.filter(k=>k==='spor-pwa-v5-0-00240632e7');
+    const keys=await caches.keys(), names=keys.filter(k=>k==='spor-pwa-v5-0-4c19ea4aa8');
     const required=['/','/app.js','/styles.css','/data/telegram-workouts.json','/manifest.webmanifest','/icons/apple-touch-icon.png','/icons/icon-192.png','/icons/icon-512.png'];
     for(const name of names) {const cache=await caches.open(name);const hit=await Promise.all(required.map(p=>cache.match(p)));if(hit.every(r=>r?.ok))return 'Çevrimdışı hazır: uygulama dosyaları önbellekte. Verilerin bu cihazda saklanır.';}
     return 'Çevrimdışı henüz hazır değil; uygulama dosyalarının önbelleği tamamlanmamış.';
