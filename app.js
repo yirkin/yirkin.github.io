@@ -500,9 +500,10 @@ const HEVY_EXERCISE={'bench press':'79D0BB3A','incline dumbbell press':'07B38369
   'romanian deadlift (barbell)':'2B4B7310','bulgarian split squat (dumbbell)':'B5D3A742','bulgarian split squat':'B5D3A742','rope straight arm pulldown':'9273BA17',
   'rear delt reverse fly (dumbbell)':'E5988A0A','rear delt reverse fly (cable)':'C315DC2A','lat pulldown - close grip':'4E5257DE','lat pulldown - close grip (cable)':'4E5257DE',
   'low cable fly crossovers':'293483AD','overhead triceps extension (cable)':'B5EFBF9C','single arm lat pulldown':'2EE45F81','ez bar curl':'01A35BF9','ez bar biceps curl':'01A35BF9',
-  // Kadir'in kol hareketleri. Hevy'de kablo bilek curl yok: düz tutuş bar sürümüne, ters tutuş en yakını Reverse Wrist Curl (Dumbbell)'a bağlanır.
+  // Kadir'in kol hareketleri; kimlikler Kadir'in Hevy rutinindekiyle aynı (diyetisyen/bilgi-bankasi/hareketler/ham/hevy-katalog-ve-rutinler.json).
+  // Hevy'de kablo bilek curl yok: Kadir ikisini de Behind the Back Wrist Curl (Barbell) diye giriyor, ters tutuşa not düşüyor.
   'seated incline hammer curl (dumbbell)':'C01F58D1','seated incline hammer curl (dumbbell) · 2. tur':'C01F58D1','reverse curl (cable)':'9F48F858',
-  'behind the back wrist curl (cable)':'DDB29047','behind the back wrist curl (barbell)':'DDB29047','behind the back reverse wrist curl (cable)':'D8460FA6',
+  'behind the back wrist curl (cable)':'DDB29047','behind the back wrist curl (barbell)':'DDB29047','behind the back reverse wrist curl (cable)':'DDB29047',
   'skullcrusher (barbell)':'875F585F','triceps rope pushdown':'94B7239B'};
 // Gün → Hevy rutin bağlantısı (hevy.com/routine/<kod>); telefonda Hevy uygulamasını açar. Rutini olmayan günde bağlantı görünmez.
 const HEVY_ROUTINE={'Çekiş 1':'ebrUfrwpr0Y','Çekiş 2':'ebrUfrwpr0Y'};
@@ -1269,7 +1270,7 @@ async function offlineStatus() {
     if(reg?.installing) return 'Çevrimdışı dosyalar hazırlanıyor. Biraz sonra bu bölümü yeniden kontrol et.';
     if(reg?.waiting) return 'Yeni sürüm hazır. Güncellemeyi uygula düğmesine basabilirsin.';
     if(!reg?.active || !navigator.serviceWorker.controller) return 'Çevrimdışı henüz hazır değil. İlk kurulumdan sonra bu adresi yeniden aç.';
-    const keys=await caches.keys(), names=keys.filter(k=>k==='spor-pwa-v5-0-9bcf7b21d1');
+    const keys=await caches.keys(), names=keys.filter(k=>k==='spor-pwa-v5-0-2d1cd3d9cc');
     const required=['/','/app.js','/styles.css','/data/telegram-workouts.json','/manifest.webmanifest','/icons/apple-touch-icon.png','/icons/icon-192.png','/icons/icon-512.png'];
     for(const name of names) {const cache=await caches.open(name);const hit=await Promise.all(required.map(p=>cache.match(p)));if(hit.every(r=>r?.ok))return 'Çevrimdışı hazır: uygulama dosyaları önbellekte. Verilerin bu cihazda saklanır.';}
     return 'Çevrimdışı henüz hazır değil; uygulama dosyalarının önbelleği tamamlanmamış.';
@@ -1585,7 +1586,7 @@ Object.assign(EX_GUIDE,{
   'DDB29047':{anim:'btbwrist',ana:['forearm_flex'],yardimci:[],tempo:'Tempo: yavaş ve kontrollü. Bilekte ya da dirsekte batma olursa bırak.',not:'Hevy\'de kablo sürümü yok; Hevy bağlantısı bar sürümüne gider, kaydı oradan gir.',ozet:'Alçak makaraya sırtını dönüp barı arkada tutarak bilek curl. Önkolun iç yüzünü (bilek bükücüleri) çalıştırır.',
     adimlar:['Alçak makaraya düz bar tak, makaraya sırtını dön.','Barı arkanda, avuçların bacaklarına bakacak şekilde tut; kollar düz.','Sadece bileği bükerek barı yukarı kıvır.','Bar parmak uçlarına kayarsa tekrar avucuna topla.','Yavaşça indir.'],
     hatalar:['Çok ağır kiloyla bileği zorlamak','Hızlı yapmak','Dirsekleri bükmek'],isinma:'Isınma seti gerekmez.'},
-  'D8460FA6':{anim:'btbwrist',ters:true,ana:['forearm_ext'],yardimci:[],tempo:'Tempo: yavaş ve kontrollü. Bilekte ya da dirsekte batma olursa bırak.',not:'Hevy\'de bu hareketin kendisi yok; bağlantı en yakını olan Reverse Wrist Curl (Dumbbell) sayfasına gider. Bilek açıcılar tenis dirseği için de önemli, hafif tut.',ozet:'Arkadan bilek curl\'ün üstten tutuşlusu. Önkolun dış yüzünü (bilek açıcıları) çalıştırır.',
+  'btb-ters':{anim:'btbwrist',ters:true,ana:['forearm_ext'],yardimci:[],tempo:'Tempo: yavaş ve kontrollü. Bilekte ya da dirsekte batma olursa bırak.',not:'Hevy\'de ayrı bir hareket değil: Kadir gibi Behind the Back Wrist Curl (Barbell) olarak gir, nota "ters tutuş" yaz. Bilek açıcılar tenis dirseği için de önemli, hafif tut.',ozet:'Arkadan bilek curl\'ün üstten tutuşlusu. Önkolun dış yüzünü (bilek açıcıları) çalıştırır.',
     adimlar:['Alçak makaraya sırtını dön, barı arkanda üstten tut (avuçlar arkaya baksın).','Kollar düz, omuzlar gevşek.','Sadece bileği geriye-yukarı aç.','Tepede 1 saniye dur.','Yavaşça indir.'],
     hatalar:['Kolu sallamak','Ağır kilo','Hızlı yapmak'],isinma:'Isınma seti gerekmez.'},
   '875F585F':{anim:'skull',ana:['triceps'],yardimci:[],tempo:UST,not:'Dirsek hassaslaşırsa 15-20 tekrara in ya da kabloyla baş üstü uzatmaya geç.',ozet:'Bench\'te uzanarak barla triceps uzatma. Kollar başın arkasına doğru gittiği için triceps\'in uzun başı da esner.',
@@ -1601,7 +1602,9 @@ Object.assign(EX_GUIDE,{
     adimlar:['Bench\'ten bir büyük adım öne çık, arka ayağının üstünü bench\'e koy.','Dambıllar yanlarda, gövde dik ya da hafif öne.','Ön dizini bükerek arka diz yere yaklaşana kadar in.','Ön ayağın topuğu ve ortasıyla iterek kalk.','Bir bacağın setini bitir, sonra diğerine geç.'],
     hatalar:['Ön dizin içe çökmesi','Ön topuğun yerden kalkması','Arka bacakla itmek'],isinma:'1 ısınma seti: dambılsız ×8 her bacak.'}
 });
-const exGuide = name => { const id=hevyId(name);return id && EX_GUIDE[id] ? {id,hevy:id,...EX_GUIDE[id]} : null; };
+// Aynı Hevy kimliğini paylaşıp farklı yapılan hareketlerin kendi rehberi (Hevy bağlantısı yine ortak kimliğe gider).
+const GUIDE_BY_NAME={'behind the back reverse wrist curl (cable)':'btb-ters'};
+const exGuide = name => { const id=hevyId(name), key=GUIDE_BY_NAME[hevyKey(name)] || id;return key && EX_GUIDE[key] ? {id:key,hevy:id,...EX_GUIDE[key]} : null; };
 const AL={shin:32,thigh:34,trunk:44,up:21,fore:19,foot:11}, ANIM_FRAMES=48, ANIM_DUR='4.4s';
 const C={bg:'#15171c',floor:'#2b2f37',mach:'#566070',machL:'#7d8796',body:'#b7bdc9',far:'#6c7482',prim:'#ff3b30',sec:'#ff9f0a',txt:'#c9ced6'};
 const MUSCLE_SHORT={quad:'Ön bacak',rectus_femoris:'Rectus femoris',hamstring:'Arka bacak',glute_max:'Kalça',adductor:'İç bacak',erector:'Bel',core:'Karın',gastrocnemius:'Baldır',upper_back:'Üst sırt',lats:'Kanat',chest:'Göğüs',front_delt:'Ön omuz',side_delt:'Yan omuz',rear_delt:'Arka omuz',traps:'Trapez',triceps:'Arka kol',biceps:'Pazı',forearm:'Önkol',brachialis:'Brakialis',forearm_flex:'Önkol iç',forearm_ext:'Önkol dış'};
