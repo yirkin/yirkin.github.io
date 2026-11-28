@@ -550,6 +550,123 @@ const HEVY_ROUTINE={'Çekiş 1':'ebrUfrwpr0Y','Çekiş 2':'ebrUfrwpr0Y'};
 // İngilizce adlarda Türkçe küçük harf (I→ı) eşleşmeyi bozmasın diye ayrı anahtar.
 const hevyKey = name => String(name || '').trim().replace(/\s+/g,' ').toLowerCase().replace(/̇/g,'').replace(/ı/g,'i');
 const hevyId = name => HEVY_EXERCISE[hevyKey(name)] || '';
+// ---- Alternatifler ve ekipman merdiveni (29.11.2026) ----
+// Kullanıcı: programdaki harekete "onun yerine yapılabilecek serbest ağırlık ve makine (Smith, kablo) türevlerini gösteren minik bir tuş"
+// ("neredeyse hiç kullanmayacağım ama programın içinde olsun"). Her alternatifin Hevy bağlantısı olur; adı HEVY_EXERCISE'te olmalı.
+// Kimlikler openGym hevy-id-map.js eşlemesinden (29.11.2026); iki kimliği olan belirsiz adlar alınmadı.
+// Evdeki ekipman (01-spor/analiz/2026-11-29-program-4.0-gorev.md): dambıl tek el 15 kg, hazır düz/Z bar 10-50 kg (10'ar),
+// plakalı bar 20-90 kg (10'ar), Smith ~100 kg, çift kablo (sınırı bilinmiyor), ayarlı bench. Rack yok, serbest bar squat yazılmaz.
+// 3.0 listesi Spor Takipçisi'nin geçici listesi; 4.0'da Programlayıcı'nın alternatifleri ve merdiveni bunun yerine geçer.
+Object.entries({'bench press (smith machine)':'0FBF7195','bench press (barbell)':'79D0BB3A','floor press (barbell)':'D53F2886',
+  'incline bench press (smith machine)':'3A6FA3D1','incline bench press (dumbbell)':'07B38369','overhead press (smith machine)':'B09A1304',
+  'arnold press (dumbbell)':'A69FF221','lateral raise (cable)':'BE289E45','seated lateral raise (dumbbell)':'9372FFAA','skullcrusher (dumbbell)':'68F8A292',
+  'jm press (barbell)':'74103F24','reverse grip triceps pushdown':'8B5BED30','single arm triceps pushdown (cable)':'552AB030','front raise (barbell)':'BD86EFD5',
+  'reverse fly single arm (cable)':'9264ADA1','chest fly (dumbbell)':'12017185','incline chest fly (dumbbell)':'D3E2AB55','shrug (smith machine)':'742E5BD5',
+  'shrug (dumbbell)':'ABEC557F','shrug (cable)':'FFABC123','triceps kickback (cable)':'EC3B69A3','triceps extension (dumbbell)':'3765684D',
+  'single arm tricep extension (dumbbell)':'8347DFD1','triceps extension (barbell)':'2F8D3067','reverse grip lat pulldown (cable)':'046E25A2',
+  'bent over row (barbell)':'55E6546F','bent over row (smith machine)':'EB813C91','single arm cable row':'D0C4A899','seated cable row - bar grip':'F1D60854',
+  'hammer curl (dumbbell)':'7E3BC8B6','cross body hammer curl':'32C4D4A2','spider curl (barbell)':'2348AB72','reverse curl (barbell)':'112FC6B7',
+  'reverse curl (dumbbell)':'B567DD46','seated wrist curl (barbell)':'95F2E076','seated palms up wrist curl':'1006DF48','romanian deadlift (smith machine)':'0B9B92BA',
+  'romanian deadlift (dumbbell)':'72CFFAD5','cable pull through':'8C331CD8','single arm curl (cable)':'B33B526E','bicep curl (dumbbell)':'37FCC2BB',
+  'reverse wrist curl (dumbbell)':'D8460FA6','seated wrist extension (barbell)':'9202CC23','split squat (dumbbell)':'20C1A3CB','squat (smith machine)':'DDCC3821',
+  'reverse lunge (dumbbell)':'FFDA283B','pendulum squat (machine)':'30E293E3','leg press (machine)':'C7973E0E','single leg press (machine)':'3FD83744',
+  'lying leg curl (machine)':'B8127AD1','single leg extensions':'629AE73D','hip adduction (cable)':'22578A94'}).forEach(([k,v])=>{if(!HEVY_EXERCISE[k])HEVY_EXERCISE[k]=v;});
+const ALT_RULE='Kilo artırma: aralığın üst ucunu 2 hafta üst üste kusursuz yaptıysan bir kademe ağırlaş, yeni kiloda aralığın altından başla. Kademe büyükse önce tekrar, sonra tempo (3 sn indir) artır. Ekipmanın kilosu bitince merdivende bir sonraki basamağa geç.';
+const alt=(ad,ekipman,ne)=>({ad,ekipman,ne});
+const EX_ALT={
+  // İtiş 1
+  'bench press (dumbbell)':{alternatifler:[alt('Bench Press (Smith Machine)','Smith','15 kg dambıl yetmezse; tek başına tükenişte en güvenlisi'),alt('Bench Press (Barbell)','Plakalı bar','Smith doluysa; 20-90 kg, tükenişe yalnız gitme'),alt('Floor Press (Barbell)','Plakalı bar','Bar var ama durdurucu yoksa: yerde, düşme riski yok')],
+    merdiven:['Dambıl: tek el 15 kg\'a kadar','15 kg\'da aralığın üstü 2 hafta kusursuz → Smith bench press','Smith doluysa → plakalı bar bench (20-90 kg)']},
+  'incline bench press (barbell)':{alternatifler:[alt('Incline Bench Press (Smith Machine)','Smith','Son set tükenişse: durdurucu güvenliği'),alt('Incline Bench Press (Dumbbell)','Dambıl','Bar meşgulse; tek el 15 kg sınır')],
+    merdiven:['Hazır bar 10-50 kg ya da plakalı bar 20-90 kg','Tek başına tükenişe gidiyorsan → Smith incline']},
+  'shoulder press (dumbbell)':{alternatifler:[alt('Overhead Press (Smith Machine)','Smith','15 kg dambıl yetmezse'),alt('Seated Overhead Press (Barbell)','Hazır bar','Smith doluysa; 10-50 kg'),alt('Arnold Press (Dumbbell)','Dambıl','15 kg\'da kalıp zorluğu artırmak için')],
+    merdiven:['Dambıl: tek el 15 kg\'a kadar','15 kg\'da aralığın üstü 2 hafta kusursuz → Smith omuz press','Smith doluysa → oturarak bar press (hazır bar)']},
+  'lateral raise (dumbbell)':{alternatifler:[alt('Single Arm Lateral Raise (Cable)','Kablo','Hareket boyunca sabit gerilim'),alt('Lateral Raise (Cable)','Kablo','İki kol aynı anda'),alt('Seated Lateral Raise (Dumbbell)','Dambıl','Gövde sallanıyorsa oturarak')],
+    merdiven:['Dambıl 15 kg\'a kadar yeter','Ara kilo yoksa önce tekrar, sonra tek kol kablo lateral']},
+  'skullcrusher (barbell)':{alternatifler:[alt('Skullcrusher (Dumbbell)','Dambıl','Dirsek rahatsızsa ya da Z bar meşgulse'),alt('Overhead Triceps Extension (Cable)','Kablo','Dirsekte batma olursa'),alt('JM Press (Barbell)','Hazır bar','Daha ağır yüklemek için')],
+    merdiven:['Z bar 10-50 kg (10\'ar)','10 kg atlama büyükse önce tekrar artır, sonra tek dambıl']},
+  'triceps pushdown':{alternatifler:[alt('Triceps Rope Pushdown','Kablo, halat','Halatla, aşağıda bilekleri aç'),alt('Reverse Grip Triceps Pushdown','Kablo, düz bar','Ters tutuş'),alt('Single Arm Triceps Pushdown (Cable)','Kablo','Kablo ağırlığı biterse: tek kol')],
+    merdiven:['Kablo (sınırı bilinmiyor)','Ağırlık biterse → tek kol pushdown']},
+  // İtiş 2
+  'seated overhead press (barbell)':{alternatifler:[alt('Overhead Press (Smith Machine)','Smith','Son set tükenişse güvenli'),alt('Shoulder Press (Dumbbell)','Dambıl','Bar meşgulse; tek el 15 kg sınır'),alt('Overhead Press (Barbell)','Hazır bar','Ayakta')],
+    merdiven:['Hazır bar 10-50 kg','50 kg yetmezse → plakalı bar (20-90 kg) ya da Smith']},
+  'single arm lateral raise (cable)':{alternatifler:[alt('Lateral Raise (Dumbbell)','Dambıl','Kablo doluysa; 15 kg yeter'),alt('Lateral Raise (Cable)','Kablo','İki kol aynı anda'),alt('Seated Lateral Raise (Dumbbell)','Dambıl','Gövde sallanıyorsa')],
+    merdiven:['Kablo','Kablo meşgulse → dambıl lateral']},
+  'front raise (cable)':{alternatifler:[alt('Front Raise (Barbell)','Hazır bar','Kablo doluysa; en hafif bar 10 kg')],
+    merdiven:['Kablo','Kablo meşgulse → bar ile front raise']},
+  'face pull':{alternatifler:[alt('Rear Delt Reverse Fly (Cable)','Kablo','Halat yoksa çapraz kablo'),alt('Rear Delt Reverse Fly (Dumbbell)','Dambıl','Kablo doluysa'),alt('Reverse Fly Single Arm (Cable)','Kablo','Tek kol, sol-sağ farkı varsa')],
+    merdiven:['Kablo, halat','Kablo meşgulse → dambıl rear delt fly']},
+  'cable fly crossovers':{alternatifler:[alt('Low Cable Fly Crossovers','Kablo','Aşağıdan yukarı: üst göğüs'),alt('Chest Fly (Dumbbell)','Dambıl','Kablo doluysa; 15 kg yeter'),alt('Incline Chest Fly (Dumbbell)','Dambıl, bench 30°','Kablo doluysa, üst göğüs')],
+    merdiven:['Kablo','Kablo meşgulse → dambıl fly']},
+  'shrug (barbell)':{alternatifler:[alt('Shrug (Smith Machine)','Smith','Bar 90 kg\'ı da geçince (~100 kg)'),alt('Shrug (Dumbbell)','Dambıl','Bar meşgulse; 15 kg az kalır'),alt('Shrug (Cable)','Kablo','Kablo boşsa')],
+    merdiven:['Hazır bar 10-50 kg','50 yetmezse → plakalı bar (20-90 kg)','90 da yetmezse → Smith shrug']},
+  'triceps rope pushdown':{alternatifler:[alt('Triceps Pushdown','Kablo, düz bar','Halat yoksa'),alt('Single Arm Triceps Pushdown (Cable)','Kablo','Ağırlık biterse'),alt('Triceps Kickback (Cable)','Kablo','Dirsek rahatsızsa')],
+    merdiven:['Kablo (sınırı bilinmiyor)','Ağırlık biterse → tek kol pushdown']},
+  'overhead triceps extension (cable)':{alternatifler:[alt('Triceps Extension (Dumbbell)','Dambıl','Kablo doluysa: tek dambıl iki elle'),alt('Single Arm Tricep Extension (Dumbbell)','Dambıl','Tek kol'),alt('Triceps Extension (Barbell)','Z bar','Kablo doluysa, daha ağır')],
+    merdiven:['Kablo','Kablo meşgulse → baş üstü dambıl (15 kg); yetmezse Z bar']},
+  // Çekiş 1
+  'lat pulldown (cable)':{alternatifler:[alt('Lat Pulldown - Close Grip (Cable)','Kablo, V bar','Dar tutuş'),alt('Reverse Grip Lat Pulldown (Cable)','Kablo, düz bar','Ters tutuş: biraz pazı da'),alt('Single Arm Lat Pulldown','Kablo','Ağırlık biterse: tek kol')],
+    merdiven:['Kablo (sınırı bilinmiyor)','Ağırlık biterse → tek kol pulldown']},
+  'chest supported incline row (dumbbell)':{alternatifler:[alt('Bent Over Row (Barbell)','Plakalı bar','15 kg dambıl yetmezse'),alt('Bent Over Row (Smith Machine)','Smith','Bel yoruluyorsa sabit yol'),alt('Single Arm Cable Row','Kablo','Bar ve Smith doluysa')],
+    merdiven:['Dambıl: tek el 15 kg\'a kadar','15 kg\'da aralığın üstü 2 hafta kusursuz → bar row (hazır bar 10-50, plakalı 20-90)','Bel yoruluyorsa → Smith row']},
+  'seated cable row - v grip (cable)':{alternatifler:[alt('Seated Cable Row - Bar Grip','Kablo, düz bar','V bar yoksa'),alt('Single Arm Cable Row','Kablo','Ağırlık biterse: tek kol'),alt('Bent Over Row (Barbell)','Plakalı bar','Kablo doluysa')],
+    merdiven:['Kablo','Ağırlık biterse → tek kol kablo row']},
+  'seated incline hammer curl (dumbbell)':{alternatifler:[alt('Hammer Curl (Dumbbell)','Dambıl','Bench meşgulse: ayakta'),alt('Cross Body Hammer Curl','Dambıl','Çapraz: brakialis')],
+    merdiven:['Dambıl 15 kg\'a kadar yeter']},
+  'ez bar biceps curl':{alternatifler:[alt('Bicep Curl (Cable)','Kablo','Z bar meşgulse'),alt('Spider Curl (Barbell)','Z bar, bench 45°','Gövde sallanıyorsa: göğüs bench\'te'),alt('Bicep Curl (Dumbbell)','Dambıl','Bilek rahatsızsa')],
+    merdiven:['Z bar 10-50 kg (10\'ar)','10 kg atlama büyükse → önce tekrar, sonra kablo curl']},
+  'reverse curl (cable)':{alternatifler:[alt('Reverse Curl (Barbell)','Z bar','Kablo doluysa'),alt('Reverse Curl (Dumbbell)','Dambıl','Bilek rahatsızsa')],
+    merdiven:['Kablo','Kablo meşgulse → Z bar ile reverse curl']},
+  'behind the back wrist curl (cable)':{alternatifler:[alt('Behind the Back Wrist Curl (Barbell)','Hazır bar','Kablo doluysa'),alt('Seated Wrist Curl (Barbell)','Hazır bar','Oturarak, önkol dizde'),alt('Seated Palms Up Wrist Curl','Dambıl','Tek kol')],
+    merdiven:['Kablo','Kablo meşgulse → arkadan bar ile']},
+  // Çekiş 2
+  'lat pulldown - close grip (cable)':{alternatifler:[alt('Lat Pulldown (Cable)','Kablo, düz bar','V bar yoksa geniş tutuş'),alt('Reverse Grip Lat Pulldown (Cable)','Kablo, düz bar','Ters tutuş'),alt('Single Arm Lat Pulldown','Kablo','Ağırlık biterse: tek kol')],
+    merdiven:['Kablo (sınırı bilinmiyor)','Ağırlık biterse → tek kol pulldown']},
+  'romanian deadlift (barbell)':{alternatifler:[alt('Romanian Deadlift (Smith Machine)','Smith','90 kg yetmezse ya da sabit yol istersen'),alt('Romanian Deadlift (Dumbbell)','Dambıl','Bar meşgulse; 15 kg hafif, tempo ile'),alt('Cable Pull Through','Kablo, halat','Bel yorgunsa')],
+    merdiven:['Hazır bar 10-50 kg','50 yetmezse → plakalı bar (20-90 kg)','90 da yetmezse → Smith RDL']},
+  'bicep curl (cable)':{alternatifler:[alt('EZ Bar Biceps Curl','Z bar','Kablo doluysa'),alt('Single Arm Curl (Cable)','Kablo','Tek kol'),alt('Bicep Curl (Dumbbell)','Dambıl','Kablo doluysa')],
+    merdiven:['Kablo','Kablo meşgulse → Z bar curl']},
+  'behind the back reverse wrist curl (cable)':{alternatifler:[alt('Reverse Wrist Curl (Dumbbell)','Dambıl','Kablo doluysa'),alt('Seated Wrist Extension (Barbell)','Hazır bar','Oturarak, önkol dizde')],
+    merdiven:['Kablo','Kablo meşgulse → dambıl ters bilek curl']},
+  'bulgarian split squat (dumbbell)':{alternatifler:[alt('Split Squat (Dumbbell)','Dambıl','Denge zorsa: arka ayak yerde'),alt('Squat (Smith Machine)','Smith','15 kg dambıl hafif kalırsa'),alt('Reverse Lunge (Dumbbell)','Dambıl','Bench meşgulse')],
+    merdiven:['Dambıl: tek el 15 kg (toplam 30)','15 kg\'da aralığın üstü 2 hafta kusursuz → önce tempo (3 sn indir), sonra Smith squat']},
+  // Bacak (salon, makineli; program değişmez, sadece makine doluysa)
+  'hack squat':{alternatifler:[alt('Squat (Smith Machine)','Smith','Hack squat doluysa'),alt('Pendulum Squat (Machine)','Makine','Salonda varsa')]},
+  'yatay leg press':{alternatifler:[alt('Leg Press (Machine)','Makine (45°)','Yatay doluysa'),alt('Single Leg Press (Machine)','Makine','Sol-sağ farkı varsa')]},
+  'oturarak leg curl':{alternatifler:[alt('Lying Leg Curl (Machine)','Makine','Oturarak doluysa')]},
+  'smith rdl':{alternatifler:[alt('Romanian Deadlift (Barbell)','Bar','Smith doluysa'),alt('Romanian Deadlift (Dumbbell)','Dambıl','Bar da doluysa')]},
+  'leg extension':{alternatifler:[alt('Single Leg Extensions','Makine','Sol-sağ farkı varsa')]},
+  'hip adduction':{alternatifler:[alt('Hip Adduction (Cable)','Kablo, ayak bileği aparatı','Makine doluysa')]}
+};
+// Adla bulunamazsa aynı Hevy kimliğini taşıyan tek hareketin listesi (eski adlar: Cable Cross → Cable Fly Crossovers gibi).
+const EX_ALT_BY_ID=(()=>{const seen=new Map();for(const k of Object.keys(EX_ALT)){const id=HEVY_EXERCISE[k];if(!id)continue;seen.set(id,seen.has(id)?null:k);}return seen;})();
+function exAlternatives(name) {
+  const key=hevyKey(name), byId=EX_ALT_BY_ID.get(hevyId(name));
+  const a=EX_ALT[key] || (byId?EX_ALT[byId]:null);
+  return a && (a.alternatifler?.length || a.merdiven?.length) ? a : null;
+}
+function openAlternatives(e,index) {
+  const a=exAlternatives(e.name);if(!a)return;
+  const rows=(a.alternatifler || []).map((x,j)=>{const id=hevyId(x.ad);return `<li class="alt-item"><div class="alt-text"><strong>${escapeHTML(x.ad)}</strong> <span class="alt-eq">${escapeHTML(x.ekipman)}</span>${x.ne?`<span class="small alt-when">${escapeHTML(x.ne)}</span>`:''}</div><div class="alt-actions">${id?`<a class="hevy-link" href="https://hevy.com/exercise/${id}" target="_blank" rel="noopener">Hevy ↗</a>`:''}<button class="inline-action" data-alt-use="${j}" aria-label="Bugün ${escapeHTML(e.name)} yerine ${escapeHTML(x.ad)}">Bugün bunu yap</button></div></li>`;}).join('');
+  openModal(`${e.name} · alternatifler`,`${rows?`<ul class="alt-list">${rows}</ul>`:''}${a.merdiven?.length?`<h3>Ekipman merdiveni</h3><ol class="alt-ladder">${a.merdiven.map(m=>`<li>${escapeHTML(m)}</li>`).join('')}</ol>`:''}<p class="small">${escapeHTML(a.kural || ALT_RULE)}</p><p class="small">"Bugün bunu yap" sadece bugünkü listeyi değiştirir, program aynı kalır. Alternatifin geçmişi kendi adıyla tutulur.</p>`);
+  $('#modal-content').onclick=event=>{
+    const b=event.target.closest?.('[data-alt-use]');if(!b)return;
+    const x=a.alternatifler[Number(b.dataset.altUse)];if(x)useAlternative(e.id,index,x);
+  };
+}
+// Bugünlük değişim: alternatif aynı yere girer; asıl hareketin yazılmış satırı varsa o kalır, alternatif altına eklenir.
+function useAlternative(id,index,x) {
+  if(ensureDay()){$('#modal').close();return;}
+  const d=draft(), i=d.exercises[index]?.id===id?index:d.exercises.findIndex(e=>e.id===id);
+  const e=d.exercises[i];if(!e){$('#modal').close();return;}
+  const source=resolveExercise(x.ad);
+  if(d.exercises.some(y=>y.id===source.id)){notify(`${x.ad} bugün zaten listede.`);$('#modal').close();return;}
+  const next={id:source.id,name:x.ad,extra:true,sets:Array.from({length:Math.max(1,e.sets.length)},blankSet)};
+  const typed=e.sets.some(s=>setText(s).trim());
+  if(typed)d.exercises.splice(i+1,0,next);else d.exercises.splice(i,1,next);
+  persist();$('#modal').close();render();
+  notify(typed?`${x.ad} eklendi; ${e.name} yazdığın satırlarla duruyor.`:`Bugün ${e.name} yerine ${x.ad}. Program değişmedi.`);
+}
 function knownExercises() {
   return [...Object.values(state.programs).flat(),...Object.values(state.drafts).flatMap(r=>r.exercises),...allRecords().flatMap(r=>r.exercises)];
 }
@@ -644,7 +761,7 @@ function render() {
   $('#cards').innerHTML = draft().exercises.map((e,i) => {
     const target=exerciseTarget(e), parsed=parseTarget(target);
     const hv=hevyId(e.name), hevyURL=hv?`https://hevy.com/exercise/${hv}`:'', guide=exGuide(e.name), photo=hv && selectedType==='Bacak' && !guide;
-    return `<section class="card ${exerciseOrigin(e)==="reference"?"":"personal-movement"}" data-card="${i}"><div class="card-head"><button class="handle" aria-label="${escapeHTML(e.name)} sırasını sürükleyerek değiştir">⠿</button>${photo?`<a class="ex-thumb" href="${hevyURL}" target="_blank" rel="noopener" aria-label="${escapeHTML(e.name)}: Hevy'de hareketi aç"><img src="data/hareket/${hv}-0.jpg" alt="" loading="lazy"><img src="data/hareket/${hv}-1.jpg" alt="" loading="lazy"></a>`:''}${guide?`<button class="ex-thumb ex-anim" data-action="guide" aria-label="${escapeHTML(e.name)}: nasıl yapılır, hangi kaslar">${exAnimSVG(guide,'thumb-svg')}</button>`:''}<div class="card-title"><h2>${escapeHTML(e.name)}</h2><small class="origin-label">${originLabel(exerciseOrigin(e),(e.planSnapshot || activeVariant(selectedType))?.source.status)}${hv?` · <a class="hevy-link" href="${hevyURL}" target="_blank" rel="noopener">Hevy ↗</a>`:''}</small>${target?`<p class="target-summary">${escapeHTML(parsed?.summary || target)}</p>`:''}</div><details class="menu"><summary aria-label="Hareket işlemleri">⋯</summary><div class="actions"><button data-action="up">Yukarı taşı</button><button data-action="down">Aşağı taşı</button><button data-action="history">Geçmiş</button><button data-action="remove">Bugünden çıkar</button></div></details></div><div class="rows">${e.sets.map((s,j)=>rowHTML(e,s,j,parsed)).join('')}</div><div class="card-foot"><button class="add-row" data-action="add-row">+ satır</button>${lastSets(e.id)?.sets.some(Boolean)?`<button class="add-row fill-last" data-action="fill-last" aria-label="${escapeHTML(e.name)} boş satırlarını geçen seferki gibi doldur">↺ geçen seferki</button>`:''}</div></section>`;
+    return `<section class="card ${exerciseOrigin(e)==="reference"?"":"personal-movement"}" data-card="${i}"><div class="card-head"><button class="handle" aria-label="${escapeHTML(e.name)} sırasını sürükleyerek değiştir">⠿</button>${photo?`<a class="ex-thumb" href="${hevyURL}" target="_blank" rel="noopener" aria-label="${escapeHTML(e.name)}: Hevy'de hareketi aç"><img src="data/hareket/${hv}-0.jpg" alt="" loading="lazy"><img src="data/hareket/${hv}-1.jpg" alt="" loading="lazy"></a>`:''}${guide?`<button class="ex-thumb ex-anim" data-action="guide" aria-label="${escapeHTML(e.name)}: nasıl yapılır, hangi kaslar">${exAnimSVG(guide,'thumb-svg')}</button>`:''}<div class="card-title"><h2>${escapeHTML(e.name)}</h2><small class="origin-label">${originLabel(exerciseOrigin(e),(e.planSnapshot || activeVariant(selectedType))?.source.status)}${hv?` · <a class="hevy-link" href="${hevyURL}" target="_blank" rel="noopener">Hevy ↗</a>`:''}${exAlternatives(e.name)?` · <button class="alt-link" data-action="alternatives" aria-label="${escapeHTML(e.name)}: alternatifler ve ekipman merdiveni">⇄ alternatif</button>`:''}</small>${target?`<p class="target-summary">${escapeHTML(parsed?.summary || target)}</p>`:''}</div><details class="menu"><summary aria-label="Hareket işlemleri">⋯</summary><div class="actions"><button data-action="up">Yukarı taşı</button><button data-action="down">Aşağı taşı</button><button data-action="history">Geçmiş</button><button data-action="remove">Bugünden çıkar</button></div></details></div><div class="rows">${e.sets.map((s,j)=>rowHTML(e,s,j,parsed)).join('')}</div><div class="card-foot"><button class="add-row" data-action="add-row">+ satır</button>${lastSets(e.id)?.sets.some(Boolean)?`<button class="add-row fill-last" data-action="fill-last" aria-label="${escapeHTML(e.name)} boş satırlarını geçen seferki gibi doldur">↺ geçen seferki</button>`:''}</div></section>`;
   }).join('');
   document.querySelectorAll('textarea').forEach(resize);
   renderExtras(); renderReminders();
@@ -883,6 +1000,7 @@ function bindEvents() {
     const card=button.closest('.card'), i=Number(card.dataset.card), e=draft().exercises[i];
     const action=button.dataset.action;
     if (action==='guide') { openExerciseGuide(e); return; }
+    if (action==='alternatives') { openAlternatives(e,i); return; }
     if (action==='reference') {
       // Tapping a history bubble writes that value into its own row; "Geri al" restores the old text.
       const text=button.dataset.text, input=text && text!=='—'?button.closest('.row')?.querySelector?.('textarea[data-index]'):null;
@@ -1310,7 +1428,7 @@ async function offlineStatus() {
     if(reg?.installing) return 'Çevrimdışı dosyalar hazırlanıyor. Biraz sonra bu bölümü yeniden kontrol et.';
     if(reg?.waiting) return 'Yeni sürüm hazır. Güncellemeyi uygula düğmesine basabilirsin.';
     if(!reg?.active || !navigator.serviceWorker.controller) return 'Çevrimdışı henüz hazır değil. İlk kurulumdan sonra bu adresi yeniden aç.';
-    const keys=await caches.keys(), names=keys.filter(k=>k==='spor-pwa-v5-0-4c19ea4aa8');
+    const keys=await caches.keys(), names=keys.filter(k=>k==='spor-pwa-v5-0-1a7d1473c3');
     const required=['/','/app.js','/styles.css','/data/telegram-workouts.json','/manifest.webmanifest','/icons/apple-touch-icon.png','/icons/icon-192.png','/icons/icon-512.png'];
     for(const name of names) {const cache=await caches.open(name);const hit=await Promise.all(required.map(p=>cache.match(p)));if(hit.every(r=>r?.ok))return 'Çevrimdışı hazır: uygulama dosyaları önbellekte. Verilerin bu cihazda saklanır.';}
     return 'Çevrimdışı henüz hazır değil; uygulama dosyalarının önbelleği tamamlanmamış.';
