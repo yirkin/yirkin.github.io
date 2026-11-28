@@ -484,7 +484,13 @@ const normalizeName = name => name.trim().replace(/\s+/g,' ').toLocaleLowerCase(
 // Hevy bağlantıları (27.11.2026). Hareket adı → Hevy hareket kimliği; kart, hevy.com/exercise/<kimlik> sayfasını açar.
 // Küçük fotoğraflar data/hareket/<kimlik>-0.jpg ve -1.jpg: free-exercise-db (kamu malı), başlangıç ve bitiş pozu.
 // Hevy'nin kendi videoları lisanslı olduğu için kopyalanmaz, yalnız Hevy'deki sayfaya bağlanılır.
-const HEVY_EXERCISE={'bench press':'79D0BB3A','incline dumbbell press':'07B38369','cable cross':'651F844C','overhead press':'059E835D','lateral raise':'422B08F1','rear delt':'D8281C62','triceps pushdown':'93A552C6','lat pulldown':'6A6C31A5','barbell row':'55E6546F','cable row':'0393F233','rope pullover':'9273BA17','pull up':'1B2B1E7C','barbell curl':'A5AC6449','dumbbell curl':'37FCC2BB','romanian deadlift':'72CFFAD5','rdl':'72CFFAD5','leg press':'0EB695C9','yatay leg press':'0EB695C9','leg press (yatay)':'0EB695C9','calf raise':'AA52E8D2','squat':'D04AC939','leg curl':'B8127AD1','leg extension':'75A4F6C4','hack squat':'1E42FD5F','seated leg curl':'11A123F3','leg curl (oturarak)':'11A123F3','oturarak leg curl':'11A123F3','smith rdl':'0B9B92BA','smith romanian deadlift':'0B9B92BA','romanian deadlift (smith)':'0B9B92BA','hip adduction':'8BEBFED6'};
+const HEVY_EXERCISE={'bench press':'79D0BB3A','incline dumbbell press':'07B38369','cable cross':'651F844C','overhead press':'059E835D','lateral raise':'422B08F1','rear delt':'D8281C62','triceps pushdown':'93A552C6','lat pulldown':'6A6C31A5','barbell row':'55E6546F','cable row':'0393F233','rope pullover':'9273BA17','pull up':'1B2B1E7C','barbell curl':'A5AC6449','dumbbell curl':'37FCC2BB','romanian deadlift':'72CFFAD5','rdl':'72CFFAD5','leg press':'0EB695C9','yatay leg press':'0EB695C9','leg press (yatay)':'0EB695C9','calf raise':'AA52E8D2','squat':'D04AC939','leg curl':'B8127AD1','leg extension':'75A4F6C4','hack squat':'1E42FD5F','seated leg curl':'11A123F3','leg curl (oturarak)':'11A123F3','oturarak leg curl':'11A123F3','smith rdl':'0B9B92BA','smith romanian deadlift':'0B9B92BA','romanian deadlift (smith)':'0B9B92BA','hip adduction':'8BEBFED6',
+  // Makinesiz günler (28.11.2026). Kimlikler: Hevy'nin kendi listesi (github.com/hevyapp/hevy-gpt), 27.11'de Hevy kütüphanesinden alınan liste
+  // ve Hevy API'sinden üretilmiş açık kaynak eşleme (DuarteSantos8/openGym hevy-id-map.js; bilinen 6 kimlikle çapraz kontrol edildi).
+  'overhead press (barbell)':'7B8D84E8','shoulder press (dumbbell)':'878CD1D0','bench press (dumbbell)':'3601968B','cable row (v-bar)':'0393F233',
+  'romanian deadlift (barbell)':'2B4B7310','bulgarian split squat (dumbbell)':'B5D3A742','bulgarian split squat':'B5D3A742','rope straight arm pulldown':'9273BA17',
+  'rear delt reverse fly (dumbbell)':'E5988A0A','rear delt reverse fly (cable)':'C315DC2A','lat pulldown - close grip':'4E5257DE','lat pulldown - close grip (cable)':'4E5257DE',
+  'low cable fly crossovers':'293483AD','overhead triceps extension (cable)':'B5EFBF9C','single arm lat pulldown':'2EE45F81','ez bar curl':'01A35BF9','ez bar biceps curl':'01A35BF9'};
 // Gün → Hevy rutin bağlantısı (hevy.com/routine/<kod>); telefonda Hevy uygulamasını açar. Rutini olmayan günde bağlantı görünmez.
 const HEVY_ROUTINE={'Çekiş 1':'ebrUfrwpr0Y','Çekiş 2':'ebrUfrwpr0Y'};
 // İngilizce adlarda Türkçe küçük harf (I→ı) eşleşmeyi bozmasın diye ayrı anahtar.
@@ -582,7 +588,7 @@ function render() {
   if (view==='home') { $('#previous').hidden=true; return; }
   $('#cards').innerHTML = draft().exercises.map((e,i) => {
     const target=exerciseTarget(e), parsed=parseTarget(target);
-    const hv=hevyId(e.name), hevyURL=hv?`https://hevy.com/exercise/${hv}`:'', guide=selectedType==='Bacak'?exGuide(e.name):null, photo=hv && selectedType==='Bacak' && !guide;
+    const hv=hevyId(e.name), hevyURL=hv?`https://hevy.com/exercise/${hv}`:'', guide=exGuide(e.name), photo=hv && selectedType==='Bacak' && !guide;
     return `<section class="card ${exerciseOrigin(e)==="reference"?"":"personal-movement"}" data-card="${i}"><div class="card-head"><button class="handle" aria-label="${escapeHTML(e.name)} sırasını sürükleyerek değiştir">⠿</button>${photo?`<a class="ex-thumb" href="${hevyURL}" target="_blank" rel="noopener" aria-label="${escapeHTML(e.name)}: Hevy'de hareketi aç"><img src="data/hareket/${hv}-0.jpg" alt="" loading="lazy"><img src="data/hareket/${hv}-1.jpg" alt="" loading="lazy"></a>`:''}${guide?`<button class="ex-thumb ex-anim" data-action="guide" aria-label="${escapeHTML(e.name)}: nasıl yapılır, hangi kaslar">${exAnimSVG(guide,'thumb-svg')}</button>`:''}<div class="card-title"><h2>${escapeHTML(e.name)}</h2><small class="origin-label">${originLabel(exerciseOrigin(e),(e.planSnapshot || activeVariant(selectedType))?.source.status)}${hv?` · <a class="hevy-link" href="${hevyURL}" target="_blank" rel="noopener">Hevy ↗</a>`:''}</small>${target?`<p class="target-summary">${escapeHTML(parsed?.summary || target)}</p>`:''}</div><details class="menu"><summary aria-label="Hareket işlemleri">⋯</summary><div class="actions"><button data-action="up">Yukarı taşı</button><button data-action="down">Aşağı taşı</button><button data-action="history">Geçmiş</button><button data-action="remove">Bugünden çıkar</button></div></details></div><div class="rows">${e.sets.map((s,j)=>rowHTML(e,s,j,parsed)).join('')}</div><div class="card-foot"><button class="add-row" data-action="add-row">+ satır</button>${lastSets(e.id)?.sets.some(Boolean)?`<button class="add-row fill-last" data-action="fill-last" aria-label="${escapeHTML(e.name)} boş satırlarını geçen seferki gibi doldur">↺ geçen seferki</button>`:''}</div></section>`;
   }).join('');
   document.querySelectorAll('textarea').forEach(resize);
@@ -1249,7 +1255,7 @@ async function offlineStatus() {
     if(reg?.installing) return 'Çevrimdışı dosyalar hazırlanıyor. Biraz sonra bu bölümü yeniden kontrol et.';
     if(reg?.waiting) return 'Yeni sürüm hazır. Güncellemeyi uygula düğmesine basabilirsin.';
     if(!reg?.active || !navigator.serviceWorker.controller) return 'Çevrimdışı henüz hazır değil. İlk kurulumdan sonra bu adresi yeniden aç.';
-    const keys=await caches.keys(), names=keys.filter(k=>k==='spor-pwa-v5-0-e01ae0f237');
+    const keys=await caches.keys(), names=keys.filter(k=>k==='spor-pwa-v5-0-18d6d46f83');
     const required=['/','/app.js','/styles.css','/data/telegram-workouts.json','/manifest.webmanifest','/icons/apple-touch-icon.png','/icons/icon-192.png','/icons/icon-512.png'];
     for(const name of names) {const cache=await caches.open(name);const hit=await Promise.all(required.map(p=>cache.match(p)));if(hit.every(r=>r?.ok))return 'Çevrimdışı hazır: uygulama dosyaları önbellekte. Verilerin bu cihazda saklanır.';}
     return 'Çevrimdışı henüz hazır değil; uygulama dosyalarının önbelleği tamamlanmamış.';
@@ -1469,7 +1475,8 @@ async function init() {
 // ---- Hareket rehberi ve animasyonlar (27.11.2026) ----
 // Çizimler bu kodla üretilir, Hevy'nin videoları kopyalanmaz. Kas bilgisi: diyetisyen/arastirma/bacak/hareketler.json
 // Ana/yardımcı kaslar Hevy'nin hareket sayfalarından (28.11.2026); araştırmanın farklı dediği yer 'not'ta. İpuçları: diyetisyen/plan/bacak-programi.md.
-const MUSCLE_TR={quad:'Ön bacak (quadriceps)',rectus_femoris:'Rectus femoris (ön bacağın ortası)',hamstring:'Arka bacak (hamstring)',glute_max:'Kalça (gluteus maximus)',adductor:'İç bacak (adductor)',erector:'Bel (erector spinae)',core:'Karın (core)',gastrocnemius:'Baldır (gastrocnemius)',upper_back:'Üst sırt (trapez, rhomboid)',lats:'Kanat (latissimus dorsi)'};
+const MUSCLE_TR={quad:'Ön bacak (quadriceps)',rectus_femoris:'Rectus femoris (ön bacağın ortası)',hamstring:'Arka bacak (hamstring)',glute_max:'Kalça (gluteus maximus)',adductor:'İç bacak (adductor)',erector:'Bel (erector spinae)',core:'Karın (core)',gastrocnemius:'Baldır (gastrocnemius)',upper_back:'Üst sırt (trapez, rhomboid)',lats:'Kanat (latissimus dorsi)',
+  chest:'Göğüs (pectoralis major)',front_delt:'Ön omuz (ön deltoid)',side_delt:'Yan omuz (yan deltoid)',rear_delt:'Arka omuz (arka deltoid)',traps:'Trapez (üst)',triceps:'Arka kol (triceps)',biceps:'Pazı (biceps)',forearm:'Önkol (brachialis, brachioradialis)'};
 const EX_GUIDE={
   '1E42FD5F':{anim:'hack',ana:['quad'],yardimci:['glute_max','hamstring'],not:'Araştırmaya göre iç bacak (adductor) da yardım eder, derin inişte kalça daha çok çalışır.',ozet:'Makinede squat. Ön bacağı en güvenli şekilde ağır yükler; sırt pede yaslı olduğu için bel az yorulur.',
     adimlar:['Sırtını ve kalçanı pede yasla, omuzlar pedlerin altında.','Ayaklar omuz genişliğinde, platformun ortasında, burunlar hafif dışa.','Kilidi aç, karnını sık ve dizleri bükerek 2-3 saniyede in.','Paralel ya da biraz altına kadar in; diz parmak ucunu geçebilir.','Topuk ve ayak ortasından iterek kalk, tepede dizi kilitleme.'],
@@ -1490,10 +1497,80 @@ const EX_GUIDE={
     adimlar:['Makineye otur, sırtını arkalığa yasla.','Dizlerin iç tarafını pedlere koy, rahat açabildiğin en geniş açıdan başla.','Gövdeni sabit tutup bacaklarını birbirine doğru sık.','İçte 1 saniye bekle.','Yavaşça geri aç.'],
     hatalar:['Pedleri çarpıp sekmek','Çok ağır yükle hareketi kısaltmak','Beli koltuktan ayırmak'],isinma:'Isınma seti gerekmez.'}
 };
-const exGuide = name => { const id=hevyId(name);return id && EX_GUIDE[id] ? {id,...EX_GUIDE[id]} : null; };
+// Makinesiz günler (28.11.2026). İpuçları: diyetisyen/plan/haftalik-program-5-gun.md ve genel antrenman bilgisi.
+const UST='Tempo: 2-3 sn kontrollü indir, sallanma. Omuzda ya da dirsekte batma olursa bırak.';
+const HEVY_MUSCLES=new Set(Object.keys(EX_GUIDE)); // kasları Hevy sayfasından doğrulanan bacak hareketleri; yenilerde genel bilgi
+const curlSteps=bar=>[bar?'Barı omuz genişliğinde alttan tut.':'Dambılları yanlarda tut, avuçlar öne baksın.','Dik dur, dirsekler gövdenin yanında sabit.',bar?'Barı dirsekleri oynatmadan omuzlarına doğru kaldır.':'Dambılları omuza doğru kaldır, kalkarken avucu hafif dışa çevir.','Tepede 1 saniye sık.','2-3 saniyede kollar düz olana kadar indir.'];
+const curlErr=['Gövdeyle savurmak','Dirsekleri öne kaydırmak','Yarım indirmek'];
+Object.assign(EX_GUIDE,{
+  '79D0BB3A':{anim:'bench',ana:['chest'],yardimci:['front_delt','triceps'],tempo:UST,not:'Son sette tükenişe gideceksen yanında tutan biri olsun ya da güvenlik barlarını tak.',ozet:'Düz bench\'te barla göğüs presi. Göğsü ağır yükle çalıştıran temel hareket.',
+    adimlar:['Bench\'e uzan, gözlerin barın altında olsun; ayaklar yerde sabit.','Barı omuz genişliğinden biraz geniş tut, kürek kemiklerini geriye ve aşağı sıkıştır.','Barı raftan al, kollar düz şekilde omuzlarının üstüne getir.','Barı 2-3 saniyede göğsün alt kısmına indir; dirsekler gövdeye yaklaşık 45 derece.','Göğse değince durmadan geri it, tepede kolu kilitleme.'],
+    hatalar:['Barı göğüste sektirmek','Kalçayı bench\'ten kaldırmak','Dirsekleri yana tam açmak (omzu zorlar)'],isinma:'2 ısınma seti: boş bar ×10, sonra çalışma kilosunun ~%60\'ı ×5.'},
+  '3601968B':{anim:'bench',alet:'dambil',ana:['chest'],yardimci:['front_delt','triceps'],tempo:UST,ozet:'Düz bench\'te dambıl presi. Bara göre daha derin iner, iki kol ayrı çalışır.',
+    adimlar:['Dambılları uyluklarına koyup otur, uzanırken göğsüne getir.','Kürek kemiklerini sıkıştır, ayaklar yerde.','Dambılları göğsün yanından yukarı it.','Tepede birbirine yaklaştır, kolları kilitleme.','2-3 saniyede göğsün yanına kadar indir.'],
+    hatalar:['Dambılları yarım indirmek','Dirsekleri yana tam açmak','Kalçayı kaldırmak'],isinma:'1 ısınma seti: çalışma kilosunun yarısıyla ×8.'},
+  '07B38369':{anim:'incline',alet:'dambil',ana:['chest'],yardimci:['front_delt','triceps'],tempo:UST,not:'Bench 30-45 derece olsun; dikleştikçe yük göğüsten omza kayar.',ozet:'Eğimli bench\'te dambıl presi. Göğsün üst kısmını çalıştırır.',
+    adimlar:['Bench\'i 30-45 dereceye ayarla, dambılları uyluklarına koyup otur.','Sırtını yasla, dambılları göğsünün üst kısmının yanına getir.','Kürek kemiklerini sıkıştır, ayaklar yerde sabit.','Dambılları yukarı it, tepede birbirine yaklaştır ama çarpıştırma.','2-3 saniyede göğsün yanına kadar indir, altta hafif esnemeyi hisset.'],
+    hatalar:['Bench\'i çok dik ayarlamak','Dambılları yarım indirmek','Belini bench\'ten çok kaldırmak'],isinma:'1 ısınma seti: çalışma kilosunun yarısıyla ×8.'},
+  '651F844C':{anim:'cablecross',ana:['chest'],yardimci:['front_delt'],tempo:UST,not:'Ağır kilo yerine tam hareket ve sıkma önemli.',ozet:'Yüksek makaralardan çapraz kablo fly. Göğsü baştan sona gergin tutar.',
+    adimlar:['Makaraları en yükseğe ayarla, iki tutamağı al ve ortada dur.','Bir adım öne çık, gövdeni hafif öne eğ; dirsekler hafif bükük kalsın.','Kolları geniş bir yay çizerek aşağı ve öne getir.','Eller göbek hizasında buluşunca 1 saniye göğsünü sık.','Kolları 2-3 saniyede geri aç, göğüste esneme hissedince dur.'],
+    hatalar:['Dirsekleri büküp hareketi prese çevirmek','Gövdeyi sallayarak çekmek','Kolları omzun çok gerisine açmak'],isinma:'Isınma seti gerekmez; ilk seti hafif başla.'},
+  '293483AD':{anim:'lowfly',ana:['chest'],yardimci:['front_delt'],tempo:UST,ozet:'Alçak makaralardan aşağıdan yukarı kablo fly. Göğsün üst kısmını çalıştırır.',
+    adimlar:['Makaraları en alta ayarla, tutamakları al ve ortada bir adım öne çık.','Kollar aşağıda ve yanlarda, dirsekler hafif bükük.','Kolları yay çizerek öne ve yukarı getir.','Eller göğüs-çene hizasında buluşunca 1 saniye sık.','Yavaşça geri indir.'],
+    hatalar:['Dirsekleri bükerek prese çevirmek','Omuzları kaldırmak','Belini geriye bükmek'],isinma:'Isınma seti gerekmez.'},
+  '7B8D84E8':{anim:'ohp',ana:['front_delt'],yardimci:['side_delt','triceps','traps'],tempo:UST,not:'Belde ağrı olursa oturarak dambıl prese geç.',ozet:'Ayakta barla omuz presi. Omzun önünü ve yanını ağır yükle çalıştırır.',
+    adimlar:['Barı köprücük kemiğinin üstünde, omuz genişliğinde tut; dirsekler barın biraz önünde.','Ayaklar kalça genişliğinde, karnını ve kalçanı sık.','Barı düz yukarı it, bar geçerken başını hafif geri çek.','Tepede bar başının tam üstünde olsun.','2-3 saniyede köprücük kemiğine indir.'],
+    hatalar:['Belini geriye bükmek','Barı öne doğru itmek','Bacaklarla yaylanarak itmek'],isinma:'2 ısınma seti: boş bar ×10, çalışma kilosunun ~%60\'ı ×5.'},
+  '878CD1D0':{anim:'dbpress',ana:['front_delt'],yardimci:['side_delt','triceps'],tempo:UST,ozet:'Oturarak dambılla omuz presi. Omzun önünü ve yanını çalıştırır, beli ayakta presten az yorar.',
+    adimlar:['Bench\'i dik ayarla, dambılları uyluklarına koyup otur.','Dambılları kulak hizasına getir, avuçlar öne baksın.','Sırtını yasla, karnını sık.','Dambılları yukarı it, tepede birbirine yaklaştır.','2-3 saniyede kulak hizasına indir.'],
+    hatalar:['Belini bench\'ten ayırıp kavis yapmak','Dambılları yarım indirmek','Dambılları tepede çarpıştırmak'],isinma:'1 ısınma seti: çalışma kilosunun yarısıyla ×8.'},
+  '422B08F1':{anim:'lateral',ana:['side_delt'],yardimci:['traps'],tempo:UST,not:'Ağır kilo omzu kaldırıp trapezi çalıştırır; hafif ve kontrollü daha iyi.',ozet:'Dambılla yana açış. Omzun yan kısmını çalıştırır, omuzları genişletir.',
+    adimlar:['Dambıllar yanlarda, dirsekler hafif bükük, gövde hafif öne eğik.','Omuzlarını kulaklarından uzak tut.','Kolları yana kaldır; dirsekler ellerden önde gitsin.','Omuz hizasına gelince 1 saniye dur.','2-3 saniyede yavaşça indir.'],
+    hatalar:['Gövdeyi sallayıp savurmak','Omuzları kulağa kaldırmak','Omuz hizasının çok üstüne çıkmak'],isinma:'Isınma seti gerekmez.'},
+  'E5988A0A':{anim:'reardeltdb',ana:['rear_delt'],yardimci:['upper_back'],tempo:UST,not:'Bel yorulursa göğsünü eğimli bench\'e yaslayarak yap.',ozet:'Öne eğilerek dambılla ters fly. Omzun arka kısmını çalıştırır.',
+    adimlar:['Dizleri hafif bük, gövdeni kalçadan öne eğ (yere neredeyse paralel); bel düz.','Kollar aşağı sarkık, avuçlar birbirine baksın, dirsekler hafif bükük.','Kolları yana aç; kürek kemiklerini fazla sıkıştırma, omzun arkası çalışsın.','Kollar gövde hizasına gelince 1 saniye dur.','Yavaşça indir.'],
+    hatalar:['Gövdeyi kaldırıp savurmak','Dirsekleri çok büküp row\'a çevirmek','Ağır kilo seçmek'],isinma:'Isınma seti gerekmez.'},
+  'C315DC2A':{anim:'reardeltc',ana:['rear_delt'],yardimci:['upper_back'],tempo:UST,ozet:'Kablolarla çapraz ters fly. Omzun arkasını baştan sona gergin tutar.',
+    adimlar:['İki makarayı omuz hizasına ayarla, kabloları çaprazla: sağ elle sol kabloyu, sol elle sağ kabloyu tut.','Makaraların ortasında dur, kollar önde, omuz hizasında.','Kolları yana ve geriye aç, dirsekler hafif bükük.','Kollar gövde hizasına gelince 1 saniye dur.','Yavaşça öne bırak.'],
+    hatalar:['Kürek kemiklerini fazla sıkıp sırta yüklenmek','Gövdeyle geri yaslanmak','Kolları omuz hizasının altına düşürmek'],isinma:'Isınma seti gerekmez.'},
+  '93A552C6':{anim:'pushdown',ana:['triceps'],yardimci:[],tempo:UST,ozet:'Yüksek makarada düz barla triceps itişi.',
+    adimlar:['Makarayı en yükseğe tak, barı omuz genişliğinde üstten tut.','Dirsekleri gövdenin yanına yapıştır, gövde hafif öne eğik.','Barı dirsekler sabit kalarak aşağı it.','Kollar düz olunca 1 saniye triceps\'i sık.','Ön kol yere paralel olana kadar yavaşça bırak.'],
+    hatalar:['Dirsekleri öne-arkaya oynatmak','Gövdeyle bastırmak','Yarım hareket'],isinma:'1 ısınma seti.'},
+  'B5EFBF9C':{anim:'ohext',ana:['triceps'],yardimci:[],tempo:UST,not:'Kol baş üstündeyken triceps\'in uzun başı en çok esner; bu yüzden pushdown\'dan daha çok büyütebilir (Maeo 2023).',ozet:'Kabloyla baş üstü triceps uzatma. Triceps\'in uzun başını esneterek çalıştırır.',
+    adimlar:['Halatı alçak makaraya tak, makaraya sırtını dön.','Halatı başının arkasında tut, bir ayak önde, gövde hafif öne eğik.','Dirsekler başının yanında, yukarı ve öne baksın.','Dirsekleri oynatmadan kolları öne-yukarı uzat, 1 saniye sık.','Yavaşça başının arkasına bük, triceps\'te esnemeyi hisset.'],
+    hatalar:['Dirsekleri yana açmak','Belini bükmek','Yarım hareket'],isinma:'1 ısınma seti.'},
+  '6A6C31A5':{anim:'pulldown',ana:['lats'],yardimci:['upper_back','biceps','rear_delt'],tempo:UST,ozet:'Geniş tutuşla göğse çekiş. Kanadı çalıştırır; barfiks yerine en iyi seçenek.',
+    adimlar:['Diz pedini uyluklarına oturacak şekilde ayarla.','Barı omuz genişliğinin 1,5 katı genişlikte üstten tut.','Gövdeni hafif geri yatır, göğsünü kaldır.','Kürek kemiklerini aşağı indir ve barı göğsünün üstüne çek.','Kollar tam uzanana kadar yavaşça bırak, üstte kanadı esnet.'],
+    hatalar:['Gövdeyi çok geri atıp sallamak','Barı ensenin arkasına çekmek','Yarım çekmek'],isinma:'1 ısınma seti: hafif kiloyla ×10.'},
+  '4E5257DE':{anim:'pulldownc',ana:['lats'],yardimci:['biceps','upper_back'],tempo:UST,ozet:'V-barla dar tutuş göğse çekiş. Geniş tutuştan farklı açıyla kanadı çalıştırır.',
+    adimlar:['V-barı yüksek makaraya tak, diz pedini ayarla ve otur.','Kollar yukarıda tam uzansın, gövde hafif geri.','Dirsekleri aşağı ve gövdeye doğru çekerek V-barı göğsünün altına getir.','Altta 1 saniye sık.','Yavaşça yukarı bırak, kanadı esnet.'],
+    hatalar:['Gövdeyle sallanmak','Yarım çekmek','Omuzları öne düşürmek'],isinma:'1 ısınma seti.'},
+  '2EE45F81':{anim:'pulldown1',ana:['lats'],yardimci:['biceps','upper_back'],tempo:UST,not:'Barfiksin yerine. Önce zayıf kolla başla, öbür kol aynı tekrarı yapsın.',ozet:'Tek kolla yüksek makaradan çekiş. Kanadı tam esneterek çalıştırır.',
+    adimlar:['Tek tutamağı yüksek makaraya tak, makaranın önüne otur.','Tutamağı tek elle tut, kol yukarıda tam uzansın ve kanat esnesin.','Dirseği kalçana doğru çekerek tutamağı omzunun yanına getir.','Altta 1 saniye kanadı sık.','Yavaşça kol tam uzanana kadar bırak.'],
+    hatalar:['Gövdeyi yana bükerek çekmek','Elle çekip biceps\'e yüklenmek','Üstte esnemeden kesmek'],isinma:'Isınma seti gerekmez.'},
+  '55E6546F':{anim:'bbrow',ana:['upper_back','lats'],yardimci:['rear_delt','biceps','erector'],tempo:UST,not:'Bel yorulursa göğüs destekli dambıl row\'a geç.',ozet:'Öne eğik barla çekiş. Üst sırtı ve kanadı ağır yükle çalıştırır.',
+    adimlar:['Barı omuz genişliğinde tut, dizleri hafif bük.','Kalçadan öne eğil, gövde yere 30-45 derece; bel düz.','Bar dizlerin hemen önünde aşağı sarkık başlar.','Barı göbeğine çek, dirsekler geriye gitsin, üstte sırtı sık.','Yavaşça kollar düz olana kadar indir.'],
+    hatalar:['Beli yuvarlamak','Gövdeyi kaldırıp savurmak','Barı göğse çekmek'],isinma:'1 ısınma seti. Tükenişe gitme, 2 tekrar cepte kalsın.'},
+  '0393F233':{anim:'cablerow',ana:['upper_back','lats'],yardimci:['biceps','rear_delt'],tempo:UST,ozet:'V-barla oturarak kablo çekişi. Üst sırtı ve kanadı beli yormadan çalıştırır.',
+    adimlar:['Otur, ayaklarını platforma koy, dizler hafif bükük.','V-barı tut; kollar önde uzanmış, gövde hafif öne.','Gövdeni dikleştir ve V-barı göbeğine çek; dirsekler gövdeye yakın.','Geride kürek kemiklerini 1 saniye sık.','Kollar uzanana kadar yavaşça bırak, sırtta esnemeyi hisset.'],
+    hatalar:['Gövdeyi çok geri atıp sallamak','Beli yuvarlamak','Omuzları kulağa kaldırmak'],isinma:'1 ısınma seti.'},
+  '9273BA17':{anim:'pullover',ana:['lats'],yardimci:['triceps','rear_delt'],tempo:UST,ozet:'Halatla kollar düz aşağı çekiş. Kanadı biceps\'i yormadan çalıştırır.',
+    adimlar:['Halatı yüksek makaraya tak, iki ucundan tut, bir adım geri çekil.','Kalçadan hafif öne eğil; kollar önde-yukarıda, dirsekler hafif bükük.','Kolları düz tutarak halatı uyluklarına doğru indir.','Altta kanadı 1 saniye sık.','Kollar baş hizasına çıkana kadar yavaşça bırak, kanatta esnemeyi hisset.'],
+    hatalar:['Dirsekleri büküp triceps itişine çevirmek','Gövdeyi sallamak','Üstte omuzları kulağa kaldırmak'],isinma:'Isınma seti gerekmez.'},
+  '01A35BF9':{anim:'bicurl',alet:'ez',ana:['biceps'],yardimci:['forearm'],tempo:UST,ozet:'EZ barla biceps curl. Bileği düz bardan daha az zorlar.',adimlar:curlSteps(true).map((s,i)=>i?s:'EZ barı omuz genişliğinde, eğimli yerlerinden alttan tut.'),hatalar:curlErr,isinma:'1 ısınma seti.'},
+  '37FCC2BB':{anim:'bicurl',alet:'dambil',ana:['biceps'],yardimci:['forearm'],tempo:UST,ozet:'Dambılla biceps curl. İki kol ayrı çalışır.',adimlar:curlSteps(false),hatalar:curlErr,isinma:'Isınma seti gerekmez.'},
+  'A5AC6449':{anim:'bicurl',ana:['biceps'],yardimci:['forearm'],tempo:UST,ozet:'Düz barla biceps curl.',adimlar:curlSteps(true),hatalar:curlErr,isinma:'1 ısınma seti.'},
+  '2B4B7310':{anim:'rdlbar',ana:['hamstring'],yardimci:['glute_max','erector'],slots:{x:8,y:34,anchor:'start'},ozet:'Barla Romanian deadlift. Kalçadan eğilerek arka bacağı ve kalçayı çalıştırır.',
+    adimlar:['Barı kalça hizasında tut, dizler hafif bükük.','Karnını sık, belini düz tut.','Kalçanı geriye sürerek barı bacağına yakın indir.','Arka bacakta gerilme gelince dur; genelde diz altı.','Kalçanı öne iterek kalk, tepede kalçanı sık.'],
+    hatalar:['Beli yuvarlamak','Dizleri büküp squat\'a çevirmek','Barı bacaktan uzaklaştırmak'],isinma:'1-2 ısınma seti. Tükenişe gitme, 2 tekrar cepte kalsın.'},
+  'B5D3A742':{anim:'bss',ana:['quad'],yardimci:['glute_max','adductor'],not:'Ön ayak biraz daha öndeyse ve gövde öne eğikse kalça daha çok çalışır.',ozet:'Arka ayak bench\'te, dambılla tek bacak squat. Ön bacağı ve kalçayı tek tek çalıştırır.',
+    adimlar:['Bench\'ten bir büyük adım öne çık, arka ayağının üstünü bench\'e koy.','Dambıllar yanlarda, gövde dik ya da hafif öne.','Ön dizini bükerek arka diz yere yaklaşana kadar in.','Ön ayağın topuğu ve ortasıyla iterek kalk.','Bir bacağın setini bitir, sonra diğerine geç.'],
+    hatalar:['Ön dizin içe çökmesi','Ön topuğun yerden kalkması','Arka bacakla itmek'],isinma:'1 ısınma seti: dambılsız ×8 her bacak.'}
+});
+const exGuide = name => { const id=hevyId(name);return id && EX_GUIDE[id] ? {id,hevy:id,...EX_GUIDE[id]} : null; };
 const AL={shin:32,thigh:34,trunk:44,up:21,fore:19,foot:11}, ANIM_FRAMES=48, ANIM_DUR='4.4s';
 const C={bg:'#15171c',floor:'#2b2f37',mach:'#566070',machL:'#7d8796',body:'#b7bdc9',far:'#6c7482',prim:'#ff3b30',sec:'#ff9f0a',txt:'#c9ced6'};
-const MUSCLE_SHORT={quad:'Ön bacak',rectus_femoris:'Rectus femoris',hamstring:'Arka bacak',glute_max:'Kalça',adductor:'İç bacak',erector:'Bel',core:'Karın',gastrocnemius:'Baldır',upper_back:'Üst sırt',lats:'Kanat'};
+const MUSCLE_SHORT={quad:'Ön bacak',rectus_femoris:'Rectus femoris',hamstring:'Arka bacak',glute_max:'Kalça',adductor:'İç bacak',erector:'Bel',core:'Karın',gastrocnemius:'Baldır',upper_back:'Üst sırt',lats:'Kanat',chest:'Göğüs',front_delt:'Ön omuz',side_delt:'Yan omuz',rear_delt:'Arka omuz',traps:'Trapez',triceps:'Arka kol',biceps:'Pazı',forearm:'Önkol'};
 const vdir=a=>[Math.cos(a*Math.PI/180),Math.sin(a*Math.PI/180)];
 const vadd=(p,v,k=1)=>[p[0]+v[0]*k,p[1]+v[1]*k];
 const vrot=v=>[-v[1],v[0]];
@@ -1510,9 +1587,19 @@ function solvePose(p) {
   } else { knee=vadd(hip,vdir(p.thigh),-AL.thigh);ankle=vadd(knee,vdir(p.shin),-AL.shin); }
   const sh=vadd(hip,vdir(p.trunk),AL.trunk), neck=vadd(sh,vdir(p.trunk),5), head=vadd(sh,vdir(p.trunk),13), toe=vadd(ankle,vdir(p.foot),AL.foot);
   let elbow,hand;
-  if(p.hand){hand=p.hand(sh);elbow=vadd([(sh[0]+hand[0])/2,(sh[1]+hand[1])/2],vrot(vunit(sh,hand)),-1.5);}
+  if(p.hd)[elbow,hand]=ik2(sh,vadd(sh,p.hd),AL.up,AL.fore,p.bend || 1);
+  else if(p.hand){hand=p.hand(sh);elbow=vadd([(sh[0]+hand[0])/2,(sh[1]+hand[1])/2],vrot(vunit(sh,hand)),-1.5);}
   else {elbow=vadd(sh,vdir(p.up),AL.up);hand=vadd(elbow,vdir(p.fore),AL.fore);}
-  return {hip,knee,ankle,toe,sh,neck,head,elbow,hand,trunk:p.trunk};
+  const j={hip,knee,ankle,toe,sh,neck,head,elbow,hand,trunk:p.trunk};
+  // Uzak kol ayrı hareket ederse (tek kol çekiş) ve arka bacak bench'teyse (Bulgarian split squat) kendi açıları.
+  if(p.fhd){const fs=vadd(sh,FAR);[j.fElbow,j.fHand]=ik2(fs,vadd(fs,p.fhd),AL.up,AL.fore,p.bend || 1);}
+  if(p.rAnkle){[j.rKnee,j.rAnkle]=ik2(vadd(hip,FAR),p.rAnkle,AL.thigh,AL.shin,-1);j.rToe=vadd(j.rAnkle,vdir(p.rFoot),AL.foot);}
+  return j;
+}
+// İki parçalı uzuv: a'dan hedefe; bend +1/-1 dirseğin (dizin) hangi yana kırılacağı.
+function ik2(a,target,l1,l2,bend) {
+  const u=vunit(a,target),d=Math.max(2.5,Math.min(Math.hypot(target[0]-a[0],target[1]-a[1]),l1+l2-.01)),x=(l1*l1-l2*l2+d*d)/(2*d),h=Math.sqrt(Math.max(0,l1*l1-x*x)),m=vadd(vadd(a,u,x),vrot(u),h*bend);
+  return [m,vadd(m,vunit(m,target),l2)];
 }
 const L=(a,b,w,c,cap='round')=>['line',{x1:f1(a[0]),y1:f1(a[1]),x2:f1(b[0]),y2:f1(b[1])},`stroke="${c}" stroke-width="${w}" stroke-linecap="${cap}"`];
 const O=(c,r,fill,extra='')=>['circle',{cx:f1(c[0]),cy:f1(c[1])},`r="${r}" fill="${fill}" ${extra}`];
@@ -1541,17 +1628,28 @@ function muscleParts(j,g,t) {
   if(q)out.push({m:roleOf(g,'quad')?'quad':'rectus_femoris',r:q,...belly(j.knee,j.hip,1,1.6,.1,.88,4.6*k,C[q],opOf(q,t))});
   add('adductor',(c,o)=>belly(j.knee,j.hip,-1,-.6,.42,.96,2.6*k,c,o));
   add('gastrocnemius',(c,o)=>belly(j.ankle,j.knee,-1,1.4,.5,.93,3.3*k,c,o));
+  // Üst vücut (28.11.2026). Kolda +1 arka yüz (triceps), -1 ön yüz (biceps); kol kasları kolun üstüne çizilir.
+  add('chest',(c,o)=>belly(j.hip,j.sh,1,4.6,.6,.97,3.6*k,c,o));
+  add('traps',(c,o)=>belly(j.hip,j.sh,-1,3.4,.86,1.14,2.6*k,c,o));
+  const arm=(m,fn)=>add(m,(c,o)=>({...fn(c,o),arm:true}));
+  arm('front_delt',(c,o)=>belly(j.sh,j.elbow,-1,.4,-.16,.46,3.4*k,c,o));
+  arm('side_delt',(c,o)=>belly(j.sh,j.elbow,1,-.45,-.22,.44,4*k,c,o));
+  arm('rear_delt',(c,o)=>belly(j.sh,j.elbow,1,.4,-.16,.46,3.4*k,c,o));
+  arm('triceps',(c,o)=>belly(j.sh,j.elbow,1,.6,.24,.94,3.6*k,c,o));
+  arm('biceps',(c,o)=>belly(j.sh,j.elbow,-1,.6,.28,.92,3.8*k,c,o));
+  arm('forearm',(c,o)=>belly(j.elbow,j.hand,-1,.4,.04,.62,3*k,c,o));
   return [...out.filter(p=>p.r==='prim'),...out.filter(p=>p.r!=='prim')];
 }
 const FAR=[2.5,-2.2];
 function bodyEls(j,t,g,back=[],front=[]) {
-  const f=p=>vadd(p,FAR), parts=muscleParts(j,g,t);
+  const f=p=>vadd(p,FAR), parts=muscleParts(j,g,t), fe=j.fElbow || f(j.elbow), fh=j.fHand || f(j.hand), fk=j.rKnee || f(j.knee), fa=j.rAnkle || f(j.ankle), ft=j.rToe || f(j.toe);
   const els=[...back,
-    capsule(f(j.sh),f(j.elbow),3.6,3,C.far),capsule(f(j.elbow),f(j.hand),3,2.4,C.far),
-    capsule(f(j.hip),f(j.knee),7.2,5,C.far),capsule(f(j.knee),f(j.ankle),5,3.2,C.far),capsule(f(j.ankle),f(j.toe),2.8,2,C.far),
+    capsule(f(j.sh),fe,3.6,3,C.far),capsule(fe,fh,3,2.4,C.far),
+    capsule(f(j.hip),fk,7.2,5,C.far),capsule(fk,fa,5,3.2,C.far),capsule(fa,ft,2.8,2,C.far),
     capsule(j.knee,j.ankle,5.2,3.3,C.body),capsule(j.hip,j.knee,7.6,5.2,C.body),capsule(j.hip,j.sh,8.2,9.6,C.body),
     capsule(j.sh,j.neck,3.6,3.6,C.body),O(j.head,8.2,C.body),
-    ...parts.map(p=>p.el),capsule(j.ankle,j.toe,3,2.1,C.body),capsule(j.sh,j.elbow,3.8,3.1,C.body),capsule(j.elbow,j.hand,3.1,2.5,C.body),...front];
+    ...parts.filter(p=>!p.arm).map(p=>p.el),capsule(j.ankle,j.toe,3,2.1,C.body),capsule(j.sh,j.elbow,3.8,3.1,C.body),capsule(j.elbow,j.hand,3.1,2.5,C.body),
+    ...parts.filter(p=>p.arm).map(p=>p.el),...front];
   els.parts=parts;return els;
 }
 const stack=(x,lift)=>[R(x,96,20,42,C.floor,3),R(x+2,124-lift,16,5,C.machL,1),L([x+10,96],[x+10,124-lift],1.5,C.machL)];
@@ -1589,6 +1687,84 @@ const ANIMS={
         els.push(L([k[0]+(i?-8.5:8.5),100],[k[0]+(i?-8.5:8.5),121],6,C.machL));});
       els.parts=parts.slice(0,1);return els;}}
 };
+// ---- Makinesiz günlerin animasyonları (28.11.2026) ----
+// Ayakta duranlar STAND ölçeğiyle küçültülür ki baş üstü kollar kareye sığsın; kas etiketleri ölçeksiz kalır.
+const STAND={s:.84,tx:16,ty:23.4};
+const plate=(p,r=13)=>O(p,r,C.floor,`stroke="${C.machL}" stroke-width="2.5"`), barEnd=p=>O(p,3.5,C.machL);
+const dumbbell=p=>O(p,6,C.floor,`stroke="${C.machL}" stroke-width="2"`), grip=p=>O(p,2.6,C.machL);
+const pulley=p=>O(p,4,C.floor,`stroke="${C.machL}" stroke-width="1.5"`), cable=(a,b)=>L(a,b,1,C.machL);
+const benchPad=(x1,x2,y)=>[R(x1,y,x2-x1,6,C.machL,2),L([x1+8,y+6],[x1+8,140],3,C.mach),L([x2-8,y+6],[x2-8,140],3,C.mach)];
+const tool=(g,p)=>g.alet==='dambil'?[dumbbell(p)]:[plate(p,g.alet==='ez'?10:13)], toolTip=(g,p)=>g.alet==='dambil'?grip(p):barEnd(p);
+const backrest=(hip,trunk,from,to)=>{const u=vdir(trunk),b=vadd(hip,vrot(u),-11);return L(vadd(b,u,from),vadd(b,u,to),6,C.machL);};
+const STANDP={hip:[100,68],ankle:[100,133],trunk:-90,foot:0}, PULL={hip:[88,102],ankle:[124,134],trunk:-100,foot:0};
+const pulldownMachine=(j,t)=>[L([38,4],[104,4],4,C.mach),L([44,4],[44,140],4,C.mach),...stack(12,t*14),pulley([96,7]),cable([96,7],j.hand),R(68,107,38,6,C.machL,2),L([86,113],[86,140],3,C.mach)];
+// Kol açıları ekranın solundaki kol için verilir, sağdaki aynalanır.
+const armAng=(s,i,up,fore)=>{const m=a=>i?180-a:a,e=vadd(s,vdir(m(up)),AL.up);return [e,vadd(e,vdir(m(fore)),AL.fore)];};
+// Önden ya da arkadan görünüş (lateral raise, kablo fly, rear delt). arm(omuz,i) -> [dirsek, el]; i=0 soldaki kol.
+function frontFig(g,t,o) {
+  const cx=100,top=o.top ?? 34,hipY=o.hipY ?? 72,k=1+.3*t,back=!!o.back,labels=[],tors=[],caps=[],armM=[];
+  const add=(list,i,m,fn)=>{const r=roleOf(g,m);if(!r)return;const b=fn(C[r],opOf(r,t));list.push(b.el);if(i)labels.push({m,r,...b});};
+  const sh=[[cx-13,top+1],[cx+13,top+1]], arms=sh.map((s,i)=>o.arm(s,i)), hands=arms.map(a=>a[1]);
+  const legs=[0,1].flatMap(i=>{const s=i?1:-1,h=[cx+7.5*s,hipY-2],kn=[cx+(8.5+(o.knee || 0))*s,hipY+30],a=[cx+9.5*s,133];
+    return [capsule(kn,a,5.2,3.3,C.body),capsule(h,kn,7.6,5.4,C.body),capsule(a,[a[0]+5*s,135],3,2,C.body)];});
+  for(const i of [0,1]){const s=i?1:-1;
+    if(!back)add(tors,i,'chest',(c,op)=>belly([cx+1.5*s,top+15],[cx+13*s,top+3],s,1,0,1,6*k,c,op));
+    add(tors,i,'traps',(c,op)=>belly([cx+3*s,top-6],[cx+13*s,top],-s,0,0,1,4*k,c,op));
+    if(back){add(tors,i,'upper_back',(c,op)=>belly([cx+2.5*s,top+3],[cx+2.5*s,top+22],-s,1,0,1,7*k,c,op));
+      add(tors,i,'lats',(c,op)=>belly([cx+11*s,top+8],[cx+6*s,top+34],-s,-1,0,1,5*k,c,op));}
+    add(caps,i,back?'rear_delt':'front_delt',(c,op)=>belly([cx+9.5*s,top-2],[cx+12*s,top+13],s,-.3,0,1,5*k,c,op));
+    add(caps,i,'side_delt',(c,op)=>belly([cx+11*s,top-3],[cx+16*s,top+12],-s,1,0,1,5*k,c,op));
+    add(armM,i,back?'triceps':'biceps',(c,op)=>belly(sh[i],arms[i][0],1,-.4,.3,.92,3.6*k,c,op));
+  }
+  const armEls=arms.flatMap(([e,h],i)=>[capsule(sh[i],e,3.8,3.1,C.body),capsule(e,h,3.1,2.5,C.body)]);
+  const head=[capsule([cx,top-9],[cx,top-14],3.6,3.6,C.body),O([cx,o.headY ?? top-22],8.5,C.body)];
+  const els=[...(o.under?.(hands) || []),...legs,...(o.headBehind?head:[]),...(o.behind?armEls:[]),capsule([cx,hipY],[cx,top],11,13.5,C.body),...(o.glutes?[capsule([cx-6,hipY+1],[cx+6,hipY+1],10.5,10.5,C.body)]:[]),...tors,
+    ...(o.headBehind?[]:head),...(o.behind?[]:armEls),...caps,...armM,...(o.over?.(hands) || [])];
+  els.parts=[...labels.filter(p=>p.r==='prim'),...labels.filter(p=>p.r!=='prim')];return els;
+}
+Object.assign(ANIMS,{
+  bench:{tempo:'down',labels:['İndir · 2-3 sn','','İt · kolu kilitleme',''],A:{hip:[118,92],ankle:[150,134],trunk:180,foot:0,hd:[3,-39.5]},B:{hip:[118,92],ankle:[150,134],trunk:180,foot:0,hd:[19.7,-11]},
+    draw(j,t,g){return bodyEls(j,t,g,[...benchPad(42,130,100),...tool(g,j.hand)],[toolTip(g,j.hand)]);}},
+  incline:{tempo:'down',labels:['İndir · 2-3 sn','','İt · kolu kilitleme',''],A:{hip:[112,99],ankle:[150,134],trunk:-150,foot:0,hd:[3,-39.5]},B:{hip:[112,99],ankle:[150,134],trunk:-150,foot:0,hd:[17,-7]},
+    draw(j,t,g){return bodyEls(j,t,g,[backrest([112,99],-150,-6,60),...benchPad(98,130,106),L(vadd(vadd([112,99],vrot(vdir(-150)),-13),vdir(-150),28),[84,140],3,C.mach),...tool(g,j.hand)],[toolTip(g,j.hand)]);}},
+  ohp:{tempo:'squeeze',zoom:STAND,labels:['İt · başın üstüne','Tepede 1 sn','İndir · 2-3 sn',''],A:{...STANDP,hd:[9,2]},B:{...STANDP,hd:[1,-39.5]},
+    draw(j,t,g){return bodyEls(j,t,g,[plate(j.hand,11)],[barEnd(j.hand)]);}},
+  dbpress:{tempo:'squeeze',labels:['İt · başın üstüne','Tepede 1 sn','İndir · 2-3 sn',''],A:{hip:[92,100],ankle:[128,134],trunk:-95,foot:0,hd:[7,-3]},B:{hip:[92,100],ankle:[128,134],trunk:-95,foot:0,hd:[2,-39.5]},
+    draw(j,t,g){return bodyEls(j,t,g,[backrest([92,100],-95,-4,50),...benchPad(70,110,106),dumbbell(j.hand)],[grip(j.hand)]);}},
+  lateral:{tempo:'squeeze',zoom:STAND,labels:['Kolları yana kaldır','Omuz hizasında 1 sn','Yavaşça indir',''],
+    draw(j,t,g){return frontFig(g,t,{arm:(s,i)=>armAng(s,i,102+74*t,98+70*t),over:hs=>hs.map(dumbbell)});}},
+  cablecross:{tempo:'squeeze',zoom:STAND,labels:['Kolları aşağı-öne getir','Sık · 1 sn','Yavaşça aç',''],
+    draw(j,t,g){const P=[[18,-14],[182,-14]];return frontFig(g,t,{arm:(s,i)=>armAng(s,i,216-144*t,204-144*t),under:hs=>[...P.map(pulley),...hs.map((h,i)=>cable(P[i],h))],over:hs=>hs.map(grip)});}},
+  lowfly:{tempo:'squeeze',zoom:STAND,labels:['Kolları öne-yukarı getir','Sık · 1 sn','Yavaşça indir',''],A:{...STANDP,trunk:-86,up:104,fore:96},B:{...STANDP,trunk:-86,up:-14,fore:-22},
+    draw(j,t,g){return bodyEls(j,t,g,[pulley([86,128]),cable([86,128],j.hand)],[grip(j.hand)]);}},
+  reardeltdb:{tempo:'squeeze',zoom:STAND,labels:['Kolları yana aç','Sık · 1 sn','Yavaşça indir',''],
+    draw(j,t,g){return frontFig(g,t,{back:true,top:56,hipY:80,knee:3,headY:45,headBehind:true,glutes:true,arm:(s,i)=>armAng(s,i,94+84*t,90+80*t),over:hs=>hs.map(dumbbell)});}},
+  reardeltc:{tempo:'squeeze',zoom:STAND,labels:['Kolları yana-geriye aç','Sık · 1 sn','Yavaşça bırak',''],
+    draw(j,t,g){const P=[[-6,35],[206,35]];
+      return frontFig(g,t,{back:true,behind:true,arm:(s,i)=>{const c=Math.cos((28+152*t)*Math.PI/180)*(i?-1:1);return [vadd(s,[c*21,1.5]),vadd(s,[c*40,3])];},under:hs=>[...P.map(pulley),...hs.map((h,i)=>cable(P[1-i],h))],over:hs=>hs.map(grip)});}},
+  pushdown:{tempo:'squeeze',zoom:STAND,labels:['Aşağı it','Altta sık · 1 sn','Yavaşça bırak',''],A:{hip:[96,68],ankle:[98,133],trunk:-82,foot:0,up:90,fore:-22},B:{hip:[96,68],ankle:[98,133],trunk:-82,foot:0,up:86,fore:84},
+    draw(j,t,g){return bodyEls(j,t,g,[pulley([134,-22]),cable([134,-22],j.hand)],[grip(j.hand)]);}},
+  ohext:{tempo:'squeeze',zoom:STAND,labels:['Kolları öne-yukarı aç','Sık · 1 sn','Yavaşça bük',''],A:{hip:[92,70],ankle:[102,133],trunk:-64,foot:0,up:-66,fore:150},B:{hip:[92,70],ankle:[102,133],trunk:-64,foot:0,up:-62,fore:296},
+    draw(j,t,g){return bodyEls(j,t,g,[pulley([30,128]),cable([30,128],j.hand)],[grip(j.hand)]);}},
+  pulldown:{tempo:'squeeze',labels:['Göğse çek','Sık · 1 sn','Yavaşça bırak',''],A:{...PULL,hd:[8,-39.5]},B:{...PULL,hd:[13,3]},
+    draw(j,t,g){return bodyEls(j,t,g,pulldownMachine(j,t),[O(vadd(j.knee,[2,-8.5]),5,C.machL),barEnd(j.hand)]);}},
+  pulldownc:{tempo:'squeeze',labels:['Göğse çek','Sık · 1 sn','Yavaşça bırak',''],A:{...PULL,hd:[9,-39.5]},B:{...PULL,hd:[15,9]},
+    draw(j,t,g){return bodyEls(j,t,g,pulldownMachine(j,t),[O(vadd(j.knee,[2,-8.5]),5,C.machL),grip(j.hand)]);}},
+  pulldown1:{tempo:'squeeze',labels:['Dirseği kalçaya çek','Sık · 1 sn','Yavaşça bırak',''],A:{...PULL,hd:[5,-39.5],fhd:[18,35]},B:{...PULL,hd:[9,12],fhd:[18,35]},
+    draw(j,t,g){return bodyEls(j,t,g,pulldownMachine(j,t),[O(vadd(j.knee,[2,-8.5]),5,C.machL),grip(j.hand)]);}},
+  bbrow:{tempo:'squeeze',zoom:STAND,labels:['Göbeğe çek','Sık · 1 sn','Yavaşça indir',''],A:{hip:[70,75],ankle:[100,133],trunk:-25,foot:0,hd:[0,39.5]},B:{hip:[70,75],ankle:[100,133],trunk:-25,foot:0,hd:[-12.9,19.6]},
+    draw(j,t,g){return bodyEls(j,t,g,[plate(j.hand)],[barEnd(j.hand)]);}},
+  cablerow:{tempo:'squeeze',labels:['Göbeğe çek','Sık · 1 sn','Yavaşça uzat',''],A:{hip:[66,112],ankle:[124,114],trunk:-72,foot:-80,hd:[37,8]},B:{hip:[66,112],ankle:[124,114],trunk:-92,foot:-80,hd:[14,27]},
+    draw(j,t,g){return bodyEls(j,t,g,[...benchPad(40,92,118),L([132,98],[132,140],5,C.mach),pulley([140,106]),cable([140,106],j.hand)],[grip(j.hand)]);}},
+  pullover:{tempo:'squeeze',zoom:STAND,labels:['Kolları uyluğa indir','Sık · 1 sn','Yavaşça kaldır',''],A:{hip:[86,70],ankle:[98,133],trunk:-62,foot:0,up:-50,fore:-42},B:{hip:[86,70],ankle:[98,133],trunk:-62,foot:0,up:96,fore:102},
+    draw(j,t,g){return bodyEls(j,t,g,[pulley([150,-22]),cable([150,-22],j.hand)],[grip(j.hand)]);}},
+  bicurl:{tempo:'squeeze',zoom:STAND,labels:['Kaldır · dirsek sabit','Sık · 1 sn','Yavaşça indir',''],A:{...STANDP,up:93,fore:95},B:{...STANDP,up:86,fore:-70},
+    draw(j,t,g){return bodyEls(j,t,g,tool(g,j.hand),[toolTip(g,j.hand)]);}},
+  rdlbar:{...ANIMS.rdl,draw(j,t,g){return bodyEls(j,t,g,[plate(j.hand,14)],[barEnd(j.hand)]);}},
+  bss:{tempo:'down',zoom:STAND,labels:['İn · 2-3 sn','','Ön ayakla it · kalk',''],
+    A:{hip:[94,71],ankle:[114,133],trunk:-82,foot:0,hd:[1,39],rAnkle:[50,95],rFoot:172},B:{hip:[86,95],ankle:[114,133],trunk:-76,foot:0,hd:[1,39],rAnkle:[50,95],rFoot:172},
+    draw(j,t,g){return bodyEls(j,t,g,[...benchPad(22,62,100),dumbbell(j.hand)],[grip(j.hand)]);}}
+});
 // Zaman çizelgesi: faz listesi [hedef t, süre payı]; eksantrik yavaş, sıkma anında kısa bekleme.
 function timeline(tempo,tau) {
   let prev=0,start=0;const ph=LABELS[tempo].phases;
@@ -1609,24 +1785,27 @@ function exAnimSVG(g,cls='') {
   const key=g.id+'|'+cls;if(!animCache.has(key))animCache.set(key,buildAnimSVG(g,cls));return animCache.get(key);
 }
 function animFrames(g,big) {
-  const spec=ANIMS[g.anim],frames=[],phases=[];
+  const spec=ANIMS[g.anim],frames=[],phases=[],z=spec.zoom;let bodyCount=0;
   for(let i=0;i<=ANIM_FRAMES;i++){
     const {t,phase}=timeline(spec.tempo,(i%ANIM_FRAMES)/ANIM_FRAMES);
     const els=spec.draw(spec.A?solvePose(mixPose(spec.A,spec.B,t)):null,t,g);
-    frames.push([...els,...labelEls(els.parts,big,spec)]);phases.push(phase);
+    // Ölçekli çizimde etiket çizgisi kasın ekrandaki yerine gider.
+    const parts=z?els.parts.map(p=>({...p,anchor:[p.anchor[0]*z.s+z.tx,p.anchor[1]*z.s+z.ty]})):els.parts;
+    bodyCount=els.length;frames.push([...els,...labelEls(parts,big,spec)]);phases.push(phase);
   }
-  return {frames,phases,spec};
+  return {frames,phases,spec,bodyCount};
 }
 function buildAnimSVG(g,cls) {
-  const big=cls==='guide-svg',{frames,phases,spec}=animFrames(g,big);
+  const big=cls==='guide-svg',{frames,phases,spec,bodyCount}=animFrames(g,big),z=spec.zoom;
   const anim=(name,vals)=>vals.some(v=>v!==vals[0])?`<animate attributeName="${name}" values="${vals.join(';')}" dur="${ANIM_DUR}" repeatCount="indefinite"/>`:'';
   const els=frames[0].map((el,k)=>{
     const [tag,,fixed,text='']=el;let attrs='',kids='';
     for(const name of Object.keys(el[1])){const vals=frames.map(f=>f[k][1][name]);attrs+=` ${name}="${vals[0]}"`;kids+=anim(name,vals);}
     return `<${tag}${attrs} ${fixed}>${kids}${escapeHTML(text)}</${tag}>`;
-  }).join('');
+  });
+  const body=els.slice(0,bodyCount).join(''), rest=els.slice(bodyCount).join('');
   const tempo=big?spec.labels.map((label,i)=>label?`<text x="6" y="12" font-size="8" font-weight="700" fill="${C.txt}" opacity="${phases[0]===i?1:0}">${anim('opacity',phases.map(p=>p===i?1:0))}${escapeHTML(label)}</text>`:'').join(''):'';
-  return `<svg class="${cls}" viewBox="0 0 200 150" role="img" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="150" fill="${C.bg}"/><rect y="138" width="200" height="12" fill="${C.floor}"/>${els}${tempo}</svg>`;
+  return `<svg class="${cls}" viewBox="0 0 200 150" role="img" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="150" fill="${C.bg}"/><rect y="138" width="200" height="12" fill="${C.floor}"/>${z?`<g transform="matrix(${z.s} 0 0 ${z.s} ${z.tx} ${z.ty})">${body}</g>`:body}${rest}${tempo}</svg>`;
 }
 // Ön ve arka vücut haritası: ana kaslar kırmızı, yardımcılar turuncu.
 function muscleMapSVG(g) {
@@ -1636,6 +1815,8 @@ function muscleMapSVG(g) {
   const front=45,back=135;
   return `<svg class="muscle-map" viewBox="0 0 180 176" role="img" aria-label="Çalışan kaslar" xmlns="http://www.w3.org/2000/svg">${fig(front)}${fig(back)}
     <ellipse cx="${front}" cy="62" rx="8" ry="14" fill="${role('core')}"/>${pair(front,9.5,108,5.5,15,'quad')}${pair(front,9.5,108,2.2,14,'rectus_femoris')}${pair(front,3.3,100,2.2,9,'adductor')}
+    ${pair(front,7,28,4,2,'traps')}${pair(front,8,40,7,5,'chest')}${pair(front,19,34,3.6,4.5,'front_delt')}${pair(front,22.5,37,2.4,5,'side_delt')}${pair(front,20.5,48,3,7,'biceps')}${pair(front,23.5,68,2.8,8,'forearm')}
+    <ellipse cx="${back}" cy="29" rx="11" ry="3" fill="${role('traps')}"/>${pair(back,19,34,3.6,4.5,'rear_delt')}${pair(back,22.5,37,2.4,5,'side_delt')}${pair(back,20.5,49,3,7.5,'triceps')}
     <ellipse cx="${back}" cy="36" rx="9" ry="5" fill="${role('upper_back')}"/>${pair(back,11,54,4,11,'lats')}${pair(back,4,64,3,12,'erector')}${pair(back,7.5,90,7.5,7,'glute_max')}${pair(back,9.5,112,5.5,13,'hamstring')}${pair(back,9,139,4.5,9,'gastrocnemius')}
     <text x="${front}" y="174" text-anchor="middle" font-size="9" fill="#8b93a1">Ön</text><text x="${back}" y="174" text-anchor="middle" font-size="9" fill="#8b93a1">Arka</text></svg>`;
 }
@@ -1644,11 +1825,11 @@ function openExerciseGuide(e) {
   const target=exerciseTarget(e), list=(a,c)=>a.map(m=>`<li><span class="dot ${c}"></span>${escapeHTML(MUSCLE_TR[m] || m)}</li>`).join('');
   openModal(e.name,`<div class="guide-anim">${exAnimSVG(g,'guide-svg')}</div>
     <p>${escapeHTML(g.ozet)}</p>${target?`<p class="target-summary">Hedef: ${escapeHTML(parseTarget(target)?.summary || target)}</p>`:''}
-    <div class="guide-muscles">${muscleMapSVG(g)}<ul>${list(g.ana,'prim')}${list(g.yardimci,'sec')}<li class="small">Kırmızı: ana kas · turuncu: yardımcı (Hevy)</li></ul></div>${g.not?`<p class="small">Not: ${escapeHTML(g.not)}</p>`:''}
+    <div class="guide-muscles">${muscleMapSVG(g)}<ul>${list(g.ana,'prim')}${list(g.yardimci,'sec')}<li class="small">Kırmızı: ana kas · turuncu: yardımcı (${HEVY_MUSCLES.has(g.id)?'Hevy':'genel bilgi'})</li></ul></div>${g.not?`<p class="small">Not: ${escapeHTML(g.not)}</p>`:''}
     <h3>Nasıl yapılır</h3><ol>${g.adimlar.map(s=>`<li>${escapeHTML(s)}</li>`).join('')}</ol>
     <h3>Sık hatalar</h3><ul>${g.hatalar.map(s=>`<li>${escapeHTML(s)}</li>`).join('')}</ul>
-    <p class="small">${escapeHTML(g.isinma)} Tempo: 2-3 sn kontrollü in, altta zıplatma. Dizde ya da belde batma olursa bırak.</p>
-    <p><a class="hevy-link" href="https://hevy.com/exercise/${g.id}" target="_blank" rel="noopener">Hevy'de hareketi aç ↗</a></p>`);
+    <p class="small">${escapeHTML(g.isinma)} ${escapeHTML(g.tempo || 'Tempo: 2-3 sn kontrollü in, altta zıplatma. Dizde ya da belde batma olursa bırak.')}</p>
+    ${g.hevy?`<p><a class="hevy-link" href="https://hevy.com/exercise/${g.hevy}" target="_blank" rel="noopener">Hevy'de hareketi aç ↗</a></p>`:''}`);
 }
 init();
 
