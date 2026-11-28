@@ -461,7 +461,43 @@ const NO_MACHINE_UPDATES=[
     ['Bicep Curl (Cable)','2x6-8 failure','cekis2-kablo-curl'],
     ['Seated Incline Hammer Curl (Dumbbell)','2x6-8 failure','cekis1-incline-hammer'],
     ['Behind the Back Reverse Wrist Curl (Cable)','2x8-10 failure','cekis1-arkadan-ters-bilek-curl'],
-    ['Bulgarian Split Squat (Dumbbell)','2x8 RIR 2 her bacak','cekis2-bulgarian-split-squat']]}
+    ['Bulgarian Split Squat (Dumbbell)','2x8 RIR 2 her bacak','cekis2-bulgarian-split-squat']]},
+  // 4.0 · ev (29.11.2026): Programlayıcı'nın programı (diyetisyen/plan/haftalik-program-5-gun.md 4.0). Evdeki ekipman: Smith, kablo, bar, dambıl 15 kg.
+  // Bacak değişmez. İlk hareketler ilk 3-4 hafta 3 set, sonra 2 (kullanıcı söyleyince). 3.0 ve 2.x sürümleri listede kalır.
+  // Bilek curl'ler 3.0'daki adlarıyla kalır (geçmiş ve ters tutuş animasyonu); Hevy'de ikisi de Behind the Back Wrist Curl (Barbell).
+  // Sıra önemli: İtiş 1 Cable Fly Crossovers'ın kimliğini İtiş 2'nin henüz değişmemiş 3.0 listesinden alır.
+  {type:'İtiş 1',id:'variant-itis1-ev-2026-11-29',name:'İtiş 1 4.0 · ev',entries:[
+    ['Bench Press (Smith Machine)','3x6-8 RIR 1','itis1-smith-bench'],
+    ['Incline Bench Press (Smith Machine)','3x6-8 RIR 1','itis1-smith-incline'],
+    ['Cable Fly Crossovers','2x8-10 failure',null,'Cable Fly Crossovers'],
+    ['Lateral Raise (Dumbbell)','3x8-10 failure',null,'Lateral Raise (Dumbbell)'],
+    ['Skullcrusher (Barbell)','3x6-10 son set failure','itis2-skullcrusher'],
+    ['Triceps Pushdown','3x6-8 failure'],
+    ['Cable Crunch','3x10-12 RIR 1','itis1-kablo-crunch']]},
+  {type:'Çekiş 1',id:'variant-cekis1-ev-2026-11-29',name:'Çekiş 1 4.0 · ev',entries:[
+    ['Lat Pulldown (Cable)','3x6-8 RIR 1',null,'Lat Pulldown (Cable)'],
+    ['Bent Over Row (Barbell)','3x6-8 RIR 1',null,'Barbell Row'],
+    ['Seated Cable Row - V Grip (Cable)','2x8-10 failure',null,'Seated Cable Row - V Grip (Cable)'],
+    ['Seated Incline Hammer Curl (Dumbbell)','3x6-10 failure','cekis1-incline-hammer'],
+    ['EZ Bar Biceps Curl','2x6-8 failure','cekis1-ez-bar-curl'],
+    ['Reverse Curl (Cable)','2x8-10 failure · süperset','cekis1-reverse-curl'],
+    ['Behind the Back Wrist Curl (Cable)','2x8-10 failure · süperset','cekis1-arkadan-bilek-curl']]},
+  {type:'İtiş 2',id:'variant-itis2-ev-2026-11-29',name:'İtiş 2 4.0 · ev',entries:[
+    ['Overhead Press (Smith Machine)','3x6-8 RIR 1','itis2-smith-omuz-press'],
+    ['Single Arm Lateral Raise (Cable)','3x8-10 failure','itis2-tek-kol-kablo-lateral'],
+    ['Front Raise (Cable)','2x8-10 failure','itis2-kablo-front-raise'],
+    ['Face Pull','2x8-10 failure','face-pull'],
+    ['Low Cable Fly Crossovers','2x8-10 failure','itis2-alttan-kablo-fly'],
+    ['Shrug (Barbell)','2x7-8 failure','itis2-bar-shrug'],
+    ['Triceps Rope Pushdown','3x6-8 failure','itis2-halat-pushdown'],
+    ['Overhead Triceps Extension (Cable)','3x8-10 failure','itis2-bas-ustu-triceps']]},
+  {type:'Çekiş 2',id:'variant-cekis2-ev-2026-11-29',name:'Çekiş 2 4.0 · ev',entries:[
+    ['Lat Pulldown - Close Grip (Cable)','3x6-8 RIR 1','cekis2-dar-pulldown'],
+    ['Chest Supported Incline Row (Dumbbell)','2x8-10 failure','gogus-destekli-row'],
+    ['Romanian Deadlift (Barbell)','2x6-8 RIR 2',null,['Romanian Deadlift (Barbell)','Romanian Deadlift']],
+    ['Bulgarian Split Squat (Dumbbell)','2x8 RIR 2 her bacak','cekis2-bulgarian-split-squat'],
+    ['Seated Incline Hammer Curl (Dumbbell)','2x6-8 failure','cekis1-incline-hammer'],
+    ['Behind the Back Reverse Wrist Curl (Cable)','2x8-10 failure','cekis1-arkadan-ters-bilek-curl']]}
 ];
 // Kısa süre yayında kalıp yerini yenisine bırakan sürümler: bir kere kaldırılır (yerine geleni aynı gün ekleniyor).
 const SUPERSEDED_VARIANTS=new Set(['variant-cekis2-makinesiz-2026-11-28','variant-cekis1-makinesiz-2026-11-28',
@@ -570,9 +606,18 @@ Object.entries({'bench press (smith machine)':'0FBF7195','bench press (barbell)'
   'romanian deadlift (dumbbell)':'72CFFAD5','cable pull through':'8C331CD8','single arm curl (cable)':'B33B526E','bicep curl (dumbbell)':'37FCC2BB',
   'reverse wrist curl (dumbbell)':'D8460FA6','seated wrist extension (barbell)':'9202CC23','split squat (dumbbell)':'20C1A3CB','squat (smith machine)':'DDCC3821',
   'reverse lunge (dumbbell)':'FFDA283B','pendulum squat (machine)':'30E293E3','leg press (machine)':'C7973E0E','single leg press (machine)':'3FD83744',
-  'lying leg curl (machine)':'B8127AD1','single leg extensions':'629AE73D','hip adduction (cable)':'22578A94'}).forEach(([k,v])=>{if(!HEVY_EXERCISE[k])HEVY_EXERCISE[k]=v;});
-const ALT_RULE='Kilo artırma: aralığın üst ucunu 2 hafta üst üste kusursuz yaptıysan bir kademe ağırlaş, yeni kiloda aralığın altından başla. Kademe büyükse önce tekrar, sonra tempo (3 sn indir) artır. Ekipmanın kilosu bitince merdivende bir sonraki basamağa geç.';
+  'lying leg curl (machine)':'B8127AD1','single leg extensions':'629AE73D','hip adduction (cable)':'22578A94',
+  // 4.0 · ev (Programlayıcı, 29.11.2026). Hammer Curl (Cable): Hevy'nin kendi listesi (hevy-gpt).
+  'cable crunch':'23A48484','floor press (dumbbell)':'756EE329','single arm landmine press (barbell)':'1837BA23','seated chest flys (cable)':'6B4C797E',
+  'crunch (weighted)':'D928C232','reverse crunch':'7952B5CD','pendlay row (barbell)':'018ADC12','seated cable row - bar wide grip':'C3BCABB3','dumbbell row':'F1E57334',
+  'hammer curl (cable)':'36E8F14E','preacher curl (barbell)':'4F942934','preacher curl (dumbbell)':'FAB6EB2F','chest supported reverse fly (dumbbell)':'B582299E',
+  'hip thrust (smith machine)':'291ABA92','seated overhead press (dumbbell)':'9930DF71',
+  // Kadir'in Hevy rutininden (diyetisyen/bilgi-bankasi/hareketler/ham/hevy-katalog-ve-rutinler.json).
+  'front raise (dumbbell)':'8293E554'}).forEach(([k,v])=>{if(!HEVY_EXERCISE[k])HEVY_EXERCISE[k]=v;});
+// Programlayıcı'nın kilo artırma kuralının kısa hâli (diyetisyen/plan/haftalik-program-5-gun.md, 4.0).
+const ALT_RULE='Kilo artırma: Bütün setler aynı kiloda ve hepsinde aralığın üst sınırı = tam seans. İki ayrı haftada üst üste tam → merdivende bir basamak yukarı, yeni kiloda alt sınırdan başla. İki seansta da bir set alt sınırın altında kaldıysa → bir basamak aşağı. Kilo bitti ya da kademe çok büyükse aynı kiloyla tempo (3 sn indir, altta 1 sn bekle), nota "tempo" yaz. Alternatifle yapılan seans bu hesaba girmez.';
 const alt=(ad,ekipman,ne)=>({ad,ekipman,ne});
+// 3.0 listeleri (Spor Takipçisi'nin yazdığı, 29.11.2026). 3.0 sürümü seçilirse görünür; aynı adlı 4.0 listeleri aşağıda bunların yerine geçer.
 const EX_ALT={
   // İtiş 1
   'bench press (dumbbell)':{alternatifler:[alt('Bench Press (Smith Machine)','Smith','15 kg dambıl yetmezse; tek başına tükenişte en güvenlisi'),alt('Bench Press (Barbell)','Plakalı bar','Smith doluysa; 20-90 kg, tükenişe yalnız gitme'),alt('Floor Press (Barbell)','Plakalı bar','Bar var ama durdurucu yoksa: yerde, düşme riski yok')],
@@ -638,6 +683,68 @@ const EX_ALT={
   'leg extension':{alternatifler:[alt('Single Leg Extensions','Makine','Sol-sağ farkı varsa')]},
   'hip adduction':{alternatifler:[alt('Hip Adduction (Cable)','Kablo, ayak bileği aparatı','Makine doluysa')]}
 };
+// 4.0 · ev, son hâli (Programlayıcı: diyetisyen/plan/haftalik-program-5-gun.md "Alternatifler ve merdiven", 29.11.2026). Aynı adlı 3.0 listelerinin yerine geçer.
+// Plate Front Raise'in kimliği belirsiz (openGym'de iki kimlik), Hevy linki yanlış gitmesin diye alınmadı. Front Raise (Dumbbell) kimliği Kadir'in Hevy rutininden.
+Object.assign(EX_ALT,{
+  // İtiş 1
+  'bench press (smith machine)':{alternatifler:[alt('Floor Press (Barbell)','Plakalı bar','Smith dolu ya da bozuk (sehpasız bar bench güvenli değil)'),alt('Bench Press (Dumbbell)','Dambıl','Deload haftası ya da ısınma; 15 kg yetmez'),alt('Floor Press (Dumbbell)','Dambıl','Omuz hassasken')],
+    merdiven:['Smith zaten en üst basamak','Önce tekrar artır, sonra +plaka','Plaka bitince ya da kademe büyükse tempo']},
+  'incline bench press (smith machine)':{alternatifler:[alt('Incline Bench Press (Dumbbell)','Dambıl, bench 15-30°','Smith dolu; 15 kg ile tempo'),alt('Single Arm Landmine Press (Barbell)','Plakalı bar, köşe','Smith yok, bar bir köşeye dayanabiliyorsa')],
+    merdiven:['Dambıl 15 kg yetmediği için Smith\'ten başlar','Tekrar → +plaka → tempo']},
+  'cable fly crossovers':{alternatifler:[alt('Seated Chest Flys (Cable)','Kablo, bench','Ayakta denge bozuluyorsa'),alt('Chest Fly (Dumbbell)','Dambıl','Kablo dolu; 15 kg fly için yeter')],
+    merdiven:['Kablo: pim pim artır','Tempo','Kablo sınırı dolarsa → dambıl fly']},
+  'lateral raise (dumbbell)':{alternatifler:[alt('Lateral Raise (Cable)','Kablo','15 kg kusursuz olunca'),alt('Single Arm Lateral Raise (Cable)','Kablo','Tek tek daha temiz'),alt('Seated Lateral Raise (Dumbbell)','Dambıl','Savurma oluyorsa')],
+    merdiven:['Dambıl','15 kg\'da tempo','Sonra kablo']},
+  'skullcrusher (barbell)':{alternatifler:[alt('Skullcrusher (Dumbbell)','Dambıl, bench','Z bar kademesi çok büyük ya da dirsek rahatsız (tek dambıllı hâli)'),alt('Triceps Extension (Dumbbell)','Dambıl','Baş üstü, uzun baş'),alt('Overhead Triceps Extension (Cable)','Kablo, halat','Dirsek ağrırsa')],
+    merdiven:['Z bar 20 → 30 → 40 → 50','Kademe büyük: önce 10 tekrar, sonra tempo']},
+  'triceps pushdown':{alternatifler:[alt('Single Arm Triceps Pushdown (Cable)','Kablo','Kablo sınırı dolarsa'),alt('Reverse Grip Triceps Pushdown','Kablo, düz bar','Berkay\'ın hareketi; değişiklik istersen')],
+    merdiven:['Kablo: pim pim artır','Tempo']},
+  'cable crunch':{alternatifler:[alt('Crunch (Weighted)','Dambıl göğüste','Kablo dolu'),alt('Reverse Crunch','Ekipmansız','Bel rahatsızsa')],
+    merdiven:['Kablo: pim pim artır','Tempo']},
+  // Çekiş 1
+  'lat pulldown (cable)':{alternatifler:[alt('Single Arm Lat Pulldown','Kablo','Kablo sınırı iki kolda yetmezse (her kol bütün ağırlığı alır)'),alt('Reverse Grip Lat Pulldown (Cable)','Kablo, düz bar','Omuz rahatsızsa'),alt('Rope Straight Arm Pulldown','Kablo, halat','Biceps çok yorgunsa, sadece kanat')],
+    merdiven:['Kablo: pim pim artır','Tempo','Tek kol']},
+  'bent over row (barbell)':{alternatifler:[alt('Bent Over Row (Smith Machine)','Smith','90 kg kusursuz ya da bel yoruluyor'),alt('Pendlay Row (Barbell)','Plakalı bar','Her tekrar yerden; bel için daha rahat'),alt('Seated Cable Row - Bar Wide Grip','Kablo, düz bar','Bel ağrısı varsa')],
+    merdiven:['Dambıl 15 kg yetmez','Plakalı bar 40 → 90 (10\'ar)','90 kusursuz → Smith row']},
+  'seated cable row - v grip (cable)':{alternatifler:[alt('Single Arm Cable Row','Kablo','Kablo sınırı dolarsa'),alt('Dumbbell Row','Dambıl, bench','Kablo dolu; 15 kg ile tempo'),alt('Seated Cable Row - Bar Grip','Kablo, düz bar','V bar yoksa')],
+    merdiven:['Kablo: pim pim artır','Tempo','Tek kol']},
+  'seated incline hammer curl (dumbbell)':{alternatifler:[alt('Hammer Curl (Dumbbell)','Dambıl','Bench dolu'),alt('Hammer Curl (Cable)','Kablo, halat','15 kg kusursuz olunca'),alt('Cross Body Hammer Curl','Dambıl','Değişiklik istersen')],
+    merdiven:['Dambıl','15 kg\'da tempo','Sonra kablo']},
+  'ez bar biceps curl':{alternatifler:[alt('Preacher Curl (Barbell)','Z bar, bench sırtı 45-60°','Kadir\'in preacher curl\'üne en yakın'),alt('Bicep Curl (Cable)','Kablo','Z bar kademesi büyük kalırsa (pim pim artar)'),alt('Preacher Curl (Dumbbell)','Dambıl, bench sırtı','Tek kol')],
+    merdiven:['Z bar 20 → 30 → 40','Kademe büyük: önce tekrar, sonra tempo','Sonra kablo curl']},
+  'reverse curl (cable)':{alternatifler:[alt('Reverse Curl (Barbell)','Z bar','Z bar ile'),alt('Reverse Curl (Dumbbell)','Dambıl','Kablo dolu')],
+    merdiven:['Kablo: pim pim artır','Tempo']},
+  'behind the back wrist curl (cable)':{alternatifler:[alt('Seated Wrist Curl (Barbell)','Hazır bar','Hazır bar 10-20 kg ile'),alt('Seated Palms Up Wrist Curl','Dambıl','Dambılla')],
+    merdiven:['Kablo: pim pim artır','Tempo']},
+  // İtiş 2
+  'overhead press (smith machine)':{alternatifler:[alt('Seated Overhead Press (Dumbbell)','Dambıl, bench 75-90°','Smith dolu; 15 kg ile tempo'),alt('Arnold Press (Dumbbell)','Dambıl','15 kg\'ı daha zor yapmak için'),alt('Single Arm Landmine Press (Barbell)','Plakalı bar, köşe','Omuz hassasken')],
+    merdiven:['Dambıl 15 kg yetmez → Smith','Tekrar → +plaka → tempo']},
+  'single arm lateral raise (cable)':{alternatifler:[alt('Lateral Raise (Dumbbell)','Dambıl','Kablo dolu'),alt('Seated Lateral Raise (Dumbbell)','Dambıl','Savurma oluyorsa')],
+    merdiven:['Kablo: pim pim artır','Tempo']},
+  'front raise (cable)':{alternatifler:[alt('Front Raise (Dumbbell)','Dambıl','Kadir\'in orijinali; kablo dolu'),alt('Front Raise (Barbell)','Hazır bar','Hazır bar 10-20 kg')],
+    merdiven:['Kablo: pim pim artır','Tempo']},
+  'face pull':{alternatifler:[alt('Rear Delt Reverse Fly (Cable)','Kablo','Güray\'ın tercihi, savurmadan'),alt('Reverse Fly Single Arm (Cable)','Kablo','Tek tek'),alt('Chest Supported Reverse Fly (Dumbbell)','Dambıl, bench 30°','Kablo dolu')],
+    merdiven:['Kablo: pim pim artır','Tempo']},
+  'low cable fly crossovers':{alternatifler:[alt('Incline Chest Fly (Dumbbell)','Dambıl, bench 30°','Kablo dolu'),alt('Cable Fly Crossovers','Kablo','Makarayı ayarlamak istemezsen')],
+    merdiven:['Kablo: pim pim artır','Tempo','Sonra dambıl']},
+  'shrug (barbell)':{alternatifler:[alt('Shrug (Smith Machine)','Smith','90 kg kusursuz olunca'),alt('Shrug (Cable)','Kablo','Bel yorgunsa'),alt('Shrug (Dumbbell)','Dambıl','Sadece ısınma ya da tempo; 15 kg az')],
+    merdiven:['Plakalı bar 60 → 90','90 kusursuz → Smith shrug']},
+  'triceps rope pushdown':{alternatifler:[alt('Triceps Pushdown','Kablo, düz bar','Halat yoksa'),alt('Single Arm Triceps Pushdown (Cable)','Kablo','Kablo sınırı dolarsa')],
+    merdiven:['Kablo: pim pim artır','Tempo']},
+  'overhead triceps extension (cable)':{alternatifler:[alt('Triceps Extension (Dumbbell)','Dambıl','Kablo dolu; iki elle tek dambıl'),alt('Single Arm Tricep Extension (Dumbbell)','Dambıl','15 kg\'da tek kol daha zor'),alt('Skullcrusher (Dumbbell)','Dambıl, bench','Baş üstü omzu rahatsız ediyorsa')],
+    merdiven:['Kablo: pim pim artır','Tempo','Tek kol']},
+  // Çekiş 2
+  'lat pulldown - close grip (cable)':{alternatifler:[alt('Single Arm Lat Pulldown','Kablo','Kablo sınırı yetmezse'),alt('Reverse Grip Lat Pulldown (Cable)','Kablo, düz bar','V bar yoksa')],
+    merdiven:['Kablo: pim pim artır','Tempo','Tek kol']},
+  'chest supported incline row (dumbbell)':{alternatifler:[alt('Seated Cable Row - Bar Wide Grip','Kablo, düz bar','15 kg kusursuz olunca'),alt('Bent Over Row (Smith Machine)','Smith','Kablo dolu (RDL\'den önce beli yorar, hafif tut)'),alt('Dumbbell Row','Dambıl, bench','Tek kol, bench\'e dayanarak')],
+    merdiven:['Dambıl 15 kg','Tempo (üstte 2 sn bekle)','Sonra kablo']},
+  'romanian deadlift (barbell)':{alternatifler:[alt('Romanian Deadlift (Smith Machine)','Smith','90 kg kusursuz (Çarşamba\'dakiyle aynı hareket)'),alt('Romanian Deadlift (Dumbbell)','Dambıl','Deload haftası'),alt('Cable Pull Through','Kablo, halat','Bel yorgunsa')],
+    merdiven:['Plakalı bar 60 → 90','90 kusursuz → Smith RDL']},
+  'bulgarian split squat (dumbbell)':{alternatifler:[alt('Split Squat (Dumbbell)','Dambıl','Denge sorunu varsa'),alt('Squat (Smith Machine)','Smith','2 × 15 kg kusursuz olunca'),alt('Hip Thrust (Smith Machine)','Smith, bench','Diz rahatsızsa')],
+    merdiven:['Dambıl 10 → 15','Tempo','Smith split squat']},
+  'behind the back reverse wrist curl (cable)':{alternatifler:[alt('Reverse Wrist Curl (Dumbbell)','Dambıl','Kablo dolu'),alt('Seated Wrist Extension (Barbell)','Hazır bar','Hazır bar 10 kg')],
+    merdiven:['Kablo: pim pim artır','Tempo']}
+});
 // Adla bulunamazsa aynı Hevy kimliğini taşıyan tek hareketin listesi (eski adlar: Cable Cross → Cable Fly Crossovers gibi).
 const EX_ALT_BY_ID=(()=>{const seen=new Map();for(const k of Object.keys(EX_ALT)){const id=HEVY_EXERCISE[k];if(!id)continue;seen.set(id,seen.has(id)?null:k);}return seen;})();
 function exAlternatives(name) {
@@ -1428,7 +1535,7 @@ async function offlineStatus() {
     if(reg?.installing) return 'Çevrimdışı dosyalar hazırlanıyor. Biraz sonra bu bölümü yeniden kontrol et.';
     if(reg?.waiting) return 'Yeni sürüm hazır. Güncellemeyi uygula düğmesine basabilirsin.';
     if(!reg?.active || !navigator.serviceWorker.controller) return 'Çevrimdışı henüz hazır değil. İlk kurulumdan sonra bu adresi yeniden aç.';
-    const keys=await caches.keys(), names=keys.filter(k=>k==='spor-pwa-v5-0-1a7d1473c3');
+    const keys=await caches.keys(), names=keys.filter(k=>k==='spor-pwa-v5-0-3f9b4c9c9a');
     const required=['/','/app.js','/styles.css','/data/telegram-workouts.json','/manifest.webmanifest','/icons/apple-touch-icon.png','/icons/icon-192.png','/icons/icon-512.png'];
     for(const name of names) {const cache=await caches.open(name);const hit=await Promise.all(required.map(p=>cache.match(p)));if(hit.every(r=>r?.ok))return 'Çevrimdışı hazır: uygulama dosyaları önbellekte. Verilerin bu cihazda saklanır.';}
     return 'Çevrimdışı henüz hazır değil; uygulama dosyalarının önbelleği tamamlanmamış.';
@@ -1971,6 +2078,34 @@ Object.assign(ANIMS,{
   bss:{tempo:'down',zoom:STAND,labels:['İn · 2-3 sn','','Ön ayakla it · kalk',''],
     A:{hip:[94,71],ankle:[114,133],trunk:-82,foot:0,hd:[1,39],rAnkle:[50,95],rFoot:172},B:{hip:[86,95],ankle:[114,133],trunk:-76,foot:0,hd:[1,39],rAnkle:[50,95],rFoot:172},
     draw(j,t,g){return bodyEls(j,t,g,[...benchPad(22,62,100),dumbbell(j.hand)],[grip(j.hand)]);}}
+});
+// ---- Program 4.0 · ev animasyonları (29.11.2026): Smith makinesi ve kablo crunch ----
+// Smith'te bar dikey rayda gider: el, omuza göre hep aynı yatay mesafede kalır, ray da elin hizasında durur.
+const smithRail=x=>[L([x-3.5,-6],[x-3.5,140],3,C.mach),L([x+3.5,-6],[x+3.5,140],2,C.machL)];
+Object.assign(ANIMS,{
+  smithbench:{tempo:'down',labels:['İndir · 2-3 sn','','İt · kolu kilitleme',''],A:{hip:[118,92],ankle:[150,134],trunk:180,foot:0,hd:[10,-38.5]},B:{hip:[118,92],ankle:[150,134],trunk:180,foot:0,hd:[10,-13]},
+    draw(j,t,g){return bodyEls(j,t,g,[...smithRail(j.hand[0]),...benchPad(42,130,100),plate(j.hand,12)],[barEnd(j.hand)]);}},
+  smithincline:{tempo:'down',labels:['İndir · 2-3 sn','','İt · kolu kilitleme',''],A:{hip:[112,99],ankle:[150,134],trunk:-150,foot:0,hd:[9,-38.5]},B:{hip:[112,99],ankle:[150,134],trunk:-150,foot:0,hd:[9,-11]},
+    draw(j,t,g){return bodyEls(j,t,g,[...smithRail(j.hand[0]),backrest([112,99],-150,-6,60),...benchPad(98,130,106),L(vadd(vadd([112,99],vrot(vdir(-150)),-13),vdir(-150),28),[84,140],3,C.mach),plate(j.hand,12)],[barEnd(j.hand)]);}},
+  smithohp:{tempo:'squeeze',labels:['İt · başın üstüne','Tepede 1 sn','İndir · 2-3 sn',''],A:{hip:[92,100],ankle:[128,134],trunk:-95,foot:0,hd:[9,-4]},B:{hip:[92,100],ankle:[128,134],trunk:-95,foot:0,hd:[9,-38.5]},
+    draw(j,t,g){return bodyEls(j,t,g,[...smithRail(j.hand[0]),backrest([92,100],-95,-4,50),...benchPad(70,110,106),plate(j.hand,11)],[barEnd(j.hand)]);}},
+  // Diz çökerek kablo crunch: kalça yerinde kalır, gövde öne-aşağı kıvrılır; halat başın yanında.
+  cablecrunch:{tempo:'squeeze',labels:['Karnı sıkarak kıvrıl','Altta sık · 1 sn','Yavaşça doğrul',''],A:{hip:[112,96],thigh:-90,shin:180,trunk:-104,foot:0,hd:[-6,-8],bend:-1},B:{hip:[112,96],thigh:-90,shin:180,trunk:-160,foot:0,hd:[-9,6],bend:-1},
+    draw(j,t,g){return bodyEls(j,t,g,[R(98,132,62,6,C.floor,2),pulley([40,-14]),cable([40,-14],j.hand)],[L(j.hand,vadd(j.hand,[-1,6]),2,C.mach),L(j.hand,vadd(j.hand,[3,5]),2,C.mach)]);}}
+});
+Object.assign(EX_GUIDE,{
+  '0FBF7195':{anim:'smithbench',ana:['chest'],yardimci:['front_delt','triceps'],tempo:UST,not:'Evde tek başına tükenişe gitmenin en güvenli yolu: güvenlik durdurucularını göğsünün biraz altına ayarla.',ozet:'Smith makinesinde düz bench press. Bar rayda gittiği için dengeyle uğraşmadan göğse yüklenirsin.',
+    adimlar:['Bench\'i barın altına koy; bar göğsünün alt kısmının tam üstüne gelsin.','Barı omuz genişliğinden biraz geniş tut, kürek kemiklerini geriye ve aşağı sıkıştır.','Barı çevirip kancadan kurtar, kollar düz.','Barı 2-3 saniyede göğsün alt kısmına indir; dirsekler gövdeye yaklaşık 45 derece.','Göğse değince geri it, tepede kolu kilitleme; bitince barı çevirip kancaya as.'],
+    hatalar:['Bench\'i yanlış yere koyup barı boyna indirmek','Kalçayı bench\'ten kaldırmak','Dirsekleri yana tam açmak'],isinma:'2 ısınma seti: boş bar ×10, sonra çalışma kilosunun ~%60\'ı ×5.'},
+  '3A6FA3D1':{anim:'smithincline',ana:['chest'],yardimci:['front_delt','triceps'],tempo:UST,not:'Bench 15-30 derece olsun; dikleştikçe yük göğüsten omza kayar.',ozet:'Smith makinesinde eğimli bench press. Göğsün üst kısmını güvenle ağır yükler.',
+    adimlar:['Bench\'i 15-30 dereceye ayarla, bar göğsünün üst kısmının üstüne gelecek yere koy.','Barı omuz genişliğinden biraz geniş tut, kürek kemiklerini sıkıştır.','Barı kancadan kurtar, kollar düz.','2-3 saniyede göğsün üst kısmına indir.','Geri it, tepede kolu kilitleme.'],
+    hatalar:['Bench\'i çok dik ayarlamak','Barı boyna indirmek','Belini bench\'ten çok kaldırmak'],isinma:'1-2 ısınma seti: boş bar ×10, çalışma kilosunun yarısı ×5.'},
+  'B09A1304':{anim:'smithohp',ana:['front_delt'],yardimci:['side_delt','triceps'],tempo:UST,not:'Bench 75-90 derece. Bar yüzünün biraz önünden geçsin; başını geri çekmene gerek kalmasın.',ozet:'Smith makinesinde oturarak omuz presi. 15 kg dambılın yetmediği yerde omzu güvenle ağır yükler.',
+    adimlar:['Bench\'i 75-90 dereceye ayarla, barın altına bar çenene gelecek şekilde koy.','Barı omuz genişliğinden biraz geniş tut, dirsekler barın biraz önünde.','Sırtını yasla, karnını sık, barı kancadan kurtar.','Barı başının üstüne it, tepede kolu kilitleme.','2-3 saniyede çene-köprücük hizasına indir.'],
+    hatalar:['Belini bench\'ten ayırıp kavis yapmak','Barı yarım indirmek','Bench\'i bardan uzak koyup barı öne itmek'],isinma:'2 ısınma seti: boş bar ×10, çalışma kilosunun ~%60\'ı ×5.'},
+  '23A48484':{anim:'cablecrunch',ana:['core'],yardimci:[],tempo:'Tempo: altta 1 sn sık, 2-3 sn kontrollü doğrul. Belde batma olursa bırak.',not:'Kalçayla oturup kalkma; hareket karından gelsin. Ağırlığı kollarla çekmek yaygın hatadır.',ozet:'Diz çökerek halatla kablo crunch. Karnı ağırlıkla çalıştırır, kilo artırmak kolay.',
+    adimlar:['Halatı yüksek makaraya tak, makaraya dönük diz çök.','Halatın uçlarını başının iki yanında tut; kollar sabit kalsın.','Kalçanı geriye oturtmadan karnını sıkarak gövdeni öne-aşağı kıvır, dirsekler uyluklarına yaklaşsın.','Altta 1 saniye karnını sık.','Yavaşça doğrul, karında esnemeyi hisset.'],
+    hatalar:['Kalçayla oturup kalkmak','Kollarla çekmek','Hızlı yapmak'],isinma:'Isınma seti gerekmez; ilk seti hafif başla.'}
 });
 // Zaman çizelgesi: faz listesi [hedef t, süre payı]; eksantrik yavaş, sıkma anında kısa bekleme.
 function timeline(tempo,tau) {
