@@ -403,13 +403,23 @@ const NO_MACHINE_UPDATES=[
     ['Lateral Raise','4x12-15 beyond failure'],
     ['Rear Delt Reverse Fly (Dumbbell)','3x12-15 beyond failure','itis1-dambil-rear-delt'],
     ['Triceps Pushdown','4x8-10 failure']]},
-  {type:'Çekiş 2',id:'variant-cekis2-makinesiz-2026-11-28',name:'Çekiş 2 2.0 · makinesiz',entries:[
+  // 5 günlük program (diyetisyen/plan/haftalik-program-5-gun.md): Salı dikey çekiş + biceps, Cumartesi yatay çekiş + bacak.
+  {type:'Çekiş 1',id:'variant-cekis1-makinesiz-2026-11-28',name:'Çekiş 1 2.0 · makinesiz',entries:[
     ['Lat Pulldown','4x8-10 RIR 1-2 son set failure'],
-    ['Cable Row','4x12-15 failure'],
-    ['Romanian Deadlift','4x8-10 RIR 1-2'],
-    ['Dumbbell Curl','4x8-10 failure'],
-    ['Bulgarian Split Squat (Dumbbell)','3x8 her bacak','cekis2-bulgarian-split-squat']]}
+    ['Barbell Row','4x8-10 RIR 2'],
+    ['Rope Pullover','2x10-12 son set failure'],
+    ['Pull Up','1xmax failure'],
+    ['EZ Bar Curl','3x8-10 son set failure','cekis1-ez-bar-curl'],
+    ['Dumbbell Curl','2x8-10 son set failure']]},
+  {type:'Çekiş 2',id:'variant-cekis2-makinesiz-v2-2026-11-28',name:'Çekiş 2 2.0 · makinesiz',entries:[
+    ['Cable Row (V-bar)','4x8-10 RIR 1-2 son set failure',null,'Cable Row'],
+    ['Lat Pulldown - Close Grip','3x8-10 RIR 1-2','cekis2-dar-pulldown'],
+    ['Romanian Deadlift (Barbell)','3x8-10 RIR 2',null,'Romanian Deadlift'],
+    ['Bulgarian Split Squat (Dumbbell)','3x8 RIR 2 her bacak','cekis2-bulgarian-split-squat'],
+    ['Dumbbell Curl','3x8-10 son set failure']]}
 ];
+// Kısa süre yayında kalıp yerini yenisine bırakan sürümler: bir kere kaldırılır (yerine geleni aynı gün ekleniyor).
+const SUPERSEDED_VARIANTS=new Set(['variant-cekis2-makinesiz-2026-11-28']);
 function knownExerciseId(type,name) {
   const key=targetName(name);
   const inProgram=[...(state.programs[type] || []),...Object.values(state.programs).flat()].find(e=>targetName(e.name)===key);
@@ -448,10 +458,15 @@ function initializePrograms() {
     leg.selectedId=MACHINE_LEG_ID;state.programs.Bacak=materialize(entries);programs=state.programs;changed.add('Bacak');
   }
   // 28.11.2026: makinesiz üst vücut sürümleri (diyetisyen/plan/itis-2-programi.md) bir kere eklenir ve varsayılan olur.
+  if(typeof SKIP_LEG_MIGRATION==='undefined')for(const [type,lib] of Object.entries(state.variantLibraries)){
+    if(!lib?.variants?.some(v=>SUPERSEDED_VARIANTS.has(v.id)))continue;
+    lib.variants=lib.variants.filter(v=>!SUPERSEDED_VARIANTS.has(v.id));
+    if(!lib.variants.some(v=>v.id===lib.selectedId) && lib.variants.length){lib.selectedId=lib.variants[0].id;state.programs[type]=materialize(lib.variants[0].entries);programs=state.programs;changed.add(type);}
+  }
   for(const u of NO_MACHINE_UPDATES){
     const lib=state.variantLibraries[u.type];
     if(!lib || typeof SKIP_LEG_MIGRATION!=='undefined' || lib.variants.some(v=>v.id===u.id))continue;
-    const entries=u.entries.map(([name,target,id],i)=>entryIdentity(u.type,{id:id || knownExerciseId(u.type,name) || `${u.id}-${i+1}`,name,target,targetSets:parseTarget(target).totalSets}));
+    const entries=u.entries.map(([name,target,id,sameAs],i)=>entryIdentity(u.type,{id:id || knownExerciseId(u.type,sameAs || name) || `${u.id}-${i+1}`,name,target,targetSets:parseTarget(target).totalSets}));
     lib.variants.push({id:u.id,name:u.name,source:sourceMetadata(),entries});
     lib.selectedId=u.id;state.programs[u.type]=materialize(entries);programs=state.programs;changed.add(u.type);
   }
@@ -492,7 +507,7 @@ function allRecords() {
 // Bacak 2.0 hareketleri eski karşılıklarının geçmişini de gösterir (Squat → Hack Squat, Leg Press → Yatay Leg Press...).
 // Kayıtlar tarih sırasıyla karışık gelir; yeni hareketin kendi kaydı oldukça en yeni o olur. Eski kayıt kendi adıyla (rawHeading) görünür.
 const HISTORY_LINKS={'bacak-makineli-1':['squat'],'bacak-makineli-2':['leg-press'],'bacak-makineli-3':['leg-curl'],'bacak-makineli-4':['romanian-deadlift'],'bacak-makineli-5':['leg-extension'],
-  'itis2-bas-ustu-triceps':['triceps-ustten','arka-kol-ustten']};
+  'itis2-bas-ustu-triceps':['triceps-ustten','arka-kol-ustten'],'cekis1-ez-bar-curl':['v-barbell-curl','barbell-curl'],'cekis2-dar-pulldown':['lat-pulldown']};
 const historyIds=id=>[id,...(HISTORY_LINKS[id] || [])];
 function matchingExercises(record,id) { const ids=historyIds(id); return record.exercises.filter(e => ids.includes(e.id)); }
 function historyFor(id) {
@@ -1233,7 +1248,7 @@ async function offlineStatus() {
     if(reg?.installing) return 'Çevrimdışı dosyalar hazırlanıyor. Biraz sonra bu bölümü yeniden kontrol et.';
     if(reg?.waiting) return 'Yeni sürüm hazır. Güncellemeyi uygula düğmesine basabilirsin.';
     if(!reg?.active || !navigator.serviceWorker.controller) return 'Çevrimdışı henüz hazır değil. İlk kurulumdan sonra bu adresi yeniden aç.';
-    const keys=await caches.keys(), names=keys.filter(k=>k==='spor-pwa-v5-0-00d7a4a014');
+    const keys=await caches.keys(), names=keys.filter(k=>k==='spor-pwa-v5-0-cf71c7576a');
     const required=['/','/app.js','/styles.css','/data/telegram-workouts.json','/manifest.webmanifest','/icons/apple-touch-icon.png','/icons/icon-192.png','/icons/icon-512.png'];
     for(const name of names) {const cache=await caches.open(name);const hit=await Promise.all(required.map(p=>cache.match(p)));if(hit.every(r=>r?.ok))return 'Çevrimdışı hazır: uygulama dosyaları önbellekte. Verilerin bu cihazda saklanır.';}
     return 'Çevrimdışı henüz hazır değil; uygulama dosyalarının önbelleği tamamlanmamış.';
