@@ -384,6 +384,38 @@ function reconcileDraft(d,type) {
 }
 const MACHINE_LEG_ID='variant-bacak-makineli-2026-11-26';
 const MACHINE_LEG=[['Hack Squat','3x6-8 RIR 2'],['Yatay Leg Press','3x10 RIR 1-2'],['Oturarak Leg Curl','3x8-12 RIR 0-1 son set failure'],['Smith RDL','3x8-10 RIR 2'],['Leg Extension','3x10-12 RIR 0-1 son set failure'],['Hip Adduction','2x12-15 RIR 0-1']];
+// Kullanıcı salona yalnız bacak günü gidiyor; diğer günler dambıl, bar, kablo ve halat (28.11.2026).
+// [ad, hedef, kimlik]: kimlik yoksa aynı adlı mevcut hareketin kimliği alınır, eski kayıtlar yanında görünür.
+// Isınma setleri satır değil (bacak günündeki gibi); kaç tane olduğu plan dosyasında.
+const NO_MACHINE_UPDATES=[
+  {type:'İtiş 2',id:'variant-itis2-makinesiz-2026-11-28',name:'İtiş 2 2.0 · omuz, makinesiz',entries:[
+    ['Shoulder Press (Dumbbell)','4x6-8 RIR 1-2','itis2-dambil-omuz-press'],
+    ['Bench Press (Dumbbell)','3x8-10 RIR 2','itis2-dambil-bench'],
+    ['Lateral Raise','3x8-10 RIR 0-1 + 2x12 RIR 0-1 son set failure'],
+    ['Low Cable Fly Crossovers','2x10-12 RIR 0-1 son set failure','itis2-alttan-kablo-fly'],
+    ['Rear Delt Reverse Fly (Cable)','3x10-12 RIR 0-1 son set failure','itis2-kablo-rear-delt'],
+    ['Overhead Triceps Extension (Cable)','3x8-10 RIR 1 son set failure','itis2-bas-ustu-triceps']]},
+  {type:'İtiş 1',id:'variant-itis1-makinesiz-2026-11-28',name:'İtiş 1 2.0 · makinesiz',entries:[
+    ['Bench Press','4x6-8 RIR 1-2 son set failure'],
+    ['Incline Dumbbell Press','4x6-8 RIR 1-2 son set failure'],
+    ['Cable Cross','3x12-15 failure'],
+    ['Overhead Press (Barbell)','4x8-10 RIR 1-2','itis1-ayakta-bar-press'],
+    ['Lateral Raise','4x12-15 beyond failure'],
+    ['Rear Delt Reverse Fly (Dumbbell)','3x12-15 beyond failure','itis1-dambil-rear-delt'],
+    ['Triceps Pushdown','4x8-10 failure']]},
+  {type:'Çekiş 2',id:'variant-cekis2-makinesiz-2026-11-28',name:'Çekiş 2 2.0 · makinesiz',entries:[
+    ['Lat Pulldown','4x8-10 RIR 1-2 son set failure'],
+    ['Cable Row','4x12-15 failure'],
+    ['Romanian Deadlift','4x8-10 RIR 1-2'],
+    ['Dumbbell Curl','4x8-10 failure'],
+    ['Bulgarian Split Squat (Dumbbell)','3x8 her bacak','cekis2-bulgarian-split-squat']]}
+];
+function knownExerciseId(type,name) {
+  const key=targetName(name);
+  const inProgram=[...(state.programs[type] || []),...Object.values(state.programs).flat()].find(e=>targetName(e.name)===key);
+  if(inProgram)return inProgram.id;
+  return [...imported,...state.sessions].flatMap(r=>r.exercises || []).find(e=>targetName(e.name)===key)?.id;
+}
 function initializePrograms() {
   state.variantLibraries ||= {};
   for (const type of TYPES) {
@@ -414,6 +446,14 @@ function initializePrograms() {
     const entries=MACHINE_LEG.map(([name,target],i)=>entryIdentity('Bacak',{id:`bacak-makineli-${i+1}`,name,target,targetSets:parseTarget(target).totalSets}));
     leg.variants.push({id:MACHINE_LEG_ID,name:'Bacak 2.0 · makineli',source:sourceMetadata(),entries});
     leg.selectedId=MACHINE_LEG_ID;state.programs.Bacak=materialize(entries);programs=state.programs;changed.add('Bacak');
+  }
+  // 28.11.2026: makinesiz üst vücut sürümleri (diyetisyen/plan/itis-2-programi.md) bir kere eklenir ve varsayılan olur.
+  for(const u of NO_MACHINE_UPDATES){
+    const lib=state.variantLibraries[u.type];
+    if(!lib || typeof SKIP_LEG_MIGRATION!=='undefined' || lib.variants.some(v=>v.id===u.id))continue;
+    const entries=u.entries.map(([name,target,id],i)=>entryIdentity(u.type,{id:id || knownExerciseId(u.type,name) || `${u.id}-${i+1}`,name,target,targetSets:parseTarget(target).totalSets}));
+    lib.variants.push({id:u.id,name:u.name,source:sourceMetadata(),entries});
+    lib.selectedId=u.id;state.programs[u.type]=materialize(entries);programs=state.programs;changed.add(u.type);
   }
   for (const d of Object.values(state.drafts)) {
     if (d.programKey==null) {
@@ -451,7 +491,8 @@ function allRecords() {
 }
 // Bacak 2.0 hareketleri eski karşılıklarının geçmişini de gösterir (Squat → Hack Squat, Leg Press → Yatay Leg Press...).
 // Kayıtlar tarih sırasıyla karışık gelir; yeni hareketin kendi kaydı oldukça en yeni o olur. Eski kayıt kendi adıyla (rawHeading) görünür.
-const HISTORY_LINKS={'bacak-makineli-1':['squat'],'bacak-makineli-2':['leg-press'],'bacak-makineli-3':['leg-curl'],'bacak-makineli-4':['romanian-deadlift'],'bacak-makineli-5':['leg-extension']};
+const HISTORY_LINKS={'bacak-makineli-1':['squat'],'bacak-makineli-2':['leg-press'],'bacak-makineli-3':['leg-curl'],'bacak-makineli-4':['romanian-deadlift'],'bacak-makineli-5':['leg-extension'],
+  'itis2-bas-ustu-triceps':['triceps-ustten','arka-kol-ustten']};
 const historyIds=id=>[id,...(HISTORY_LINKS[id] || [])];
 function matchingExercises(record,id) { const ids=historyIds(id); return record.exercises.filter(e => ids.includes(e.id)); }
 function historyFor(id) {
@@ -1192,7 +1233,7 @@ async function offlineStatus() {
     if(reg?.installing) return 'Çevrimdışı dosyalar hazırlanıyor. Biraz sonra bu bölümü yeniden kontrol et.';
     if(reg?.waiting) return 'Yeni sürüm hazır. Güncellemeyi uygula düğmesine basabilirsin.';
     if(!reg?.active || !navigator.serviceWorker.controller) return 'Çevrimdışı henüz hazır değil. İlk kurulumdan sonra bu adresi yeniden aç.';
-    const keys=await caches.keys(), names=keys.filter(k=>k==='spor-pwa-v5-0-7b9ac68430');
+    const keys=await caches.keys(), names=keys.filter(k=>k==='spor-pwa-v5-0-00d7a4a014');
     const required=['/','/app.js','/styles.css','/data/telegram-workouts.json','/manifest.webmanifest','/icons/apple-touch-icon.png','/icons/icon-192.png','/icons/icon-512.png'];
     for(const name of names) {const cache=await caches.open(name);const hit=await Promise.all(required.map(p=>cache.match(p)));if(hit.every(r=>r?.ok))return 'Çevrimdışı hazır: uygulama dosyaları önbellekte. Verilerin bu cihazda saklanır.';}
     return 'Çevrimdışı henüz hazır değil; uygulama dosyalarının önbelleği tamamlanmamış.';
