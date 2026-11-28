@@ -387,14 +387,18 @@ const MACHINE_LEG=[['Hack Squat','3x6-8 RIR 2'],['Yatay Leg Press','3x10 RIR 1-2
 // Kullanıcı salona yalnız bacak günü gidiyor; diğer günler dambıl, bar, kablo ve halat (28.11.2026).
 // [ad, hedef, kimlik]: kimlik yoksa aynı adlı mevcut hareketin kimliği alınır, eski kayıtlar yanında görünür.
 // Isınma setleri satır değil (bacak günündeki gibi); kaç tane olduğu plan dosyasında.
+// 28.11.2026 akşam: kol hareketleri Kadir'in programından (kullanıcı: "kadir hangi günde hangi kol hareketini yapıyorsa aynısını koy").
+// İtiş 2'de triceps bloğu Kadir'in, Çekiş 1'de biceps ve önkol bloğu Kadir'in; pullover ve tek kol pulldown Çekiş 2'ye taşındı.
 const NO_MACHINE_UPDATES=[
-  {type:'İtiş 2',id:'variant-itis2-makinesiz-2026-11-28',name:'İtiş 2 2.0 · omuz, makinesiz',entries:[
+  {type:'İtiş 2',id:'variant-itis2-kadir-2026-11-28',name:'İtiş 2 2.1 · omuz, makinesiz',entries:[
     ['Shoulder Press (Dumbbell)','4x6-8 RIR 1-2','itis2-dambil-omuz-press'],
     ['Bench Press (Dumbbell)','3x8-10 RIR 2','itis2-dambil-bench'],
     ['Lateral Raise','3x8-10 RIR 0-1 + 2x12 RIR 0-1 son set failure'],
     ['Low Cable Fly Crossovers','2x10-12 RIR 0-1 son set failure','itis2-alttan-kablo-fly'],
     ['Rear Delt Reverse Fly (Cable)','3x10-12 RIR 0-1 son set failure','itis2-kablo-rear-delt'],
-    ['Overhead Triceps Extension (Cable)','3x8-10 RIR 1 son set failure','itis2-bas-ustu-triceps']]},
+    ['Skullcrusher (Barbell)','3x6-15 son set failure','itis2-skullcrusher'],
+    ['Triceps Rope Pushdown','3x6-7 son set failure','itis2-halat-pushdown'],
+    ['Triceps Pushdown','3x6-7 son set failure']]},
   {type:'İtiş 1',id:'variant-itis1-makinesiz-2026-11-28',name:'İtiş 1 2.0 · makinesiz',entries:[
     ['Bench Press','4x6-8 RIR 1-2 son set failure'],
     ['Incline Dumbbell Press','4x6-8 RIR 1-2 son set failure'],
@@ -405,22 +409,27 @@ const NO_MACHINE_UPDATES=[
     ['Triceps Pushdown','4x8-10 failure']]},
   // 5 günlük program (diyetisyen/plan/haftalik-program-5-gun.md): Salı dikey çekiş + biceps, Cumartesi yatay çekiş + bacak.
   // Kullanıcı barfiks çekemiyor: Pull Up yerine tek kol kablo pulldown (kiloları çift kolla karşılaştırılamaz, geçmiş bağlanmadı).
-  {type:'Çekiş 1',id:'variant-cekis1-makinesiz-v2-2026-11-28',name:'Çekiş 1 2.0 · makinesiz',entries:[
-    ['Lat Pulldown','4x8-10 RIR 1-2 son set failure'],
-    ['Barbell Row','4x8-10 RIR 2'],
-    ['Rope Pullover','2x10-12 son set failure'],
-    ['Single Arm Lat Pulldown','2x8-10 her kol son set failure','cekis1-tek-kol-pulldown'],
-    ['EZ Bar Curl','3x8-10 son set failure','cekis1-ez-bar-curl'],
-    ['Dumbbell Curl','2x8-10 son set failure']]},
-  {type:'Çekiş 2',id:'variant-cekis2-makinesiz-v2-2026-11-28',name:'Çekiş 2 2.0 · makinesiz',entries:[
+  // Çekiş 2, Çekiş 1'den önce: Rope Pullover kimliğini Çekiş 1 listesinden alır, geçmişi yanında kalır.
+  {type:'Çekiş 2',id:'variant-cekis2-kadir-2026-11-28',name:'Çekiş 2 2.1 · makinesiz',entries:[
     ['Cable Row (V-bar)','4x8-10 RIR 1-2 son set failure',null,'Cable Row'],
     ['Lat Pulldown - Close Grip','3x8-10 RIR 1-2','cekis2-dar-pulldown'],
+    ['Single Arm Lat Pulldown','2x8-10 her kol son set failure','cekis1-tek-kol-pulldown'],
+    ['Rope Pullover','2x10-12 son set failure'],
     ['Romanian Deadlift (Barbell)','3x8-10 RIR 2',null,'Romanian Deadlift'],
-    ['Bulgarian Split Squat (Dumbbell)','3x8 RIR 2 her bacak','cekis2-bulgarian-split-squat'],
-    ['Dumbbell Curl','3x8-10 son set failure']]}
+    ['Bulgarian Split Squat (Dumbbell)','3x8 RIR 2 her bacak','cekis2-bulgarian-split-squat']]},
+  {type:'Çekiş 1',id:'variant-cekis1-kadir-2026-11-28',name:'Çekiş 1 2.1 · makinesiz',entries:[
+    ['Lat Pulldown','4x8-10 RIR 1-2 son set failure'],
+    ['Barbell Row','4x8-10 RIR 2'],
+    ['Seated Incline Hammer Curl (Dumbbell)','4x6-10 son set failure','cekis1-incline-hammer'],
+    ['EZ Bar Curl','3x6-7 son set failure','cekis1-ez-bar-curl'],
+    ['Seated Incline Hammer Curl (Dumbbell) · 2. tur','3x7 son set failure','cekis1-incline-hammer-2'],
+    ['Reverse Curl (Cable)','4x7-10 son set failure','cekis1-reverse-curl'],
+    ['Behind the Back Wrist Curl (Cable)','3x8 son set failure','cekis1-arkadan-bilek-curl'],
+    ['Behind the Back Reverse Wrist Curl (Cable)','3x10 son set failure','cekis1-arkadan-ters-bilek-curl']]}
 ];
 // Kısa süre yayında kalıp yerini yenisine bırakan sürümler: bir kere kaldırılır (yerine geleni aynı gün ekleniyor).
-const SUPERSEDED_VARIANTS=new Set(['variant-cekis2-makinesiz-2026-11-28','variant-cekis1-makinesiz-2026-11-28']);
+const SUPERSEDED_VARIANTS=new Set(['variant-cekis2-makinesiz-2026-11-28','variant-cekis1-makinesiz-2026-11-28',
+  'variant-itis2-makinesiz-2026-11-28','variant-cekis1-makinesiz-v2-2026-11-28','variant-cekis2-makinesiz-v2-2026-11-28']);
 function knownExerciseId(type,name) {
   const key=targetName(name);
   const inProgram=[...(state.programs[type] || []),...Object.values(state.programs).flat()].find(e=>targetName(e.name)===key);
@@ -490,7 +499,11 @@ const HEVY_EXERCISE={'bench press':'79D0BB3A','incline dumbbell press':'07B38369
   'overhead press (barbell)':'7B8D84E8','shoulder press (dumbbell)':'878CD1D0','bench press (dumbbell)':'3601968B','cable row (v-bar)':'0393F233',
   'romanian deadlift (barbell)':'2B4B7310','bulgarian split squat (dumbbell)':'B5D3A742','bulgarian split squat':'B5D3A742','rope straight arm pulldown':'9273BA17',
   'rear delt reverse fly (dumbbell)':'E5988A0A','rear delt reverse fly (cable)':'C315DC2A','lat pulldown - close grip':'4E5257DE','lat pulldown - close grip (cable)':'4E5257DE',
-  'low cable fly crossovers':'293483AD','overhead triceps extension (cable)':'B5EFBF9C','single arm lat pulldown':'2EE45F81','ez bar curl':'01A35BF9','ez bar biceps curl':'01A35BF9'};
+  'low cable fly crossovers':'293483AD','overhead triceps extension (cable)':'B5EFBF9C','single arm lat pulldown':'2EE45F81','ez bar curl':'01A35BF9','ez bar biceps curl':'01A35BF9',
+  // Kadir'in kol hareketleri. Hevy'de kablo bilek curl yok: düz tutuş bar sürümüne, ters tutuş en yakını Reverse Wrist Curl (Dumbbell)'a bağlanır.
+  'seated incline hammer curl (dumbbell)':'C01F58D1','seated incline hammer curl (dumbbell) · 2. tur':'C01F58D1','reverse curl (cable)':'9F48F858',
+  'behind the back wrist curl (cable)':'DDB29047','behind the back wrist curl (barbell)':'DDB29047','behind the back reverse wrist curl (cable)':'D8460FA6',
+  'skullcrusher (barbell)':'875F585F','triceps rope pushdown':'94B7239B'};
 // Gün → Hevy rutin bağlantısı (hevy.com/routine/<kod>); telefonda Hevy uygulamasını açar. Rutini olmayan günde bağlantı görünmez.
 const HEVY_ROUTINE={'Çekiş 1':'ebrUfrwpr0Y','Çekiş 2':'ebrUfrwpr0Y'};
 // İngilizce adlarda Türkçe küçük harf (I→ı) eşleşmeyi bozmasın diye ayrı anahtar.
@@ -514,7 +527,8 @@ function allRecords() {
 // Bacak 2.0 hareketleri eski karşılıklarının geçmişini de gösterir (Squat → Hack Squat, Leg Press → Yatay Leg Press...).
 // Kayıtlar tarih sırasıyla karışık gelir; yeni hareketin kendi kaydı oldukça en yeni o olur. Eski kayıt kendi adıyla (rawHeading) görünür.
 const HISTORY_LINKS={'bacak-makineli-1':['squat'],'bacak-makineli-2':['leg-press'],'bacak-makineli-3':['leg-curl'],'bacak-makineli-4':['romanian-deadlift'],'bacak-makineli-5':['leg-extension'],
-  'itis2-bas-ustu-triceps':['triceps-ustten','arka-kol-ustten'],'cekis1-ez-bar-curl':['v-barbell-curl','barbell-curl'],'cekis2-dar-pulldown':['lat-pulldown']};
+  'itis2-bas-ustu-triceps':['triceps-ustten','arka-kol-ustten'],'cekis1-ez-bar-curl':['v-barbell-curl','barbell-curl'],'cekis2-dar-pulldown':['lat-pulldown'],
+  'cekis1-incline-hammer':['hammer-curl'],'cekis1-incline-hammer-2':['hammer-curl']};
 const historyIds=id=>[id,...(HISTORY_LINKS[id] || [])];
 function matchingExercises(record,id) { const ids=historyIds(id); return record.exercises.filter(e => ids.includes(e.id)); }
 function historyFor(id) {
@@ -1255,7 +1269,7 @@ async function offlineStatus() {
     if(reg?.installing) return 'Çevrimdışı dosyalar hazırlanıyor. Biraz sonra bu bölümü yeniden kontrol et.';
     if(reg?.waiting) return 'Yeni sürüm hazır. Güncellemeyi uygula düğmesine basabilirsin.';
     if(!reg?.active || !navigator.serviceWorker.controller) return 'Çevrimdışı henüz hazır değil. İlk kurulumdan sonra bu adresi yeniden aç.';
-    const keys=await caches.keys(), names=keys.filter(k=>k==='spor-pwa-v5-0-18d6d46f83');
+    const keys=await caches.keys(), names=keys.filter(k=>k==='spor-pwa-v5-0-9bcf7b21d1');
     const required=['/','/app.js','/styles.css','/data/telegram-workouts.json','/manifest.webmanifest','/icons/apple-touch-icon.png','/icons/icon-192.png','/icons/icon-512.png'];
     for(const name of names) {const cache=await caches.open(name);const hit=await Promise.all(required.map(p=>cache.match(p)));if(hit.every(r=>r?.ok))return 'Çevrimdışı hazır: uygulama dosyaları önbellekte. Verilerin bu cihazda saklanır.';}
     return 'Çevrimdışı henüz hazır değil; uygulama dosyalarının önbelleği tamamlanmamış.';
@@ -1476,7 +1490,8 @@ async function init() {
 // Çizimler bu kodla üretilir, Hevy'nin videoları kopyalanmaz. Kas bilgisi: diyetisyen/arastirma/bacak/hareketler.json
 // Ana/yardımcı kaslar Hevy'nin hareket sayfalarından (28.11.2026); araştırmanın farklı dediği yer 'not'ta. İpuçları: diyetisyen/plan/bacak-programi.md.
 const MUSCLE_TR={quad:'Ön bacak (quadriceps)',rectus_femoris:'Rectus femoris (ön bacağın ortası)',hamstring:'Arka bacak (hamstring)',glute_max:'Kalça (gluteus maximus)',adductor:'İç bacak (adductor)',erector:'Bel (erector spinae)',core:'Karın (core)',gastrocnemius:'Baldır (gastrocnemius)',upper_back:'Üst sırt (trapez, rhomboid)',lats:'Kanat (latissimus dorsi)',
-  chest:'Göğüs (pectoralis major)',front_delt:'Ön omuz (ön deltoid)',side_delt:'Yan omuz (yan deltoid)',rear_delt:'Arka omuz (arka deltoid)',traps:'Trapez (üst)',triceps:'Arka kol (triceps)',biceps:'Pazı (biceps)',forearm:'Önkol (brachialis, brachioradialis)'};
+  chest:'Göğüs (pectoralis major)',front_delt:'Ön omuz (ön deltoid)',side_delt:'Yan omuz (yan deltoid)',rear_delt:'Arka omuz (arka deltoid)',traps:'Trapez (üst)',triceps:'Arka kol (triceps)',biceps:'Pazı (biceps)',forearm:'Önkol (brachioradialis)',
+  brachialis:'Brakialis (pazının altı)',forearm_flex:'Önkol iç yüz (bilek bükücüler)',forearm_ext:'Önkol dış yüz (bilek açıcılar)'};
 const EX_GUIDE={
   '1E42FD5F':{anim:'hack',ana:['quad'],yardimci:['glute_max','hamstring'],not:'Araştırmaya göre iç bacak (adductor) da yardım eder, derin inişte kalça daha çok çalışır.',ozet:'Makinede squat. Ön bacağı en güvenli şekilde ağır yükler; sırt pede yaslı olduğu için bel az yorulur.',
     adimlar:['Sırtını ve kalçanı pede yasla, omuzlar pedlerin altında.','Ayaklar omuz genişliğinde, platformun ortasında, burunlar hafif dışa.','Kilidi aç, karnını sık ve dizleri bükerek 2-3 saniyede in.','Paralel ya da biraz altına kadar in; diz parmak ucunu geçebilir.','Topuk ve ayak ortasından iterek kalk, tepede dizi kilitleme.'],
@@ -1557,9 +1572,28 @@ Object.assign(EX_GUIDE,{
   '9273BA17':{anim:'pullover',ana:['lats'],yardimci:['triceps','rear_delt'],tempo:UST,ozet:'Halatla kollar düz aşağı çekiş. Kanadı biceps\'i yormadan çalıştırır.',
     adimlar:['Halatı yüksek makaraya tak, iki ucundan tut, bir adım geri çekil.','Kalçadan hafif öne eğil; kollar önde-yukarıda, dirsekler hafif bükük.','Kolları düz tutarak halatı uyluklarına doğru indir.','Altta kanadı 1 saniye sık.','Kollar baş hizasına çıkana kadar yavaşça bırak, kanatta esnemeyi hisset.'],
     hatalar:['Dirsekleri büküp triceps itişine çevirmek','Gövdeyi sallamak','Üstte omuzları kulağa kaldırmak'],isinma:'Isınma seti gerekmez.'},
-  '01A35BF9':{anim:'bicurl',alet:'ez',ana:['biceps'],yardimci:['forearm'],tempo:UST,ozet:'EZ barla biceps curl. Bileği düz bardan daha az zorlar.',adimlar:curlSteps(true).map((s,i)=>i?s:'EZ barı omuz genişliğinde, eğimli yerlerinden alttan tut.'),hatalar:curlErr,isinma:'1 ısınma seti.'},
-  '37FCC2BB':{anim:'bicurl',alet:'dambil',ana:['biceps'],yardimci:['forearm'],tempo:UST,ozet:'Dambılla biceps curl. İki kol ayrı çalışır.',adimlar:curlSteps(false),hatalar:curlErr,isinma:'Isınma seti gerekmez.'},
-  'A5AC6449':{anim:'bicurl',ana:['biceps'],yardimci:['forearm'],tempo:UST,ozet:'Düz barla biceps curl.',adimlar:curlSteps(true),hatalar:curlErr,isinma:'1 ısınma seti.'},
+  '01A35BF9':{anim:'bicurl',alet:'ez',ana:['biceps'],yardimci:['brachialis','forearm'],tempo:UST,ozet:'EZ barla biceps curl. Bileği düz bardan daha az zorlar.',adimlar:curlSteps(true).map((s,i)=>i?s:'EZ barı omuz genişliğinde, eğimli yerlerinden alttan tut.'),hatalar:curlErr,isinma:'1 ısınma seti.'},
+  '37FCC2BB':{anim:'bicurl',alet:'dambil',ana:['biceps'],yardimci:['brachialis','forearm'],tempo:UST,ozet:'Dambılla biceps curl. İki kol ayrı çalışır.',adimlar:curlSteps(false),hatalar:curlErr,isinma:'Isınma seti gerekmez.'},
+  'A5AC6449':{anim:'bicurl',ana:['biceps'],yardimci:['brachialis','forearm'],tempo:UST,ozet:'Düz barla biceps curl.',adimlar:curlSteps(true),hatalar:curlErr,isinma:'1 ısınma seti.'},
+  // Kadir'in kol hareketleri (28.11.2026). Kaslar ve ipuçları: diyetisyen/arastirma/ust-vucut/cekis-hareketler.json ve itis-hareketler.json.
+  'C01F58D1':{anim:'inclinehammer',alet:'dambil',ana:['brachialis','biceps'],yardimci:['forearm'],tempo:UST,not:'Omuz gerilirse sehpayı 45 yerine 60 dereceye kaldır. Programda iki kez var: EZ curl\'den önce ve sonra (Kadir\'deki gibi).',ozet:'Eğik sehpada oturarak, avuçlar birbirine bakarak dambıl curl. Kollar gövdenin arkasından başladığı için pazı ve brakialis uzun hâlde çalışır.',
+    adimlar:['Sehpayı 45-60 dereceye ayarla, otur ve sırtını yasla.','Dambıllar yanlarda sarkık, avuçlar birbirine baksın; kollar gövdenin biraz arkasında.','Dirsekler geride sabit kalsın, dambılları omza doğru kaldır.','Tepede 1 saniye sık.','2-3 saniyede tam açılana kadar indir.'],
+    hatalar:['Dirseği öne kaçırmak','Sehpadan kalkıp sallanmak','Altta tam açmamak'],isinma:'İlk turda 1 ısınma seti.'},
+  '9F48F858':{anim:'revcurl',ana:['forearm','brachialis'],yardimci:['biceps','forearm_ext'],tempo:UST,not:'Dış dirsekte ağrı olursa hammer curl\'e dön.',ozet:'Alçak makarada düz barla, üstten tutuşla curl. Önkolun üst tarafını ve brakialisi çalıştırır.',
+    adimlar:['Alçak makaraya düz bar tak, barı omuz genişliğinde üstten (avuçlar aşağı) tut.','Dik dur, dirsekler gövdenin yanında, bilek düz.','Dirsekleri oynatmadan barı göğsüne doğru kaldır.','Tepede 1 saniye dur.','Yavaşça indir.'],
+    hatalar:['Bileği geriye bükmek','Gövdeyle sallanmak','Fazla kilo'],isinma:'Isınma seti gerekmez.'},
+  'DDB29047':{anim:'btbwrist',ana:['forearm_flex'],yardimci:[],tempo:'Tempo: yavaş ve kontrollü. Bilekte ya da dirsekte batma olursa bırak.',not:'Hevy\'de kablo sürümü yok; Hevy bağlantısı bar sürümüne gider, kaydı oradan gir.',ozet:'Alçak makaraya sırtını dönüp barı arkada tutarak bilek curl. Önkolun iç yüzünü (bilek bükücüleri) çalıştırır.',
+    adimlar:['Alçak makaraya düz bar tak, makaraya sırtını dön.','Barı arkanda, avuçların bacaklarına bakacak şekilde tut; kollar düz.','Sadece bileği bükerek barı yukarı kıvır.','Bar parmak uçlarına kayarsa tekrar avucuna topla.','Yavaşça indir.'],
+    hatalar:['Çok ağır kiloyla bileği zorlamak','Hızlı yapmak','Dirsekleri bükmek'],isinma:'Isınma seti gerekmez.'},
+  'D8460FA6':{anim:'btbwrist',ters:true,ana:['forearm_ext'],yardimci:[],tempo:'Tempo: yavaş ve kontrollü. Bilekte ya da dirsekte batma olursa bırak.',not:'Hevy\'de bu hareketin kendisi yok; bağlantı en yakını olan Reverse Wrist Curl (Dumbbell) sayfasına gider. Bilek açıcılar tenis dirseği için de önemli, hafif tut.',ozet:'Arkadan bilek curl\'ün üstten tutuşlusu. Önkolun dış yüzünü (bilek açıcıları) çalıştırır.',
+    adimlar:['Alçak makaraya sırtını dön, barı arkanda üstten tut (avuçlar arkaya baksın).','Kollar düz, omuzlar gevşek.','Sadece bileği geriye-yukarı aç.','Tepede 1 saniye dur.','Yavaşça indir.'],
+    hatalar:['Kolu sallamak','Ağır kilo','Hızlı yapmak'],isinma:'Isınma seti gerekmez.'},
+  '875F585F':{anim:'skull',ana:['triceps'],yardimci:[],tempo:UST,not:'Dirsek hassaslaşırsa 15-20 tekrara in ya da kabloyla baş üstü uzatmaya geç.',ozet:'Bench\'te uzanarak barla triceps uzatma. Kollar başın arkasına doğru gittiği için triceps\'in uzun başı da esner.',
+    adimlar:['Bench\'e uzan, EZ barı omuzlarının üstünde kollar dik tut.','Üst kolları hafif başa doğru eğ ve orada sabitle.','Dirsekleri bükerek barı alnının üstüne, başının arkasına doğru 2-3 saniyede indir.','Dirsek açısını koruyarak kolları geri aç.','Üst kolu oynatmadan tekrarla.'],
+    hatalar:['Dirsekleri yana açmak','Çok ağır kilo','Barı alnına dik indirip gerilimi bırakmak'],isinma:'1 ısınma seti.'},
+  '94B7239B':{anim:'pushdown',alet:'halat',ana:['triceps'],yardimci:[],tempo:UST,ozet:'Yüksek makarada halatla triceps itişi. Bileği düz bardan az zorlar.',
+    adimlar:['Halatı yüksek makaraya tak, iki ucundan tut.','Dirsekleri gövdenin yanına yapıştır, gövde hafif öne eğik.','Halatı aşağı it, altta uçları dışa ayır.','Kollar düz olunca 1 saniye sık.','Ön kol yere paralel olana kadar yavaşça bırak.'],
+    hatalar:['Gövdeyi sallamak','Dirseği öne taşımak','Yarım hareket'],isinma:'Isınma seti gerekmez.'},
   '2B4B7310':{anim:'rdlbar',ana:['hamstring'],yardimci:['glute_max','erector'],slots:{x:8,y:34,anchor:'start'},ozet:'Barla Romanian deadlift. Kalçadan eğilerek arka bacağı ve kalçayı çalıştırır.',
     adimlar:['Barı kalça hizasında tut, dizler hafif bükük.','Karnını sık, belini düz tut.','Kalçanı geriye sürerek barı bacağına yakın indir.','Arka bacakta gerilme gelince dur; genelde diz altı.','Kalçanı öne iterek kalk, tepede kalçanı sık.'],
     hatalar:['Beli yuvarlamak','Dizleri büküp squat\'a çevirmek','Barı bacaktan uzaklaştırmak'],isinma:'1-2 ısınma seti. Tükenişe gitme, 2 tekrar cepte kalsın.'},
@@ -1570,7 +1604,7 @@ Object.assign(EX_GUIDE,{
 const exGuide = name => { const id=hevyId(name);return id && EX_GUIDE[id] ? {id,hevy:id,...EX_GUIDE[id]} : null; };
 const AL={shin:32,thigh:34,trunk:44,up:21,fore:19,foot:11}, ANIM_FRAMES=48, ANIM_DUR='4.4s';
 const C={bg:'#15171c',floor:'#2b2f37',mach:'#566070',machL:'#7d8796',body:'#b7bdc9',far:'#6c7482',prim:'#ff3b30',sec:'#ff9f0a',txt:'#c9ced6'};
-const MUSCLE_SHORT={quad:'Ön bacak',rectus_femoris:'Rectus femoris',hamstring:'Arka bacak',glute_max:'Kalça',adductor:'İç bacak',erector:'Bel',core:'Karın',gastrocnemius:'Baldır',upper_back:'Üst sırt',lats:'Kanat',chest:'Göğüs',front_delt:'Ön omuz',side_delt:'Yan omuz',rear_delt:'Arka omuz',traps:'Trapez',triceps:'Arka kol',biceps:'Pazı',forearm:'Önkol'};
+const MUSCLE_SHORT={quad:'Ön bacak',rectus_femoris:'Rectus femoris',hamstring:'Arka bacak',glute_max:'Kalça',adductor:'İç bacak',erector:'Bel',core:'Karın',gastrocnemius:'Baldır',upper_back:'Üst sırt',lats:'Kanat',chest:'Göğüs',front_delt:'Ön omuz',side_delt:'Yan omuz',rear_delt:'Arka omuz',traps:'Trapez',triceps:'Arka kol',biceps:'Pazı',forearm:'Önkol',brachialis:'Brakialis',forearm_flex:'Önkol iç',forearm_ext:'Önkol dış'};
 const vdir=a=>[Math.cos(a*Math.PI/180),Math.sin(a*Math.PI/180)];
 const vadd=(p,v,k=1)=>[p[0]+v[0]*k,p[1]+v[1]*k];
 const vrot=v=>[-v[1],v[0]];
@@ -1638,6 +1672,9 @@ function muscleParts(j,g,t) {
   arm('triceps',(c,o)=>belly(j.sh,j.elbow,1,.6,.24,.94,3.6*k,c,o));
   arm('biceps',(c,o)=>belly(j.sh,j.elbow,-1,.6,.28,.92,3.8*k,c,o));
   arm('forearm',(c,o)=>belly(j.elbow,j.hand,-1,.4,.04,.62,3*k,c,o));
+  arm('brachialis',(c,o)=>belly(j.sh,j.elbow,-1,-.5,.56,1.02,3*k,c,o));
+  arm('forearm_flex',(c,o)=>belly(j.elbow,j.hand,-1,.3,.1,.85,2.8*k,c,o));
+  arm('forearm_ext',(c,o)=>belly(j.elbow,j.hand,1,.3,.1,.85,2.8*k,c,o));
   return [...out.filter(p=>p.r==='prim'),...out.filter(p=>p.r!=='prim')];
 }
 const FAR=[2.5,-2.2];
@@ -1743,7 +1780,16 @@ Object.assign(ANIMS,{
     draw(j,t,g){const P=[[-6,35],[206,35]];
       return frontFig(g,t,{back:true,behind:true,arm:(s,i)=>{const c=Math.cos((28+152*t)*Math.PI/180)*(i?-1:1);return [vadd(s,[c*21,1.5]),vadd(s,[c*40,3])];},under:hs=>[...P.map(pulley),...hs.map((h,i)=>cable(P[1-i],h))],over:hs=>hs.map(grip)});}},
   pushdown:{tempo:'squeeze',zoom:STAND,labels:['Aşağı it','Altta sık · 1 sn','Yavaşça bırak',''],A:{hip:[96,68],ankle:[98,133],trunk:-82,foot:0,up:90,fore:-22},B:{hip:[96,68],ankle:[98,133],trunk:-82,foot:0,up:86,fore:84},
-    draw(j,t,g){return bodyEls(j,t,g,[pulley([134,-22]),cable([134,-22],j.hand)],[grip(j.hand)]);}},
+    draw(j,t,g){return bodyEls(j,t,g,[pulley([134,-22]),cable([134,-22],j.hand)],g.alet==='halat'?[L(j.hand,vadd(j.hand,[-2.5-2.5*t,6]),2,C.mach),L(j.hand,vadd(j.hand,[2.5+2.5*t,6]),2,C.mach)]:[grip(j.hand)]);}},
+  skull:{tempo:'down',labels:['İndir · alnına doğru','','Kolu aç',''],A:{hip:[118,92],ankle:[150,134],trunk:180,foot:0,up:-100,fore:-100},B:{hip:[118,92],ankle:[150,134],trunk:180,foot:0,up:-104,fore:-172},
+    draw(j,t,g){return bodyEls(j,t,g,[...benchPad(42,130,100),plate(j.hand,10)],[barEnd(j.hand)]);}},
+  inclinehammer:{tempo:'squeeze',labels:['Kaldır · dirsek geride','Sık · 1 sn','Yavaşça indir',''],A:{hip:[104,100],ankle:[140,134],trunk:-122,foot:0,up:92,fore:94},B:{hip:[104,100],ankle:[140,134],trunk:-122,foot:0,up:92,fore:-62},
+    draw(j,t,g){return bodyEls(j,t,g,[backrest([104,100],-122,-6,58),...benchPad(88,124,106),L(vadd(vadd([104,100],vrot(vdir(-122)),-13),vdir(-122),26),[78,140],3,C.mach),dumbbell(j.hand)],[grip(j.hand)]);}},
+  revcurl:{tempo:'squeeze',zoom:STAND,labels:['Üstten tutuşla kaldır','Sık · 1 sn','Yavaşça indir',''],A:{...STANDP,up:93,fore:95},B:{...STANDP,up:86,fore:-60},
+    draw(j,t,g){return bodyEls(j,t,g,[pulley([132,128]),cable([132,128],j.hand)],[barEnd(j.hand)]);}},
+  // Bilek curl: el ayrı bir parça olarak çizilir, yalnız bilek oynar. Düz tutuşta parmaklar öne, ters tutuşta arkaya kıvrılır.
+  btbwrist:{tempo:'squeeze',zoom:STAND,labels:['Sadece bileği kıvır','Sık · 1 sn','Yavaşça indir',''],A:{...STANDP,up:113,fore:107},B:{...STANDP,up:113,fore:107},
+    draw(j,t,g){const tip=vadd(j.hand,vdir(g.ters?100+70*t:100-70*t),9);return bodyEls(j,t,g,[pulley([34,128]),cable([34,128],tip)],[capsule(j.hand,tip,2.7,2.2,C.body),barEnd(tip)]);}},
   ohext:{tempo:'squeeze',zoom:STAND,labels:['Kolları öne-yukarı aç','Sık · 1 sn','Yavaşça bük',''],A:{hip:[92,70],ankle:[102,133],trunk:-64,foot:0,up:-66,fore:150},B:{hip:[92,70],ankle:[102,133],trunk:-64,foot:0,up:-62,fore:296},
     draw(j,t,g){return bodyEls(j,t,g,[pulley([30,128]),cable([30,128],j.hand)],[grip(j.hand)]);}},
   pulldown:{tempo:'squeeze',labels:['Göğse çek','Sık · 1 sn','Yavaşça bırak',''],A:{...PULL,hd:[8,-39.5]},B:{...PULL,hd:[13,3]},
@@ -1815,7 +1861,7 @@ function muscleMapSVG(g) {
   const front=45,back=135;
   return `<svg class="muscle-map" viewBox="0 0 180 176" role="img" aria-label="Çalışan kaslar" xmlns="http://www.w3.org/2000/svg">${fig(front)}${fig(back)}
     <ellipse cx="${front}" cy="62" rx="8" ry="14" fill="${role('core')}"/>${pair(front,9.5,108,5.5,15,'quad')}${pair(front,9.5,108,2.2,14,'rectus_femoris')}${pair(front,3.3,100,2.2,9,'adductor')}
-    ${pair(front,7,28,4,2,'traps')}${pair(front,8,40,7,5,'chest')}${pair(front,19,34,3.6,4.5,'front_delt')}${pair(front,22.5,37,2.4,5,'side_delt')}${pair(front,20.5,48,3,7,'biceps')}${pair(front,23.5,68,2.8,8,'forearm')}
+    ${pair(front,7,28,4,2,'traps')}${pair(front,8,40,7,5,'chest')}${pair(front,19,34,3.6,4.5,'front_delt')}${pair(front,22.5,37,2.4,5,'side_delt')}${pair(front,20.5,48,3,7,'biceps')}${pair(front,22,56,2.4,3.4,'brachialis')}${pair(front,23.5,68,2.8,8,'forearm')}${pair(front,22.8,71,1.8,6.5,'forearm_flex')}${pair(back,23.5,69,2.8,8,'forearm_ext')}
     <ellipse cx="${back}" cy="29" rx="11" ry="3" fill="${role('traps')}"/>${pair(back,19,34,3.6,4.5,'rear_delt')}${pair(back,22.5,37,2.4,5,'side_delt')}${pair(back,20.5,49,3,7.5,'triceps')}
     <ellipse cx="${back}" cy="36" rx="9" ry="5" fill="${role('upper_back')}"/>${pair(back,11,54,4,11,'lats')}${pair(back,4,64,3,12,'erector')}${pair(back,7.5,90,7.5,7,'glute_max')}${pair(back,9.5,112,5.5,13,'hamstring')}${pair(back,9,139,4.5,9,'gastrocnemius')}
     <text x="${front}" y="174" text-anchor="middle" font-size="9" fill="#8b93a1">Ön</text><text x="${back}" y="174" text-anchor="middle" font-size="9" fill="#8b93a1">Arka</text></svg>`;
