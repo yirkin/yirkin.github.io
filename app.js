@@ -1057,7 +1057,7 @@ function openSessionEdit(r) {
 }
 function openSessionHistory() {
   const records=allRecords();
-  openModal('Geçmiş',`<div id="session-list">${records.map((r,i)=>`<button class="history-session" data-record="${i}">${escapeHTML(r.date)} · ${escapeHTML(r.typeGuess)}<small>${escapeHTML(sessionStatus(r))}</small></button>`).join('') || 'Kayıt yok. Eski geçmişini getirmek için Ayarlar → Yedek / İçe aktar → Yedek JSON seç.'}</div>`);
+  openModal('Geçmiş',`<div id="session-list">${records.map((r,i)=>`<button class="history-session" data-record="${i}">${escapeHTML(r.date)} · ${escapeHTML(r.typeGuess)}<small>${escapeHTML(sessionStatus(r))}</small></button>`).join('') || 'Kayıt yok. Eski geçmişini getirmek için Ayarlar → Yedek / İçe aktar → Kodla geçmişi yükle.'}</div>`);
   $('#session-list').addEventListener('click',event=>{const b=event.target.closest('[data-record]');if(b)openSessionDetail(records[Number(b.dataset.record)]);});
 }
 function backupPayload() {
@@ -1110,7 +1110,7 @@ async function downloadJSON(text,name) {
   return 'fallback';
 }
 function openBackupSettings() {
-  openModal('Yedek / İçe aktar',`<p>${cloud?'Bulut eşitleme açıkken yedek şart değil, ama istediğinde JSON dosyası olarak kaydedebilirsin.':'Veriler yalnız bu telefonda duruyor. Ara ara JSON yedeği kaydet (ör. iCloud Drive\'a).'}</p><button id="export-backup" class="modal-submit">JSON yedeği kaydet</button><p id="export-result" class="small" role="status"></p><textarea id="export-text" class="share-text" readonly hidden aria-label="Yedek metni"></textarea><h3>Geçmişini getir</h3><p class="small">Yedek JSON seç'e dokun, dosyayı seç (ör. iCloud Drive → Spor Takipcisi). Eski uygulamadan almak için orada Ayarlar → Yedek / İçe aktar → JSON yedeği kaydet. İçe aktarma buradaki programları, taslakları, geçmişi, notları ve temayı dosyadakiyle <strong>değiştirir</strong>${cloud?' ve buluta gönderir':''}. Önceki hâl ayrıca saklanır.</p><label for="import-backup">Yedek JSON seç</label><input id="import-backup" type="file" accept="application/json,.json"><div id="import-confirm" hidden><p id="import-preview"></p><div class="session-actions"><button id="import-yes" class="modal-submit">Evet, içe aktar</button><button id="import-no" class="modal-submit">Vazgeç</button></div></div><p id="backup-result" role="status"></p>`);
+  openModal('Yedek / İçe aktar',`<p>${cloud?'Bulut eşitleme açıkken yedek şart değil, ama istediğinde JSON dosyası olarak kaydedebilirsin.':'Veriler yalnız bu telefonda duruyor. Ara ara JSON yedeği kaydet (ör. iCloud Drive\'a).'}</p><button id="export-backup" class="modal-submit">JSON yedeği kaydet</button><p id="export-result" class="small" role="status"></p><textarea id="export-text" class="share-text" readonly hidden aria-label="Yedek metni"></textarea><h3>Geçmişini getir</h3><button id="unlock-open" class="modal-submit">Kodla geçmişi yükle</button><p class="small">Claude'un verdiği kodla eski uygulama ve Telegram geçmişi yüklenir. Ya da bir yedek dosyası seç (eski uygulamada Ayarlar → Yedek / İçe aktar → JSON yedeği kaydet). Dosyadan içe aktarma buradaki programları, taslakları, geçmişi, notları ve temayı dosyadakiyle <strong>değiştirir</strong>${cloud?' ve buluta gönderir':''}. Önceki hâl ayrıca saklanır.</p><label for="import-backup">Yedek JSON seç</label><input id="import-backup" type="file" accept="application/json,.json"><div id="import-confirm" hidden><p id="import-preview"></p><div class="session-actions"><button id="import-yes" class="modal-submit">Evet, içe aktar</button><button id="import-no" class="modal-submit">Vazgeç</button></div></div><p id="backup-result" role="status"></p>`);
   $('#export-backup').addEventListener('click',async()=>{
     const text=storageBlocked && !cloud?.ready?localStorage.getItem(STORAGE_KEY):JSON.stringify(backupPayload(),null,2);
     const result=await downloadJSON(text || '',`antrenman-${localDate()}${storageBlocked && !cloud?.ready?'-ham-kurtarma':''}.json`);
@@ -1118,6 +1118,7 @@ function openBackupSettings() {
     else if(result==='cancelled')$('#export-result').textContent='Kaydetme iptal edildi.';
     else{const area=$('#export-text');area.hidden=false;area.value=text || '';area.select();$('#export-result').textContent='Dosya kaydedilemedi. Metin aşağıda seçili; kopyalayıp bir dosyaya yapıştırabilirsin.';try{await navigator.clipboard.writeText(text || '');$('#export-result').textContent='Dosya kaydedilemedi; yedek metni panoya kopyalandı.';}catch{}}
   });
+  $('#unlock-open').addEventListener('click',()=>openUnlockHistory());
   let pending=null;
   $('#import-backup').addEventListener('change',async event=>{
     try {
@@ -1131,6 +1132,43 @@ function openBackupSettings() {
     try{importBackup(pending);pending=null;$('#modal').close();notify('Yedek içe alındı'+(cloud?.ready?' ve buluta gönderiliyor.':'.'));}
     catch{$('#backup-result').textContent='İçe alınamadı. Depolama yetersiz olabilir; mevcut durum değiştirilmedi.';}
   });
+}
+// ---- Kilitli geçmiş (28.11.2026): eski uygulama + Telegram geçmişi siteye şifreli konur (scripts/kilitle-gecmis.cjs).
+// Site herkese açık; kod yalnız kullanıcıda. Bu cihazda girilmiş taslak ve kayıtlar yüklemede korunur.
+const LOCKED_HISTORY_URL='data/gecmis-kilitli.json', WRONG_CODE='Kod yanlış. Tekrar dene.';
+async function lockedHistory(){
+  try{const r=await fetch(LOCKED_HISTORY_URL,{cache:'no-store'});if(!r.ok)return null;const box=await r.json();return box?.format==='spor-gecmis-kilitli' && box.ct?box:null;}catch{return null;}
+}
+function b64bytes(s){const bin=atob(s),out=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)out[i]=bin.charCodeAt(i);return out;}
+const normalizeCode=code=>String(code || '').toLocaleLowerCase('tr').replace(/ı/g,'i').replace(/[^a-z0-9]/g,'');
+async function unlockHistory(code,box){
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(normalizeCode(code)),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64bytes(box.salt),iterations:box.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  let plain;try{plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64bytes(box.iv)},key,b64bytes(box.ct));}catch{throw Error(WRONG_CODE);}
+  const payload=JSON.parse(new TextDecoder().decode(plain));
+  captureInputs();
+  payload.state.drafts={...(payload.state.drafts || {}),...(state.drafts || {})};
+  const ids=new Set(payload.state.sessions.map(r=>r.id));
+  payload.state.sessions=[...payload.state.sessions,...state.sessions.filter(r=>!ids.has(r.id))];
+  importBackup(payload);
+  return allRecords().length;
+}
+async function openUnlockHistory(box){
+  box=box || await lockedHistory();
+  if(!box){openModal('Geçmişi yükle','<p>Bu adreste yüklenecek geçmiş bulunamadı. İnternet bağlantını kontrol et.</p>');return;}
+  openModal('Geçmişin hazır',`<p>Eski uygulamadaki ve Telegram'daki <strong>${Number(box.count) || ''} antrenman</strong> yüklenmeye hazır. Claude'un verdiği kodu yaz.</p><label for="unlock-code">Kod</label><input id="unlock-code" class="unlock-code" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="abcde-fghij"><button id="unlock-go" class="modal-submit">Geçmişi yükle</button><p id="unlock-result" role="status"></p>`);
+  const go=async()=>{
+    const btn=$('#unlock-go');if(btn.disabled)return;btn.disabled=true;$('#unlock-result').textContent='Açılıyor…';
+    try{const n=await unlockHistory($('#unlock-code').value,box);$('#modal').close();notify(`Geçmiş yüklendi: ${n} antrenman.`);}
+    catch(error){$('#unlock-result').textContent=error?.message===WRONG_CODE?WRONG_CODE:'Yüklenemedi; mevcut durum değiştirilmedi.';btn.disabled=false;}
+  };
+  $('#unlock-go').addEventListener('click',go);
+  $('#unlock-code').addEventListener('keydown',event=>{if(event.key==='Enter')go();});
+}
+async function offerLockedHistory(){
+  if(allRecords().length)return;
+  const box=await lockedHistory();
+  if(box && !allRecords().length && !$('#modal').open)openUnlockHistory(box);
 }
 let swRegistration=null, updateRequested=false, swRegistrationError='';
 async function offlineStatus() {
@@ -1146,7 +1184,7 @@ async function offlineStatus() {
     if(reg?.installing) return 'Çevrimdışı dosyalar hazırlanıyor. Biraz sonra bu bölümü yeniden kontrol et.';
     if(reg?.waiting) return 'Yeni sürüm hazır. Güncellemeyi uygula düğmesine basabilirsin.';
     if(!reg?.active || !navigator.serviceWorker.controller) return 'Çevrimdışı henüz hazır değil. İlk kurulumdan sonra bu adresi yeniden aç.';
-    const keys=await caches.keys(), names=keys.filter(k=>k==='spor-pwa-v5-0-676c6c9410');
+    const keys=await caches.keys(), names=keys.filter(k=>k==='spor-pwa-v5-0-90cac70fc8');
     const required=['/','/app.js','/styles.css','/data/telegram-workouts.json','/manifest.webmanifest','/icons/apple-touch-icon.png','/icons/icon-192.png','/icons/icon-512.png'];
     for(const name of names) {const cache=await caches.open(name);const hit=await Promise.all(required.map(p=>cache.match(p)));if(hit.every(r=>r?.ok))return 'Çevrimdışı hazır: uygulama dosyaları önbellekte. Verilerin bu cihazda saklanır.';}
     return 'Çevrimdışı henüz hazır değil; uygulama dosyalarının önbelleği tamamlanmamış.';
@@ -1178,8 +1216,16 @@ async function setupPWA() {
     });
     navigator.serviceWorker.addEventListener?.('controllerchange',()=>{if(updateRequested){updateRequested=false;window.location.reload();}});
     swRegistration=await navigator.serviceWorker.register('/sw.js');
+    // Yeni sürüm açılışta ve uygulamaya geri dönünce kendiliğinden uygulanır (yazı yazılırken ya da pencere açıkken değil).
+    // Antrenman sırasında sayfa yenilenmesin diye kullanırken yalnız haber verilir.
+    const autoApply=()=>{
+      if(!swRegistration.waiting || updateRequested || $('#modal')?.open || /^(TEXTAREA|INPUT)$/.test(document.activeElement?.tagName || '') || !flush())return false;
+      updateRequested=true;swRegistration.waiting.postMessage({type:'SKIP_WAITING'});return true;
+    };
     const update=()=>{if(swRegistration.waiting)notify('Yeni sürüm hazır. Ayarlar → Telefona ekle → Güncellemeyi uygula.');};
-    update();swRegistration.addEventListener('updatefound',()=>{const worker=swRegistration.installing;worker?.addEventListener('statechange',update);});
+    if(!autoApply())update();
+    swRegistration.addEventListener('updatefound',()=>{const worker=swRegistration.installing;worker?.addEventListener('statechange',update);});
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(!autoApply())swRegistration.update?.().catch(()=>{});});
   }catch(error) { swRegistrationError=String(error?.message || error); console.warn('Çevrimdışı kurulum:',swRegistrationError); }
 }
 // ---- Dinlenme sayacı: tek dokunuş başlatır, tekrar dokunuş durdurur. Süre cihaz başına saklanır. ----
@@ -1353,6 +1399,7 @@ async function init() {
   const resume=readUI();if(resume){selectedType=resume.type;view=resume.view;}
   initializePrograms(); bindEvents(); render(); archivePriorDays(localDate(),true);scheduleMidnight(); if(resume)restoreUIPosition(resume); setupPWA(); startCloud(); paintRest();
   if(seedError && !storageBlocked)notify(seedError);
+  if(!cloud && !storageBlocked)offerLockedHistory();
 }
 // ---- Hareket rehberi ve animasyonlar (27.11.2026) ----
 // Çizimler bu kodla üretilir, Hevy'nin videoları kopyalanmaz. Kas bilgisi: diyetisyen/arastirma/bacak/hareketler.json
