@@ -58,3 +58,8 @@ header{position:sticky;top:0;z-index:4;background:var(--bg);margin:0 -10px 8px;p
 .guide-muscles li{display:flex;align-items:center;gap:6px;margin:4px 0}
 .dot{flex:0 0 10px;width:10px;height:10px;border-radius:50%}.dot.prim{background:#ff3b30}.dot.sec{background:#ff9f0a}
 #modal-content h3{font-size:14px;margin:12px 0 4px}#modal-content ol,#modal-content ul:not(.guide-muscles ul){padding-left:20px;margin:4px 0}
+/* v6.1 (28.11.2026): iPhone'da durum çubuğu saydam (black-translucent). Kaydırınca yapışan üst çubuk saat ve pilin altına kaymasın:
+   çubuk ekranın en üstünden başlar ama içeriği güvenli alanın altında kalır; ilk açılışta main'in boşluğunu negatif margin karşılar. */
+header{top:0;margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:calc(4px + env(safe-area-inset-top,0px))}
+#previous{top:calc(56px + env(safe-area-inset-top,0px))}
+.card{scroll-margin-top:calc(96px + env(safe-area-inset-top,0px))}
