@@ -404,11 +404,12 @@ const NO_MACHINE_UPDATES=[
     ['Rear Delt Reverse Fly (Dumbbell)','3x12-15 beyond failure','itis1-dambil-rear-delt'],
     ['Triceps Pushdown','4x8-10 failure']]},
   // 5 günlük program (diyetisyen/plan/haftalik-program-5-gun.md): Salı dikey çekiş + biceps, Cumartesi yatay çekiş + bacak.
-  {type:'Çekiş 1',id:'variant-cekis1-makinesiz-2026-11-28',name:'Çekiş 1 2.0 · makinesiz',entries:[
+  // Kullanıcı barfiks çekemiyor: Pull Up yerine tek kol kablo pulldown (kiloları çift kolla karşılaştırılamaz, geçmiş bağlanmadı).
+  {type:'Çekiş 1',id:'variant-cekis1-makinesiz-v2-2026-11-28',name:'Çekiş 1 2.0 · makinesiz',entries:[
     ['Lat Pulldown','4x8-10 RIR 1-2 son set failure'],
     ['Barbell Row','4x8-10 RIR 2'],
     ['Rope Pullover','2x10-12 son set failure'],
-    ['Pull Up','1xmax failure'],
+    ['Single Arm Lat Pulldown','2x8-10 her kol son set failure','cekis1-tek-kol-pulldown'],
     ['EZ Bar Curl','3x8-10 son set failure','cekis1-ez-bar-curl'],
     ['Dumbbell Curl','2x8-10 son set failure']]},
   {type:'Çekiş 2',id:'variant-cekis2-makinesiz-v2-2026-11-28',name:'Çekiş 2 2.0 · makinesiz',entries:[
@@ -419,7 +420,7 @@ const NO_MACHINE_UPDATES=[
     ['Dumbbell Curl','3x8-10 son set failure']]}
 ];
 // Kısa süre yayında kalıp yerini yenisine bırakan sürümler: bir kere kaldırılır (yerine geleni aynı gün ekleniyor).
-const SUPERSEDED_VARIANTS=new Set(['variant-cekis2-makinesiz-2026-11-28']);
+const SUPERSEDED_VARIANTS=new Set(['variant-cekis2-makinesiz-2026-11-28','variant-cekis1-makinesiz-2026-11-28']);
 function knownExerciseId(type,name) {
   const key=targetName(name);
   const inProgram=[...(state.programs[type] || []),...Object.values(state.programs).flat()].find(e=>targetName(e.name)===key);
@@ -1248,7 +1249,7 @@ async function offlineStatus() {
     if(reg?.installing) return 'Çevrimdışı dosyalar hazırlanıyor. Biraz sonra bu bölümü yeniden kontrol et.';
     if(reg?.waiting) return 'Yeni sürüm hazır. Güncellemeyi uygula düğmesine basabilirsin.';
     if(!reg?.active || !navigator.serviceWorker.controller) return 'Çevrimdışı henüz hazır değil. İlk kurulumdan sonra bu adresi yeniden aç.';
-    const keys=await caches.keys(), names=keys.filter(k=>k==='spor-pwa-v5-0-cf71c7576a');
+    const keys=await caches.keys(), names=keys.filter(k=>k==='spor-pwa-v5-0-e01ae0f237');
     const required=['/','/app.js','/styles.css','/data/telegram-workouts.json','/manifest.webmanifest','/icons/apple-touch-icon.png','/icons/icon-192.png','/icons/icon-512.png'];
     for(const name of names) {const cache=await caches.open(name);const hit=await Promise.all(required.map(p=>cache.match(p)));if(hit.every(r=>r?.ok))return 'Çevrimdışı hazır: uygulama dosyaları önbellekte. Verilerin bu cihazda saklanır.';}
     return 'Çevrimdışı henüz hazır değil; uygulama dosyalarının önbelleği tamamlanmamış.';
