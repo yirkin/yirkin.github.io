@@ -1057,7 +1057,7 @@ function openSessionEdit(r) {
 }
 function openSessionHistory() {
   const records=allRecords();
-  openModal('Geçmiş',`<div id="session-list">${records.map((r,i)=>`<button class="history-session" data-record="${i}">${escapeHTML(r.date)} · ${escapeHTML(r.typeGuess)}<small>${escapeHTML(sessionStatus(r))}</small></button>`).join('') || 'Kayıt yok.'}</div>`);
+  openModal('Geçmiş',`<div id="session-list">${records.map((r,i)=>`<button class="history-session" data-record="${i}">${escapeHTML(r.date)} · ${escapeHTML(r.typeGuess)}<small>${escapeHTML(sessionStatus(r))}</small></button>`).join('') || 'Kayıt yok. Eski geçmişini getirmek için Ayarlar → Yedek / İçe aktar → Yedek JSON seç.'}</div>`);
   $('#session-list').addEventListener('click',event=>{const b=event.target.closest('[data-record]');if(b)openSessionDetail(records[Number(b.dataset.record)]);});
 }
 function backupPayload() {
@@ -1110,7 +1110,7 @@ async function downloadJSON(text,name) {
   return 'fallback';
 }
 function openBackupSettings() {
-  openModal('Yedek / İçe aktar',`<p>Bulut eşitleme açıkken yedek şart değil, ama istediğinde JSON dosyası olarak kaydedebilirsin.</p><button id="export-backup" class="modal-submit">JSON yedeği kaydet</button><p id="export-result" class="small" role="status"></p><textarea id="export-text" class="share-text" readonly hidden aria-label="Yedek metni"></textarea><h3>Eski uygulamadan geçmişini al</h3><p class="small">Eski adreste (chatgpt.site) Ayarlar → Yedek / İçe aktar → JSON yedeği indir. Sonra burada dosyayı seç. İçe aktarma buradaki programları, taslakları, geçmişi, notları ve temayı dosyadakiyle <strong>değiştirir</strong> ve buluta gönderir. Önceki hâl tarayıcıda ayrıca saklanır.</p><label for="import-backup">Yedek JSON seç</label><input id="import-backup" type="file" accept="application/json,.json"><div id="import-confirm" hidden><p id="import-preview"></p><div class="session-actions"><button id="import-yes" class="modal-submit">Evet, içe aktar</button><button id="import-no" class="modal-submit">Vazgeç</button></div></div><p id="backup-result" role="status"></p>`);
+  openModal('Yedek / İçe aktar',`<p>${cloud?'Bulut eşitleme açıkken yedek şart değil, ama istediğinde JSON dosyası olarak kaydedebilirsin.':'Veriler yalnız bu telefonda duruyor. Ara ara JSON yedeği kaydet (ör. iCloud Drive\'a).'}</p><button id="export-backup" class="modal-submit">JSON yedeği kaydet</button><p id="export-result" class="small" role="status"></p><textarea id="export-text" class="share-text" readonly hidden aria-label="Yedek metni"></textarea><h3>Geçmişini getir</h3><p class="small">Yedek JSON seç'e dokun, dosyayı seç (ör. iCloud Drive → Spor Takipcisi). Eski uygulamadan almak için orada Ayarlar → Yedek / İçe aktar → JSON yedeği kaydet. İçe aktarma buradaki programları, taslakları, geçmişi, notları ve temayı dosyadakiyle <strong>değiştirir</strong>${cloud?' ve buluta gönderir':''}. Önceki hâl ayrıca saklanır.</p><label for="import-backup">Yedek JSON seç</label><input id="import-backup" type="file" accept="application/json,.json"><div id="import-confirm" hidden><p id="import-preview"></p><div class="session-actions"><button id="import-yes" class="modal-submit">Evet, içe aktar</button><button id="import-no" class="modal-submit">Vazgeç</button></div></div><p id="backup-result" role="status"></p>`);
   $('#export-backup').addEventListener('click',async()=>{
     const text=storageBlocked && !cloud?.ready?localStorage.getItem(STORAGE_KEY):JSON.stringify(backupPayload(),null,2);
     const result=await downloadJSON(text || '',`antrenman-${localDate()}${storageBlocked && !cloud?.ready?'-ham-kurtarma':''}.json`);
@@ -1146,7 +1146,7 @@ async function offlineStatus() {
     if(reg?.installing) return 'Çevrimdışı dosyalar hazırlanıyor. Biraz sonra bu bölümü yeniden kontrol et.';
     if(reg?.waiting) return 'Yeni sürüm hazır. Güncellemeyi uygula düğmesine basabilirsin.';
     if(!reg?.active || !navigator.serviceWorker.controller) return 'Çevrimdışı henüz hazır değil. İlk kurulumdan sonra bu adresi yeniden aç.';
-    const keys=await caches.keys(), names=keys.filter(k=>k==='spor-pwa-v5-0-2c749a28f1');
+    const keys=await caches.keys(), names=keys.filter(k=>k==='spor-pwa-v5-0-676c6c9410');
     const required=['/','/app.js','/styles.css','/data/telegram-workouts.json','/manifest.webmanifest','/icons/apple-touch-icon.png','/icons/icon-192.png','/icons/icon-512.png'];
     for(const name of names) {const cache=await caches.open(name);const hit=await Promise.all(required.map(p=>cache.match(p)));if(hit.every(r=>r?.ok))return 'Çevrimdışı hazır: uygulama dosyaları önbellekte. Verilerin bu cihazda saklanır.';}
     return 'Çevrimdışı henüz hazır değil; uygulama dosyalarının önbelleği tamamlanmamış.';
