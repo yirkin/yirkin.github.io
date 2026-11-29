@@ -510,6 +510,16 @@ const NO_MACHINE_UPDATES=[
     ['Triceps Rope Pushdown','3x6-8 failure','itis2-halat-pushdown'],
     ['Triceps Pushdown','3x6-8 failure'],
     ['Cable Crunch','3x10-12 RIR 1','itis1-kablo-crunch']]},
+  // Çekiş 1 4.1 (29.11.2026, Programlayıcı, kullanıcının isteğiyle): bar row'dan sonra tek kol dambıl row eklendi (başlangıç 15 kg).
+  {type:'Çekiş 1',id:'variant-cekis1-ev41-2026-11-29',name:'Çekiş 1 4.1 · ev',entries:[
+    ['Lat Pulldown (Cable)','3x6-8 RIR 1',null,'Lat Pulldown (Cable)'],
+    ['Bent Over Row (Barbell)','3x6-8 RIR 1',null,'Bent Over Row (Barbell)'],
+    ['Dumbbell Row','2x8-10 failure · her kol · 1 sn sık, 3 sn indir','cekis1-dambil-row'],
+    ['Seated Cable Row - V Grip (Cable)','2x8-10 failure',null,'Seated Cable Row - V Grip (Cable)'],
+    ['Seated Incline Hammer Curl (Dumbbell)','3x6-10 failure','cekis1-incline-hammer'],
+    ['EZ Bar Biceps Curl','2x6-8 failure','cekis1-ez-bar-curl'],
+    ['Reverse Curl (Cable)','2x8-10 failure · süperset','cekis1-reverse-curl'],
+    ['Behind the Back Wrist Curl (Cable)','2x8-10 failure · süperset','cekis1-arkadan-bilek-curl']]},
   // İtiş 2 4.1 (29.11.2026, Programlayıcı, kullanıcının isteğiyle): Smith incline eklendi, sıra değişti; kol kısmı Pazartesi'nin (ve Kadir'in) aynısı,
   // baş üstü triceps çıktı (alternatif olarak kalır). Incline, skullcrusher ve düz bar pushdown Pazartesi'dekilerden ayrı izlenir (kendi kimlikleri).
   {type:'İtiş 2',id:'variant-itis2-ev41-2026-11-29',name:'İtiş 2 4.1 · ev',entries:[
@@ -744,6 +754,9 @@ Object.assign(EX_ALT,{
     merdiven:['Kablo: pim pim artır','Tempo','Tek kol']},
   'bent over row (barbell)':{alternatifler:[alt('Bent Over Row (Smith Machine)','Smith','90 kg kusursuz ya da bel yoruluyor'),alt('Pendlay Row (Barbell)','Plakalı bar','Her tekrar yerden; bel için daha rahat'),alt('Seated Cable Row - Bar Wide Grip','Kablo, düz bar','Bel ağrısı varsa')],
     merdiven:['Dambıl 15 kg yetmez','Plakalı bar 40 → 90 (10\'ar)','90 kusursuz → Smith row']},
+  // Çekiş 1 4.1: tek kol dambıl row (Programlayıcı).
+  'dumbbell row':{alternatifler:[alt('Single Arm Cable Row','Kablo','15 kg tempoyla kusursuz olunca'),alt('Bent Over Row (Smith Machine)','Smith','Değişiklik için; iki kol birden')],
+    merdiven:['Dambıl 12,5 → 15 → 15 kg\'da tempo → kablo']},
   'seated cable row - v grip (cable)':{alternatifler:[alt('Single Arm Cable Row','Kablo','Değişiklik için'),alt('Dumbbell Row','Dambıl, bench','Değişiklik için; 15 kg ile tempo'),alt('Seated Cable Row - Bar Grip','Kablo, düz bar','V bar yoksa')],
     merdiven:['Kablo: pim pim artır','Tempo','Tek kol']},
   'seated incline hammer curl (dumbbell)':{alternatifler:[alt('Hammer Curl (Dumbbell)','Dambıl','Bench dolu'),alt('Hammer Curl (Cable)','Kablo, halat','15 kg kusursuz olunca'),alt('Cross Body Hammer Curl','Dambıl','Değişiklik istersen')],
@@ -1589,7 +1602,7 @@ async function offlineStatus() {
     if(reg?.installing) return 'Çevrimdışı dosyalar hazırlanıyor. Biraz sonra bu bölümü yeniden kontrol et.';
     if(reg?.waiting) return 'Yeni sürüm hazır. Güncellemeyi uygula düğmesine basabilirsin.';
     if(!reg?.active || !navigator.serviceWorker.controller) return 'Çevrimdışı henüz hazır değil. İlk kurulumdan sonra bu adresi yeniden aç.';
-    const keys=await caches.keys(), names=keys.filter(k=>k==='spor-pwa-v5-0-20241c43f4');
+    const keys=await caches.keys(), names=keys.filter(k=>k==='spor-pwa-v5-0-543d785d92');
     const required=['/','/app.js','/styles.css','/data/telegram-workouts.json','/manifest.webmanifest','/icons/apple-touch-icon.png','/icons/icon-192.png','/icons/icon-512.png'];
     for(const name of names) {const cache=await caches.open(name);const hit=await Promise.all(required.map(p=>cache.match(p)));if(hit.every(r=>r?.ok))return 'Çevrimdışı hazır: uygulama dosyaları önbellekte. Verilerin bu cihazda saklanır.';}
     return 'Çevrimdışı henüz hazır değil; uygulama dosyalarının önbelleği tamamlanmamış.';
@@ -1889,6 +1902,9 @@ Object.assign(EX_GUIDE,{
   '2EE45F81':{anim:'pulldown1',ana:['lats'],yardimci:['biceps','upper_back'],tempo:UST,not:'Barfiksin yerine. Önce zayıf kolla başla, öbür kol aynı tekrarı yapsın.',ozet:'Tek kolla yüksek makaradan çekiş. Kanadı tam esneterek çalıştırır.',
     adimlar:['Tek tutamağı yüksek makaraya tak, makaranın önüne otur.','Tutamağı tek elle tut, kol yukarıda tam uzansın ve kanat esnesin.','Dirseği kalçana doğru çekerek tutamağı omzunun yanına getir.','Altta 1 saniye kanadı sık.','Yavaşça kol tam uzanana kadar bırak.'],
     hatalar:['Gövdeyi yana bükerek çekmek','Elle çekip biceps\'e yüklenmek','Üstte esnemeden kesmek'],isinma:'Isınma seti gerekmez.'},
+  'F1E57334':{anim:'dbrow',ana:['lats','upper_back'],yardimci:['rear_delt','biceps'],tempo:UST,not:'Her kolun setini ayrı yap. Üstte 1 sn sık, 3 saniyede indir; 15 kg hafif geliyorsa tempo zorlaştırır.',ozet:'Bench\'e dayanarak tek kolla dambıl çekişi. Kanadı ve üst sırtı çalıştırır, beli yormaz.',
+    adimlar:['Bir el ve aynı taraf dizi bench\'te, öbür ayak yerde.','Gövde yere yakın paralel, bel düz.','Dambıl omzun altında, kol düz başlar.','Dirseği kalçana doğru çek, üstte 1 saniye sık.','3 saniyede kol düz olana kadar indir; bitince öbür kol.'],
+    hatalar:['Gövdeyi döndürüp savurmak','Dambılı göğse çekmek','Omzu kulağa kaldırmak'],isinma:'Isınma seti gerekmez.'},
   '55E6546F':{anim:'bbrow',ana:['upper_back','lats'],yardimci:['rear_delt','biceps','erector'],tempo:UST,not:'Bel yorulursa göğüs destekli dambıl row\'a geç.',ozet:'Öne eğik barla çekiş. Üst sırtı ve kanadı ağır yükle çalıştırır.',
     adimlar:['Barı omuz genişliğinde tut, dizleri hafif bük.','Kalçadan öne eğil, gövde yere 30-45 derece; bel düz.','Bar dizlerin hemen önünde aşağı sarkık başlar.','Barı göbeğine çek, dirsekler geriye gitsin, üstte sırtı sık.','Yavaşça kollar düz olana kadar indir.'],
     hatalar:['Beli yuvarlamak','Gövdeyi kaldırıp savurmak','Barı göğse çekmek'],isinma:'1 ısınma seti. Tükenişe gitme, 2 tekrar cepte kalsın.'},
@@ -2132,6 +2148,9 @@ Object.assign(ANIMS,{
     draw(j,t,g){return bodyEls(j,t,g,pulldownMachine(j,t),[O(vadd(j.knee,[2,-8.5]),5,C.machL),grip(j.hand)]);}},
   pulldown1:{tempo:'squeeze',labels:['Dirseği kalçaya çek','Sık · 1 sn','Yavaşça bırak',''],A:{...PULL,hd:[5,-39.5],fhd:[18,35]},B:{...PULL,hd:[9,12],fhd:[18,35]},
     draw(j,t,g){return bodyEls(j,t,g,pulldownMachine(j,t),[O(vadd(j.knee,[2,-8.5]),5,C.machL),grip(j.hand)]);}},
+  // Tek kol dambıl row (29.11.2026): öbür el ve diz bench'te, gövde yere yakın paralel; dambıl kalçaya çekilir.
+  dbrow:{tempo:'squeeze',zoom:STAND,labels:['Dirseği kalçaya çek','Sık · 1 sn','3 sn indir',''],A:{hip:[66,72],ankle:[84,133],trunk:-14,foot:0,hd:[1,39]},B:{hip:[66,72],ankle:[84,133],trunk:-14,foot:0,hd:[-13,18]},
+    draw(j,t,g){return bodyEls(j,t,g,[...benchPad(60,150,98),dumbbell(j.hand)],[grip(j.hand)]);}},
   bbrow:{tempo:'squeeze',zoom:STAND,labels:['Göbeğe çek','Sık · 1 sn','Yavaşça indir',''],A:{hip:[70,75],ankle:[100,133],trunk:-25,foot:0,hd:[0,39.5]},B:{hip:[70,75],ankle:[100,133],trunk:-25,foot:0,hd:[-12.9,19.6]},
     draw(j,t,g){return bodyEls(j,t,g,[plate(j.hand)],[barEnd(j.hand)]);}},
   cablerow:{tempo:'squeeze',labels:['Göbeğe çek','Sık · 1 sn','Yavaşça uzat',''],A:{hip:[66,112],ankle:[124,114],trunk:-72,foot:-80,hd:[37,8]},B:{hip:[66,112],ankle:[124,114],trunk:-92,foot:-80,hd:[14,27]},
