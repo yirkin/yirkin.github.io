@@ -485,7 +485,7 @@ const NO_MACHINE_UPDATES=[
   {type:'İtiş 2',id:'variant-itis2-ev-2026-11-29',name:'İtiş 2 4.0 · ev',entries:[
     ['Overhead Press (Smith Machine)','3x6-8 RIR 1','itis2-smith-omuz-press'],
     ['Single Arm Lateral Raise (Cable)','3x8-10 failure','itis2-tek-kol-kablo-lateral'],
-    ['Front Raise (Cable)','2x8-10 failure','itis2-kablo-front-raise'],
+    ['Front Raise (Cable)','2x8-10 failure · tek kol, sırayla','itis2-kablo-front-raise'],
     ['Face Pull','2x8-10 failure','face-pull'],
     ['Low Cable Fly Crossovers','2x8-10 failure','itis2-alttan-kablo-fly'],
     ['Shrug (Barbell)','2x7-8 failure','itis2-bar-shrug'],
@@ -514,6 +514,7 @@ const NO_MACHINE_UPDATES=[
 // Kısa süre yayında kalıp yerini yenisine bırakan sürümler: bir kere kaldırılır (yerine geleni aynı gün ekleniyor).
 const SUPERSEDED_VARIANTS=new Set(['variant-cekis2-makinesiz-2026-11-28','variant-cekis1-makinesiz-2026-11-28',
   'variant-itis2-makinesiz-2026-11-28','variant-cekis1-makinesiz-v2-2026-11-28','variant-cekis2-makinesiz-v2-2026-11-28']);
+const TARGET_PATCHES=[['İtiş 2','variant-itis2-ev-2026-11-29','Front Raise (Cable)','2x8-10 failure','2x8-10 failure · tek kol, sırayla']];
 function knownExerciseId(type,name) {
   const key=targetName(name);
   const inProgram=[...(state.programs[type] || []),...Object.values(state.programs).flat()].find(e=>targetName(e.name)===key);
@@ -563,6 +564,14 @@ function initializePrograms() {
     const entries=u.entries.map(([name,target,id,sameAs],i)=>entryIdentity(u.type,{id:id || [].concat(sameAs || name).map(n=>knownExerciseId(u.type,n)).find(Boolean) || `${u.id}-${i+1}`,name,target,targetSets:parseTarget(target).totalSets}));
     lib.variants.push({id:u.id,name:u.name,source:sourceMetadata(),entries});
     lib.selectedId=u.id;state.programs[u.type]=materialize(entries);programs=state.programs;changed.add(u.type);
+  }
+  // Önceden eklenmiş sürümlerde sadece hedef metni değişenler: kimlik, sıra ve set sayısı aynı kalır.
+  // 29.11.2026: Cuma'daki kablo front raise tek kol, sırayla (Programlayıcı, kullanıcının isteğiyle).
+  if(typeof SKIP_LEG_MIGRATION==='undefined')for(const [type,vid,name,from,to] of TARGET_PATCHES){
+    const lib=state.variantLibraries[type], en=lib?.variants.find(v=>v.id===vid)?.entries.find(e=>e.name===name && e.target===from);
+    if(!en)continue;
+    en.target=to;
+    if(lib.selectedId===vid)for(const p of state.programs[type] || [])if(p.id===en.id && p.target===from)p.target=to;
   }
   for (const d of Object.values(state.drafts)) {
     if (d.programKey==null) {
@@ -1565,7 +1574,7 @@ async function offlineStatus() {
     if(reg?.installing) return 'Çevrimdışı dosyalar hazırlanıyor. Biraz sonra bu bölümü yeniden kontrol et.';
     if(reg?.waiting) return 'Yeni sürüm hazır. Güncellemeyi uygula düğmesine basabilirsin.';
     if(!reg?.active || !navigator.serviceWorker.controller) return 'Çevrimdışı henüz hazır değil. İlk kurulumdan sonra bu adresi yeniden aç.';
-    const keys=await caches.keys(), names=keys.filter(k=>k==='spor-pwa-v5-0-4b517332cf');
+    const keys=await caches.keys(), names=keys.filter(k=>k==='spor-pwa-v5-0-98ac0a457f');
     const required=['/','/app.js','/styles.css','/data/telegram-workouts.json','/manifest.webmanifest','/icons/apple-touch-icon.png','/icons/icon-192.png','/icons/icon-512.png'];
     for(const name of names) {const cache=await caches.open(name);const hit=await Promise.all(required.map(p=>cache.match(p)));if(hit.every(r=>r?.ok))return 'Çevrimdışı hazır: uygulama dosyaları önbellekte. Verilerin bu cihazda saklanır.';}
     return 'Çevrimdışı henüz hazır değil; uygulama dosyalarının önbelleği tamamlanmamış.';
@@ -1838,6 +1847,9 @@ Object.assign(EX_GUIDE,{
   '422B08F1':{anim:'lateral',ana:['side_delt'],yardimci:['traps'],tempo:UST,not:'Ağır kilo omzu kaldırıp trapezi çalıştırır; hafif ve kontrollü daha iyi.',ozet:'Dambılla yana açış. Omzun yan kısmını çalıştırır, omuzları genişletir.',
     adimlar:['Dambıllar yanlarda, dirsekler hafif bükük, gövde hafif öne eğik.','Omuzlarını kulaklarından uzak tut.','Kolları yana kaldır; dirsekler ellerden önde gitsin.','Omuz hizasına gelince 1 saniye dur.','2-3 saniyede yavaşça indir.'],
     hatalar:['Gövdeyi sallayıp savurmak','Omuzları kulağa kaldırmak','Omuz hizasının çok üstüne çıkmak'],isinma:'Isınma seti gerekmez.'},
+  'DBB91A3C':{anim:'cablefront',ana:['front_delt'],yardimci:['side_delt'],tempo:UST,not:'Tek kol, sırayla: önce bir kolun bütün tekrarları, sonra öbür kol. Hevy\'de tek kol hâli yok, Front Raise (Cable) olarak girilir.',ozet:'Alçak makaradan tek kolla öne kaldırış. Omzun ön kısmını çalıştırır.',
+    adimlar:['Makara en altta, tek tutamak takılı; makaraya sırtını dön.','Kablo bacaklarının arasından gelsin, kol düz, dirsek hafif bükük.','Kolu öne, omuz hizasına kadar kaldır.','Omuz hizasında 1 saniye dur.','2-3 saniyede yavaşça indir; bir kol bitince öbürüne geç.'],
+    hatalar:['Gövdeyi geriye yatırıp savurmak','Omuz hizasının çok üstüne çıkmak','Omzu kulağa kaldırmak'],isinma:'Isınma seti gerekmez.'},
   'DE68C825':{anim:'cablelateral',ana:['side_delt'],yardimci:['traps'],tempo:UST,not:'Kablo en altta da omzu gergin tutar; kiloyu dambıldan hafif seç.',ozet:'Alçak makaradan tek kolla yana açış. Omzun yan kısmını hareketin her yerinde çalıştırır.',
     adimlar:['Makara en altta; makaraya yan dur, tutamağı uzak elinle tut.','Kablo gövdenin önünden geçsin, dirsek hafif bükük.','Kolu yana kaldır; dirsek elden önde gitsin.','Omuz hizasında 1 saniye dur.','2-3 saniyede yavaşça indir, kiloyu yığına oturtma.'],
     hatalar:['Gövdeyi makaradan uzağa yatırıp savurmak','Omzu kulağa kaldırmak','Altta kabloyu bırakıp gerginliği kaybetmek'],isinma:'Isınma seti gerekmez.'},
@@ -2076,6 +2088,9 @@ Object.assign(ANIMS,{
     draw(j,t,g){const P=[168,128];return frontFig(g,t,{arm:(s,i)=>i?armAng(s,1,100,96):armAng(s,0,102+74*t,98+70*t),under:hs=>[pulley(P),cable(P,hs[0])],over:hs=>[grip(hs[0])]});}},
   cablecross:{tempo:'squeeze',zoom:STAND,labels:['Kolları aşağı-öne getir','Sık · 1 sn','Yavaşça aç',''],
     draw(j,t,g){const P=[[18,-14],[182,-14]];return frontFig(g,t,{arm:(s,i)=>armAng(s,i,216-144*t,204-144*t),under:hs=>[...P.map(pulley),...hs.map((h,i)=>cable(P[i],h))],over:hs=>hs.map(grip)});}},
+  // Tek kol kablo front raise (29.11.2026): yandan görünüş; alçak makara arkada, kablo bacakların arasından ele gelir. Kol düz, omuz hizasına kadar.
+  cablefront:{tempo:'squeeze',zoom:STAND,labels:['Kolu öne kaldır','Omuz hizasında 1 sn','Yavaşça indir',''],A:{...STANDP,up:92,fore:90},B:{...STANDP,up:2,fore:-4},
+    draw(j,t,g){return bodyEls(j,t,g,[pulley([78,130]),cable([78,130],j.hand)],[grip(j.hand)]);}},
   lowfly:{tempo:'squeeze',zoom:STAND,labels:['Kolları öne-yukarı getir','Sık · 1 sn','Yavaşça indir',''],A:{...STANDP,trunk:-86,up:104,fore:96},B:{...STANDP,trunk:-86,up:-14,fore:-22},
     draw(j,t,g){return bodyEls(j,t,g,[pulley([86,128]),cable([86,128],j.hand)],[grip(j.hand)]);}},
   reardeltdb:{tempo:'squeeze',zoom:STAND,labels:['Kolları yana aç','Sık · 1 sn','Yavaşça indir',''],
