@@ -497,7 +497,19 @@ const NO_MACHINE_UPDATES=[
     ['Romanian Deadlift (Barbell)','2x6-8 RIR 2',null,['Romanian Deadlift (Barbell)','Romanian Deadlift']],
     ['Bulgarian Split Squat (Dumbbell)','2x8 RIR 2 her bacak','cekis2-bulgarian-split-squat'],
     ['Seated Incline Hammer Curl (Dumbbell)','2x6-8 failure','cekis1-incline-hammer'],
-    ['Behind the Back Reverse Wrist Curl (Cable)','2x8-10 failure','cekis1-arkadan-ters-bilek-curl']]}
+    ['Behind the Back Reverse Wrist Curl (Cable)','2x8-10 failure','cekis1-arkadan-ters-bilek-curl']]},
+  // 4.1 (29.11.2026): sadece Pazartesi değişti (Programlayıcı, kullanıcının isteğiyle). Oturarak Smith omuz press eklendi ve Cuma'dakinden
+  // ayrı izlenir (kendi kimliği). Dambıl lateral yerine tek kol kablo lateral (Cuma'yla aynı geçmiş); halat pushdown eklendi, düz bar pushdown 2 sete indi.
+  {type:'İtiş 1',id:'variant-itis1-ev41-2026-11-29',name:'İtiş 1 4.1 · ev',entries:[
+    ['Bench Press (Smith Machine)','3x6-8 RIR 1','itis1-smith-bench'],
+    ['Incline Bench Press (Smith Machine)','3x6-8 RIR 1','itis1-smith-incline'],
+    ['Cable Fly Crossovers','2x8-10 failure',null,'Cable Fly Crossovers'],
+    ['Overhead Press (Smith Machine)','2x6-8 RIR 1 · oturarak','itis1-smith-omuz-press'],
+    ['Single Arm Lateral Raise (Cable)','3x8-10 failure','itis2-tek-kol-kablo-lateral'],
+    ['Skullcrusher (Barbell)','3x6-10 son set failure','itis2-skullcrusher'],
+    ['Triceps Rope Pushdown','2x6-8 failure','itis2-halat-pushdown'],
+    ['Triceps Pushdown','2x6-8 failure'],
+    ['Cable Crunch','3x10-12 RIR 1','itis1-kablo-crunch']]}
 ];
 // Kısa süre yayında kalıp yerini yenisine bırakan sürümler: bir kere kaldırılır (yerine geleni aynı gün ekleniyor).
 const SUPERSEDED_VARIANTS=new Set(['variant-cekis2-makinesiz-2026-11-28','variant-cekis1-makinesiz-2026-11-28',
@@ -719,7 +731,7 @@ Object.assign(EX_ALT,{
   // İtiş 2
   'overhead press (smith machine)':{alternatifler:[alt('Seated Overhead Press (Dumbbell)','Dambıl, bench 75-90°','Smith dolu; 15 kg ile tempo'),alt('Arnold Press (Dumbbell)','Dambıl','15 kg\'ı daha zor yapmak için'),alt('Single Arm Landmine Press (Barbell)','Plakalı bar, köşe','Omuz hassasken')],
     merdiven:['Dambıl 15 kg yetmez → Smith','Tekrar → +plaka → tempo']},
-  'single arm lateral raise (cable)':{alternatifler:[alt('Lateral Raise (Dumbbell)','Dambıl','Kablo dolu'),alt('Seated Lateral Raise (Dumbbell)','Dambıl','Savurma oluyorsa')],
+  'single arm lateral raise (cable)':{alternatifler:[alt('Lateral Raise (Cable)','Kablo','İki kol aynı anda'),alt('Lateral Raise (Dumbbell)','Dambıl','Kablo dolu'),alt('Seated Lateral Raise (Dumbbell)','Dambıl','Savurma oluyorsa')],
     merdiven:['Kablo: pim pim artır','Tempo']},
   'front raise (cable)':{alternatifler:[alt('Front Raise (Dumbbell)','Dambıl','Kadir\'in orijinali; kablo dolu'),alt('Front Raise (Barbell)','Hazır bar','Hazır bar 10-20 kg')],
     merdiven:['Kablo: pim pim artır','Tempo']},
@@ -768,7 +780,9 @@ function exAlternatives(name) {
 }
 function openAlternatives(e,index) {
   const a=exAlternatives(e.name);if(!a)return;
-  const rows=(a.alternatifler || []).map((x,j)=>{const id=hevyId(x.ad);return `<li class="alt-item"><div class="alt-text"><strong>${escapeHTML(x.ad)}</strong> <span class="alt-eq">${escapeHTML(x.ekipman)}</span>${x.ne?`<span class="small alt-when">${escapeHTML(x.ne)}</span>`:''}</div><div class="alt-actions">${id?`<a class="hevy-link" href="https://hevy.com/exercise/${id}" target="_blank" rel="noopener">Hevy ↗</a>`:''}<button class="inline-action" data-alt-use="${j}" aria-label="Bugün ${escapeHTML(e.name)} yerine ${escapeHTML(x.ad)}">Bugün bunu yap</button></div></li>`;}).join('');
+  // Günün programında zaten olan alternatif (ör. 4.1 Pazartesi: halat ve düz bar pushdown ikisi de var) düğme yerine not gösterir.
+  const inDay=new Set((state.programs[selectedType] || []).map(p=>normalizeName(p.name)));
+  const rows=(a.alternatifler || []).map((x,j)=>{const id=hevyId(x.ad);return `<li class="alt-item"><div class="alt-text"><strong>${escapeHTML(x.ad)}</strong> <span class="alt-eq">${escapeHTML(x.ekipman)}</span>${x.ne?`<span class="small alt-when">${escapeHTML(x.ne)}</span>`:''}</div><div class="alt-actions">${id?`<a class="hevy-link" href="https://hevy.com/exercise/${id}" target="_blank" rel="noopener">Hevy ↗</a>`:''}${inDay.has(normalizeName(x.ad))?'<span class="small">bugünkü listede</span>':`<button class="inline-action" data-alt-use="${j}" aria-label="Bugün ${escapeHTML(e.name)} yerine ${escapeHTML(x.ad)}">Bugün bunu yap</button>`}</div></li>`;}).join('');
   openModal(`${e.name} · alternatifler`,`${rows?`<ul class="alt-list">${rows}</ul>`:''}${a.merdiven?.length?`<h3>Ekipman merdiveni</h3><ol class="alt-ladder">${a.merdiven.map(m=>`<li>${escapeHTML(m)}</li>`).join('')}</ol>`:''}<p class="small">${escapeHTML(a.kural || ALT_RULE)}</p><p class="small">"Bugün bunu yap" sadece bugünkü listeyi değiştirir, program aynı kalır. Alternatifin geçmişi kendi adıyla tutulur.</p>`);
   $('#modal-content').onclick=event=>{
     const b=event.target.closest?.('[data-alt-use]');if(!b)return;
@@ -1549,7 +1563,7 @@ async function offlineStatus() {
     if(reg?.installing) return 'Çevrimdışı dosyalar hazırlanıyor. Biraz sonra bu bölümü yeniden kontrol et.';
     if(reg?.waiting) return 'Yeni sürüm hazır. Güncellemeyi uygula düğmesine basabilirsin.';
     if(!reg?.active || !navigator.serviceWorker.controller) return 'Çevrimdışı henüz hazır değil. İlk kurulumdan sonra bu adresi yeniden aç.';
-    const keys=await caches.keys(), names=keys.filter(k=>k==='spor-pwa-v5-0-0ce54dc44f');
+    const keys=await caches.keys(), names=keys.filter(k=>k==='spor-pwa-v5-0-530c47379b');
     const required=['/','/app.js','/styles.css','/data/telegram-workouts.json','/manifest.webmanifest','/icons/apple-touch-icon.png','/icons/icon-192.png','/icons/icon-512.png'];
     for(const name of names) {const cache=await caches.open(name);const hit=await Promise.all(required.map(p=>cache.match(p)));if(hit.every(r=>r?.ok))return 'Çevrimdışı hazır: uygulama dosyaları önbellekte. Verilerin bu cihazda saklanır.';}
     return 'Çevrimdışı henüz hazır değil; uygulama dosyalarının önbelleği tamamlanmamış.';
@@ -1822,6 +1836,9 @@ Object.assign(EX_GUIDE,{
   '422B08F1':{anim:'lateral',ana:['side_delt'],yardimci:['traps'],tempo:UST,not:'Ağır kilo omzu kaldırıp trapezi çalıştırır; hafif ve kontrollü daha iyi.',ozet:'Dambılla yana açış. Omzun yan kısmını çalıştırır, omuzları genişletir.',
     adimlar:['Dambıllar yanlarda, dirsekler hafif bükük, gövde hafif öne eğik.','Omuzlarını kulaklarından uzak tut.','Kolları yana kaldır; dirsekler ellerden önde gitsin.','Omuz hizasına gelince 1 saniye dur.','2-3 saniyede yavaşça indir.'],
     hatalar:['Gövdeyi sallayıp savurmak','Omuzları kulağa kaldırmak','Omuz hizasının çok üstüne çıkmak'],isinma:'Isınma seti gerekmez.'},
+  'DE68C825':{anim:'cablelateral',ana:['side_delt'],yardimci:['traps'],tempo:UST,not:'Kablo en altta da omzu gergin tutar; kiloyu dambıldan hafif seç.',ozet:'Alçak makaradan tek kolla yana açış. Omzun yan kısmını hareketin her yerinde çalıştırır.',
+    adimlar:['Makara en altta; makaraya yan dur, tutamağı uzak elinle tut.','Kablo gövdenin önünden geçsin, dirsek hafif bükük.','Kolu yana kaldır; dirsek elden önde gitsin.','Omuz hizasında 1 saniye dur.','2-3 saniyede yavaşça indir, kiloyu yığına oturtma.'],
+    hatalar:['Gövdeyi makaradan uzağa yatırıp savurmak','Omzu kulağa kaldırmak','Altta kabloyu bırakıp gerginliği kaybetmek'],isinma:'Isınma seti gerekmez.'},
   'E5988A0A':{anim:'reardeltdb',ana:['rear_delt'],yardimci:['upper_back'],tempo:UST,not:'Bel yorulursa göğsünü eğimli bench\'e yaslayarak yap.',ozet:'Öne eğilerek dambılla ters fly. Omzun arka kısmını çalıştırır.',
     adimlar:['Dizleri hafif bük, gövdeni kalçadan öne eğ (yere neredeyse paralel); bel düz.','Kollar aşağı sarkık, avuçlar birbirine baksın, dirsekler hafif bükük.','Kolları yana aç; kürek kemiklerini fazla sıkıştırma, omzun arkası çalışsın.','Kollar gövde hizasına gelince 1 saniye dur.','Yavaşça indir.'],
     hatalar:['Gövdeyi kaldırıp savurmak','Dirsekleri çok büküp row\'a çevirmek','Ağır kilo seçmek'],isinma:'Isınma seti gerekmez.'},
@@ -2052,6 +2069,9 @@ Object.assign(ANIMS,{
     draw(j,t,g){return bodyEls(j,t,g,[backrest([92,100],-95,-4,50),...benchPad(70,110,106),dumbbell(j.hand)],[grip(j.hand)]);}},
   lateral:{tempo:'squeeze',zoom:STAND,labels:['Kolları yana kaldır','Omuz hizasında 1 sn','Yavaşça indir',''],
     draw(j,t,g){return frontFig(g,t,{arm:(s,i)=>armAng(s,i,102+74*t,98+70*t),over:hs=>hs.map(dumbbell)});}},
+  // Tek kol kablo lateral (4.1, 29.11.2026): alçak makara karşı tarafta, kablo gövdenin önünden çalışan ele gelir; öbür kol aşağıda durur.
+  cablelateral:{tempo:'squeeze',zoom:STAND,labels:['Kolu yana kaldır','Omuz hizasında 1 sn','Yavaşça indir',''],
+    draw(j,t,g){const P=[168,128];return frontFig(g,t,{arm:(s,i)=>i?armAng(s,1,100,96):armAng(s,0,102+74*t,98+70*t),under:hs=>[pulley(P),cable(P,hs[0])],over:hs=>[grip(hs[0])]});}},
   cablecross:{tempo:'squeeze',zoom:STAND,labels:['Kolları aşağı-öne getir','Sık · 1 sn','Yavaşça aç',''],
     draw(j,t,g){const P=[[18,-14],[182,-14]];return frontFig(g,t,{arm:(s,i)=>armAng(s,i,216-144*t,204-144*t),under:hs=>[...P.map(pulley),...hs.map((h,i)=>cable(P[i],h))],over:hs=>hs.map(grip)});}},
   lowfly:{tempo:'squeeze',zoom:STAND,labels:['Kolları öne-yukarı getir','Sık · 1 sn','Yavaşça indir',''],A:{...STANDP,trunk:-86,up:104,fore:96},B:{...STANDP,trunk:-86,up:-14,fore:-22},
