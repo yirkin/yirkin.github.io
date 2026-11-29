@@ -397,6 +397,12 @@ const KADIR_ARMS=[
   ['Reverse Curl (Cable)','4x7-10 failure','cekis1-reverse-curl'],
   ['Behind the Back Wrist Curl (Cable)','3x8 failure','cekis1-arkadan-bilek-curl'],
   ['Behind the Back Reverse Wrist Curl (Cable)','3x10 failure · ters tutuş','cekis1-arkadan-ters-bilek-curl']];
+// Her hareket gün gün ayrı izlenir (kullanıcı 29.11.2026: "ayrı izlensin"; plan: gün + hareket adı). Salı eski kimlikleri tutar, Cumartesi kendi kimliğini alır.
+const KADIR_ARMS_CMT=KADIR_ARMS.map(([n,t,id])=>[n,t,id.replace('cekis1-','cekis2-ev-')]);
+// Önceden eklenmiş sürümde kimliği değişen satırlar (gün gün ayrı izleme). [gün, sürüm, eski kimlik, yeni kimlik]. Bugünkü taslak da yeni kimliğe geçer.
+const ID_PATCHES=[['İtiş 1','variant-itis1-ev41-2026-11-29','itis2-tek-kol-kablo-lateral','itis1-tek-kol-kablo-lateral'],
+  ['İtiş 1','variant-itis1-ev41-2026-11-29','itis2-halat-pushdown','itis1-halat-pushdown'],
+  ...KADIR_ARMS.map(([,,id],i)=>['Çekiş 2','variant-cekis2-ev41-2026-11-29',id,KADIR_ARMS_CMT[i][2]])];
 const NO_MACHINE_UPDATES=[
   {type:'İtiş 2',id:'variant-itis2-kadir-2026-11-28',name:'İtiş 2 2.1 · omuz, makinesiz',entries:[
     ['Shoulder Press (Dumbbell)','4x6-8 RIR 1-2','itis2-dambil-omuz-press'],
@@ -507,20 +513,20 @@ const NO_MACHINE_UPDATES=[
     ['Seated Incline Hammer Curl (Dumbbell)','2x6-8 failure','cekis1-incline-hammer'],
     ['Behind the Back Reverse Wrist Curl (Cable)','2x8-10 failure','cekis1-arkadan-ters-bilek-curl']]},
   // 4.1 (29.11.2026): sadece Pazartesi değişti (Programlayıcı, kullanıcının isteğiyle). Oturarak Smith omuz press eklendi ve Cuma'dakinden
-  // ayrı izlenir (kendi kimliği). Dambıl lateral yerine tek kol kablo lateral (Cuma'yla aynı geçmiş); halat pushdown eklendi, düz bar pushdown 2 sete indi.
+  // ayrı izlenir (kendi kimliği). Dambıl lateral yerine tek kol kablo lateral; halat pushdown eklendi. İkisi de Cuma'dakinden ayrı izlenir (ID_PATCHES).
   {type:'İtiş 1',id:'variant-itis1-ev41-2026-11-29',name:'İtiş 1 4.1 · ev',entries:[
     ['Bench Press (Smith Machine)','3x6-8 RIR 1','itis1-smith-bench'],
     ['Incline Bench Press (Smith Machine)','3x6-8 RIR 1','itis1-smith-incline'],
     ['Cable Fly Crossovers','2x8-10 failure',null,'Cable Fly Crossovers'],
     ['Overhead Press (Smith Machine)','2x6-8 RIR 1 · oturarak','itis1-smith-omuz-press'],
-    ['Single Arm Lateral Raise (Cable)','3x8-10 failure','itis2-tek-kol-kablo-lateral'],
+    ['Single Arm Lateral Raise (Cable)','3x8-10 failure','itis1-tek-kol-kablo-lateral'],
     ['Skullcrusher (Barbell)','3x6-10 son set failure','itis2-skullcrusher'],
-    ['Triceps Rope Pushdown','3x6-8 failure','itis2-halat-pushdown'],
+    ['Triceps Rope Pushdown','3x6-8 failure','itis1-halat-pushdown'],
     ['Triceps Pushdown','3x6-8 failure'],
     ['Cable Crunch','3x10-12 RIR 1','itis1-kablo-crunch']]},
   // Çekiş 4.1 (29.11.2026, Programlayıcı, kullanıcının isteğiyle): Salı bar row'dan sonra tek kol dambıl row (başlangıç 15 kg).
   // İki çekiş gününde kol bloğu Kadir'in çekiş günüyle birebir aynı, süperset yok. Hammer curl'ün 2. turu Kadir'in 2.1'indeki gibi ayrı izlenir
-  // ('· 2. tur' adı, cekis1-incline-hammer-2). Kol hareketleri iki günde aynı geçmişi paylaşır. Cumartesi Güray bazlı yeniden yazıldı.
+  // ('· 2. tur' adı, cekis1-incline-hammer-2). Kol hareketleri gün gün ayrı izlenir (Cumartesi: KADIR_ARMS_CMT). Cumartesi Güray bazlı yeniden yazıldı.
   // İlk yayınlanan Salı 4.1'i (dambıl row'lu, eski kol bloklu) aynı gün bu liste değiştirdi: SUPERSEDED_VARIANTS.
   {type:'Çekiş 1',id:'variant-cekis1-ev41b-2026-11-29',name:'Çekiş 1 4.1 · ev',entries:[
     ['Lat Pulldown (Cable)','3x6-8 RIR 1',null,'Lat Pulldown (Cable)'],
@@ -533,7 +539,7 @@ const NO_MACHINE_UPDATES=[
     ['Lat Pulldown - Close Grip (Cable)','3x6-8 RIR 1','cekis2-dar-pulldown'],
     ['Romanian Deadlift (Barbell)','2x6-8 RIR 2',null,['Romanian Deadlift (Barbell)','Romanian Deadlift']],
     ['Bulgarian Split Squat (Dumbbell)','2x8 RIR 2 her bacak','cekis2-bulgarian-split-squat'],
-    ...KADIR_ARMS]},
+    ...KADIR_ARMS_CMT]},
   // İtiş 2 4.1 (29.11.2026, Programlayıcı, kullanıcının isteğiyle): Smith incline eklendi, sıra değişti; kol kısmı Pazartesi'nin (ve Kadir'in) aynısı,
   // baş üstü triceps çıktı (alternatif olarak kalır). Incline, skullcrusher ve düz bar pushdown Pazartesi'dekilerden ayrı izlenir (kendi kimlikleri).
   {type:'İtiş 2',id:'variant-itis2-ev41-2026-11-29',name:'İtiş 2 4.1 · ev',entries:[
@@ -616,6 +622,16 @@ function initializePrograms() {
     const sets=parseTarget(to).totalSets;
     en.target=to;en.targetSets=sets;
     if(lib.selectedId===vid)for(const p of state.programs[type] || [])if(p.id===en.id && p.target===from){p.target=to;if(p.targetSets!==sets){p.targetSets=sets;changed.add(type);}}
+  }
+  // Gün gün ayrı izleme (29.11.2026): eklenmiş sürümde satırın kimliği bir kere değişir; program ve o günün açık taslakları da yeni kimliğe geçer.
+  if(typeof SKIP_LEG_MIGRATION==='undefined')for(const [type,vid,from,to] of ID_PATCHES){
+    const lib=state.variantLibraries[type], en=lib?.variants.find(v=>v.id===vid)?.entries.find(e=>e.id===from);
+    if(!en)continue;
+    en.id=to;
+    if(lib.selectedId!==vid)continue;
+    for(const p of state.programs[type] || [])if(p.id===from)p.id=to;
+    for(const d of Object.values(state.drafts))if(d.typeGuess===type)for(const x of d.exercises)if(x.id===from)x.id=to;
+    changed.add(type);
   }
   for (const d of Object.values(state.drafts)) {
     if (d.programKey==null) {
@@ -879,7 +895,9 @@ function allRecords() {
 // Kayıtlar tarih sırasıyla karışık gelir; yeni hareketin kendi kaydı oldukça en yeni o olur. Eski kayıt kendi adıyla (rawHeading) görünür.
 const HISTORY_LINKS={'bacak-makineli-1':['squat'],'bacak-makineli-2':['leg-press'],'bacak-makineli-3':['leg-curl'],'bacak-makineli-4':['romanian-deadlift'],'bacak-makineli-5':['leg-extension'],
   'itis2-bas-ustu-triceps':['triceps-ustten','arka-kol-ustten'],'cekis1-ez-bar-curl':['v-barbell-curl','barbell-curl'],'cekis2-dar-pulldown':['lat-pulldown'],
-  'cekis1-incline-hammer':['hammer-curl'],'cekis1-incline-hammer-2':['hammer-curl']};
+  'cekis1-incline-hammer':['hammer-curl'],'cekis1-incline-hammer-2':['hammer-curl'],
+  // Cumartesi'nin kendi kol kimlikleri (29.11.2026): programdan önceki eski kayıtlar (Salı'nınkiyle aynı başlangıç), Salı'nın 4.x kayıtları değil.
+  'cekis2-ev-incline-hammer':['hammer-curl'],'cekis2-ev-incline-hammer-2':['hammer-curl'],'cekis2-ev-ez-bar-curl':['v-barbell-curl','barbell-curl']};
 const historyIds=id=>[id,...(HISTORY_LINKS[id] || [])];
 function matchingExercises(record,id) { const ids=historyIds(id); return record.exercises.filter(e => ids.includes(e.id)); }
 function historyFor(id) {
@@ -1621,7 +1639,7 @@ async function offlineStatus() {
     if(reg?.installing) return 'Çevrimdışı dosyalar hazırlanıyor. Biraz sonra bu bölümü yeniden kontrol et.';
     if(reg?.waiting) return 'Yeni sürüm hazır. Güncellemeyi uygula düğmesine basabilirsin.';
     if(!reg?.active || !navigator.serviceWorker.controller) return 'Çevrimdışı henüz hazır değil. İlk kurulumdan sonra bu adresi yeniden aç.';
-    const keys=await caches.keys(), names=keys.filter(k=>k==='spor-pwa-v5-0-9eb6896a9b');
+    const keys=await caches.keys(), names=keys.filter(k=>k==='spor-pwa-v5-0-5a2cda6a4c');
     const required=['/','/app.js','/styles.css','/data/telegram-workouts.json','/manifest.webmanifest','/icons/apple-touch-icon.png','/icons/icon-192.png','/icons/icon-512.png'];
     for(const name of names) {const cache=await caches.open(name);const hit=await Promise.all(required.map(p=>cache.match(p)));if(hit.every(r=>r?.ok))return 'Çevrimdışı hazır: uygulama dosyaları önbellekte. Verilerin bu cihazda saklanır.';}
     return 'Çevrimdışı henüz hazır değil; uygulama dosyalarının önbelleği tamamlanmamış.';
