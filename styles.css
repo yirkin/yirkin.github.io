@@ -52,6 +52,11 @@ header{position:sticky;top:0;z-index:4;background:var(--bg);margin:0 -10px 8px;p
 .ex-anim{flex:0 0 64px;width:64px;height:48px;padding:0;background:#15171c;border-radius:8px}
 .ex-anim svg,.guide-svg{display:block;width:100%;height:100%}
 .guide-anim{width:100%;aspect-ratio:4/3;border-radius:10px;overflow:hidden;background:#15171c;margin-bottom:8px}
+.guide-anim.flow{aspect-ratio:16/9;background:#fff}
+.guide-video{display:block;width:100%;height:100%;object-fit:cover}
+.ex-thumb.ex-flow{flex:0 0 64px;width:64px;height:48px;padding:0;background:#fff}
+.ex-thumb.ex-flow img{animation:none;object-fit:cover}
+.guide-more summary{cursor:pointer;font-weight:600;margin:8px 0}
 .guide-muscles{display:flex;align-items:center;gap:10px;margin:8px 0}
 .muscle-map{flex:0 0 120px;width:120px;height:auto;background:#15171c;border-radius:10px;padding:4px}
 .guide-muscles ul{list-style:none;padding:0;margin:0;font-size:13px}

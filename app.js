@@ -971,8 +971,8 @@ function render() {
   if (view==='home') { $('#previous').hidden=true; return; }
   $('#cards').innerHTML = draft().exercises.map((e,i) => {
     const target=exerciseTarget(e), parsed=parseTarget(target);
-    const hv=hevyId(e.name), hevyURL=hv?`https://hevy.com/exercise/${hv}`:'', guide=exGuide(e.name), photo=hv && selectedType==='Bacak' && !guide;
-    return `<section class="card ${exerciseOrigin(e)==="reference"?"":"personal-movement"}" data-card="${i}"><div class="card-head"><button class="handle" aria-label="${escapeHTML(e.name)} sırasını sürükleyerek değiştir">⠿</button>${photo?`<a class="ex-thumb" href="${hevyURL}" target="_blank" rel="noopener" aria-label="${escapeHTML(e.name)}: Hevy'de hareketi aç"><img src="data/hareket/${hv}-0.jpg" alt="" loading="lazy"><img src="data/hareket/${hv}-1.jpg" alt="" loading="lazy"></a>`:''}${guide?`<button class="ex-thumb ex-anim" data-action="guide" aria-label="${escapeHTML(e.name)}: nasıl yapılır, hangi kaslar">${exAnimSVG(guide,'thumb-svg')}</button>`:''}<div class="card-title"><h2>${escapeHTML(e.name)}</h2><small class="origin-label">${originLabel(exerciseOrigin(e),(e.planSnapshot || activeVariant(selectedType))?.source.status)}${hv?` · <a class="hevy-link" href="${hevyURL}" target="_blank" rel="noopener">Hevy ↗</a>`:''}${exAlternatives(e.name)?` · <button class="alt-link" data-action="alternatives" aria-label="${escapeHTML(e.name)}: alternatifler ve ekipman merdiveni">⇄ alternatif</button>`:''}</small>${target?`<p class="target-summary">${escapeHTML(parsed?.summary || target)}</p>`:''}</div><details class="menu"><summary aria-label="Hareket işlemleri">⋯</summary><div class="actions"><button data-action="up">Yukarı taşı</button><button data-action="down">Aşağı taşı</button><button data-action="history">Geçmiş</button><button data-action="remove">Bugünden çıkar</button></div></details></div><div class="rows">${e.sets.map((s,j)=>rowHTML(e,s,j,parsed)).join('')}</div><div class="card-foot"><button class="add-row" data-action="add-row">+ satır</button>${lastSets(e.id)?.sets.some(Boolean)?`<button class="add-row fill-last" data-action="fill-last" aria-label="${escapeHTML(e.name)} boş satırlarını geçen seferki gibi doldur">↺ geçen seferki</button>`:''}</div></section>`;
+    const hv=hevyId(e.name), hevyURL=hv?`https://hevy.com/exercise/${hv}`:'', guide=exGuide(e.name), fk=flowKey(e.name), photo=hv && selectedType==='Bacak' && !guide && !fk;
+    return `<section class="card ${exerciseOrigin(e)==="reference"?"":"personal-movement"}" data-card="${i}"><div class="card-head"><button class="handle" aria-label="${escapeHTML(e.name)} sırasını sürükleyerek değiştir">⠿</button>${photo?`<a class="ex-thumb" href="${hevyURL}" target="_blank" rel="noopener" aria-label="${escapeHTML(e.name)}: Hevy'de hareketi aç"><img src="data/hareket/${hv}-0.jpg" alt="" loading="lazy"><img src="data/hareket/${hv}-1.jpg" alt="" loading="lazy"></a>`:''}${fk?`<button class="ex-thumb ex-flow" data-action="guide" aria-label="${escapeHTML(e.name)}: nasıl yapılır, hangi kaslar"><img src="data/flow/${fk}.jpg" alt="" loading="lazy"></button>`:guide?`<button class="ex-thumb ex-anim" data-action="guide" aria-label="${escapeHTML(e.name)}: nasıl yapılır, hangi kaslar">${exAnimSVG(guide,'thumb-svg')}</button>`:''}<div class="card-title"><h2>${escapeHTML(e.name)}</h2><small class="origin-label">${originLabel(exerciseOrigin(e),(e.planSnapshot || activeVariant(selectedType))?.source.status)}${hv?` · <a class="hevy-link" href="${hevyURL}" target="_blank" rel="noopener">Hevy ↗</a>`:''}${exAlternatives(e.name)?` · <button class="alt-link" data-action="alternatives" aria-label="${escapeHTML(e.name)}: alternatifler ve ekipman merdiveni">⇄ alternatif</button>`:''}</small>${target?`<p class="target-summary">${escapeHTML(parsed?.summary || target)}</p>`:''}</div><details class="menu"><summary aria-label="Hareket işlemleri">⋯</summary><div class="actions"><button data-action="up">Yukarı taşı</button><button data-action="down">Aşağı taşı</button><button data-action="history">Geçmiş</button><button data-action="remove">Bugünden çıkar</button></div></details></div><div class="rows">${e.sets.map((s,j)=>rowHTML(e,s,j,parsed)).join('')}</div><div class="card-foot"><button class="add-row" data-action="add-row">+ satır</button>${lastSets(e.id)?.sets.some(Boolean)?`<button class="add-row fill-last" data-action="fill-last" aria-label="${escapeHTML(e.name)} boş satırlarını geçen seferki gibi doldur">↺ geçen seferki</button>`:''}</div></section>`;
   }).join('');
   document.querySelectorAll('textarea').forEach(resize);
   renderExtras(); renderReminders();
@@ -1639,7 +1639,7 @@ async function offlineStatus() {
     if(reg?.installing) return 'Çevrimdışı dosyalar hazırlanıyor. Biraz sonra bu bölümü yeniden kontrol et.';
     if(reg?.waiting) return 'Yeni sürüm hazır. Güncellemeyi uygula düğmesine basabilirsin.';
     if(!reg?.active || !navigator.serviceWorker.controller) return 'Çevrimdışı henüz hazır değil. İlk kurulumdan sonra bu adresi yeniden aç.';
-    const keys=await caches.keys(), names=keys.filter(k=>k==='spor-pwa-v5-0-6b0b3eb647');
+    const keys=await caches.keys(), names=keys.filter(k=>k==='spor-pwa-v5-0-542311edb9');
     const required=['/','/app.js','/styles.css','/data/telegram-workouts.json','/manifest.webmanifest','/icons/apple-touch-icon.png','/icons/icon-192.png','/icons/icon-512.png'];
     for(const name of names) {const cache=await caches.open(name);const hit=await Promise.all(required.map(p=>cache.match(p)));if(hit.every(r=>r?.ok))return 'Çevrimdışı hazır: uygulama dosyaları önbellekte. Verilerin bu cihazda saklanır.';}
     return 'Çevrimdışı henüz hazır değil; uygulama dosyalarının önbelleği tamamlanmamış.';
@@ -1983,6 +1983,12 @@ Object.assign(EX_GUIDE,{
 // Aynı Hevy kimliğini paylaşıp farklı yapılan hareketlerin kendi rehberi (Hevy bağlantısı yine ortak kimliğe gider).
 const GUIDE_BY_NAME={'behind the back reverse wrist curl (cable)':'btb-ters'};
 const exGuide = name => { const id=hevyId(name), key=GUIDE_BY_NAME[hevyKey(name)] || id;return key && EX_GUIDE[key] ? {id:key,hevy:id,...EX_GUIDE[key]} : null; };
+// Google Flow animasyonları (29.11.2026, kullanıcı: "Hevy'deki gibi kaslı adam, çalışan kas kırmızı"). Flow'da kullanıcının hesabıyla üretildi:
+// kare Nano Banana, 4 sn video Omni 1.2 Flash; ileri-geri döngü. Hevy'nin videoları kullanılmadı. Dosyalar data/flow/<Hevy kimliği>.jpg ve .mp4;
+// ters bilek curl aynı Hevy kimliğini paylaştığı için "-ters" ekiyle ayrı. Komutlar: flow-videolar/komutlar.md.
+const FLOW_MEDIA=new Set(['0FBF7195','3A6FA3D1','651F844C','B09A1304','DE68C825','875F585F','94B7239B','93A552C6','23A48484','6A6C31A5','55E6546F','F1E57334','0393F233','C01F58D1','01A35BF9','9F48F858','DDB29047','DDB29047-ters',
+  '293483AD','DBB91A3C','BE640BA0','0B841777','914F3A96','4E5257DE','2B4B7310','B5D3A742','1E42FD5F','0EB695C9','11A123F3','0B9B92BA','75A4F6C4','8BEBFED6']);
+const flowKey = name => { const id=hevyId(name);if(!id)return null;const k=exGuide(name)?.ters?id+'-ters':id;return FLOW_MEDIA.has(k)?k:null; };
 const AL={shin:32,thigh:34,trunk:44,up:21,fore:19,foot:11}, ANIM_FRAMES=48, ANIM_DUR='4.4s';
 const C={bg:'#15171c',floor:'#2b2f37',mach:'#566070',machL:'#7d8796',body:'#b7bdc9',far:'#6c7482',prim:'#ff3b30',sec:'#ff9f0a',txt:'#c9ced6'};
 const MUSCLE_SHORT={quad:'Ön bacak',rectus_femoris:'Rectus femoris',hamstring:'Arka bacak',glute_max:'Kalça',adductor:'İç bacak',erector:'Bel',core:'Karın',gastrocnemius:'Baldır',upper_back:'Üst sırt',lats:'Kanat',chest:'Göğüs',front_delt:'Ön omuz',side_delt:'Yan omuz',rear_delt:'Arka omuz',traps:'Trapez',triceps:'Arka kol',biceps:'Pazı',forearm:'Önkol',brachialis:'Brakialis',forearm_flex:'Önkol iç',forearm_ext:'Önkol dış'};
@@ -2285,15 +2291,18 @@ function muscleMapSVG(g) {
     <text x="${front}" y="174" text-anchor="middle" font-size="9" fill="#8b93a1">Ön</text><text x="${back}" y="174" text-anchor="middle" font-size="9" fill="#8b93a1">Arka</text></svg>`;
 }
 function openExerciseGuide(e) {
-  const g=exGuide(e.name);if(!g)return;
+  // Küçük açılır pencere (29.11.2026): üstte Flow videosu (yoksa kodla çizilmiş animasyon), altında Hevy ve YouTube, hedef, kaslar; anlatım katlanır.
+  const g=exGuide(e.name), fk=flowKey(e.name), hv=g?.hevy || hevyId(e.name);if(!g && !fk)return;
   const target=exerciseTarget(e), list=(a,c)=>a.map(m=>`<li><span class="dot ${c}"></span>${escapeHTML(MUSCLE_TR[m] || m)}</li>`).join('');
-  openModal(e.name,`<div class="guide-anim">${exAnimSVG(g,'guide-svg')}</div>
-    <p>${escapeHTML(g.ozet)}</p>${target?`<p class="target-summary">Hedef: ${escapeHTML(parseTarget(target)?.summary || target)}</p>`:''}
+  const media=fk?`<div class="guide-anim flow"><video class="guide-video" src="data/flow/${fk}.mp4" poster="data/flow/${fk}.jpg" autoplay loop muted playsinline preload="auto"></video></div>`:`<div class="guide-anim">${exAnimSVG(g,'guide-svg')}</div>`;
+  openModal(e.name,`${media}
+    <p class="guide-links">${hv?`<a class="hevy-link" href="https://hevy.com/exercise/${hv}" target="_blank" rel="noopener">Hevy'de gör ↗</a>`:''}<a class="hevy-link" href="${youtubeSearch(e.name)}" target="_blank" rel="noopener">YouTube'da izle ↗</a></p>
+    ${target?`<p class="target-summary">Hedef: ${escapeHTML(parseTarget(target)?.summary || target)}</p>`:''}
+    ${g?`<p>${escapeHTML(g.ozet)}</p>
     <div class="guide-muscles">${muscleMapSVG(g)}<ul>${list(g.ana,'prim')}${list(g.yardimci,'sec')}<li class="small">Kırmızı: ana kas · turuncu: yardımcı (${HEVY_MUSCLES.has(g.id)?'Hevy':'genel bilgi'})</li></ul></div>${g.not?`<p class="small">Not: ${escapeHTML(g.not)}</p>`:''}
-    <h3>Nasıl yapılır</h3><ol>${g.adimlar.map(s=>`<li>${escapeHTML(s)}</li>`).join('')}</ol>
+    <details class="guide-more"><summary>Nasıl yapılır, sık hatalar</summary><ol>${g.adimlar.map(s=>`<li>${escapeHTML(s)}</li>`).join('')}</ol>
     <h3>Sık hatalar</h3><ul>${g.hatalar.map(s=>`<li>${escapeHTML(s)}</li>`).join('')}</ul>
-    <p class="small">${escapeHTML(g.isinma)} ${escapeHTML(g.tempo || 'Tempo: 2-3 sn kontrollü in, altta zıplatma. Dizde ya da belde batma olursa bırak.')}</p>
-    <p class="guide-links">${g.hevy?`<a class="hevy-link" href="https://hevy.com/exercise/${g.hevy}" target="_blank" rel="noopener">Hevy'de gör ↗</a>`:''}<a class="hevy-link" href="${youtubeSearch(e.name)}" target="_blank" rel="noopener">YouTube'da izle ↗</a></p>`);
+    <p class="small">${escapeHTML(g.isinma)} ${escapeHTML(g.tempo || 'Tempo: 2-3 sn kontrollü in, altta zıplatma. Dizde ya da belde batma olursa bırak.')}</p></details>`:''}`);
 }
 // YouTube araması (Programlayıcı'nın 4.0 rehberindeki gibi): hareketin adı + "nasıl yapılır"; "· 2. tur" gibi ekler atılır (29.11.2026).
 function youtubeSearch(name) { return 'https://www.youtube.com/results?search_query='+encodeURIComponent(name.replace(/\s*·.*$/,'')+' nasıl yapılır'); }
