@@ -345,7 +345,7 @@ function persist() {
     for(const [key,raw] of pendingJournals)if(localStorage.getItem(key)!==raw){notify('Başka sekme taslağı değiştirdi. Yedek alıp yeniden aç.');return false;}
     const raw=JSON.stringify(state);localStorage.setItem(STORAGE_KEY,raw);snapshotRaw=raw;
     for(const [key,value] of pendingJournals)if(localStorage.getItem(key)===value)localStorage.removeItem(key);
-    pendingJournals.clear();invalidateHistory();scheduleCloudPush();return true;
+    pendingJournals.clear();invalidateHistory();scheduleCloudPush();scheduleExport();return true;
   }catch{notify('Tam kayıt tamamlanamadı. Yazılabilen taslak günlüğü korunuyor; yedek al, sayfayı kapatma.');return false;}
 }
 const blankSet = () => ({text:''});
@@ -1271,7 +1271,7 @@ function bindEvents() {
   window.addEventListener('pagehide',observeDeparture);
   window.addEventListener('pageshow',resumeDay);
   window.addEventListener('focus',resumeDay);
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)observeDeparture();else resumeDay();});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)observeDeparture();else resumeDay();exportOnVisibility(document.hidden);});
 }
 // Ghosts are derived only from completed records, never from drafts or screen visits.
 function ghostsFor(d) {
@@ -1312,7 +1312,7 @@ function addPersonalNote(text,scope='next') {
   if(persist()) notify('Not eklendi.'); return true;
 }
 function openSettings() {
-  openModal('Ayarlar',`<nav class="settings-list"><button id="program-settings">Programlar</button><button id="original-settings">Özgün kaynağı gör · kaynak durumu</button><button id="history-settings">Geçmiş</button><button id="backup-settings">Yedek / İçe aktar</button><button id="install-settings">Telefona / tablete / bilgisayara ekle</button></nav><label for="theme">Tema</label><select id="theme"><option value="dark">Koyu</option><option value="light">Açık</option></select><label for="rest-seconds">Dinlenme sayacı (⏱)</label><select id="rest-seconds">${[45,60,90,120,150,180,240].map(n=>`<option value="${n}"${n===restSeconds()?' selected':''}>${n<60?n+' sn':Math.floor(n/60)+' dk'+(n%60?' '+n%60+' sn':'')}</option>`).join('')}</select><label for="bot-username">Kaydedince Telegram botu (kullanıcı adı, boşsa kapalı)</label><input id="bot-username" maxlength="41" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sportakipcisi_bot" value="${escapeHTML(botUsername())}"><p class="small">${escapeHTML(cloudSummary())}</p><p class="small">Son gözlenen ayrılış, tarayıcının bildirdiği zamandır; işletim sisteminin kapatma anı garanti edilemez. Gece yarısında kapalıysa dolu taslaklar sonraki açılışta arşivlenir.</p>${state.drafts[draftKey()]?timingHTML(state.drafts[draftKey()]):""}`);
+  openModal('Ayarlar',`<nav class="settings-list"><button id="program-settings">Programlar</button><button id="original-settings">Özgün kaynağı gör · kaynak durumu</button><button id="history-settings">Geçmiş</button><button id="backup-settings">Yedek / İçe aktar</button><button id="export-settings">Bilgisayara otomatik gönderim</button><button id="install-settings">Telefona / tablete / bilgisayara ekle</button></nav><label for="theme">Tema</label><select id="theme"><option value="dark">Koyu</option><option value="light">Açık</option></select><label for="rest-seconds">Dinlenme sayacı (⏱)</label><select id="rest-seconds">${[45,60,90,120,150,180,240].map(n=>`<option value="${n}"${n===restSeconds()?' selected':''}>${n<60?n+' sn':Math.floor(n/60)+' dk'+(n%60?' '+n%60+' sn':'')}</option>`).join('')}</select><label for="bot-username">Kaydedince Telegram botu (kullanıcı adı, boşsa kapalı)</label><input id="bot-username" maxlength="41" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sportakipcisi_bot" value="${escapeHTML(botUsername())}"><p class="small">${escapeHTML(cloudSummary())}</p><p class="small">Son gözlenen ayrılış, tarayıcının bildirdiği zamandır; işletim sisteminin kapatma anı garanti edilemez. Gece yarısında kapalıysa dolu taslaklar sonraki açılışta arşivlenir.</p>${state.drafts[draftKey()]?timingHTML(state.drafts[draftKey()]):""}`);
   $('#theme').value=state.theme;
   $('#theme').addEventListener('change',event=>{state.theme=event.target.value;document.documentElement.dataset.theme=state.theme;persist();});
   $('#rest-seconds')?.addEventListener('change',event=>{try{localStorage.setItem(REST_KEY,event.target.value);}catch{}paintRest();});
@@ -1321,6 +1321,7 @@ function openSettings() {
   $('#original-settings').addEventListener('click',()=>openOriginal());
   $('#history-settings').addEventListener('click',openSessionHistory);
   $('#backup-settings').addEventListener('click',openBackupSettings);
+  $('#export-settings')?.addEventListener('click',openExportSettings);
   $('#install-settings').addEventListener('click',openInstallSettings);
 }
 function updateProgram(type,entries,variantId=activeVariant(type)?.id,name) {
@@ -1639,7 +1640,7 @@ async function offlineStatus() {
     if(reg?.installing) return 'Çevrimdışı dosyalar hazırlanıyor. Biraz sonra bu bölümü yeniden kontrol et.';
     if(reg?.waiting) return 'Yeni sürüm hazır. Güncellemeyi uygula düğmesine basabilirsin.';
     if(!reg?.active || !navigator.serviceWorker.controller) return 'Çevrimdışı henüz hazır değil. İlk kurulumdan sonra bu adresi yeniden aç.';
-    const keys=await caches.keys(), names=keys.filter(k=>k==='spor-pwa-v5-0-542311edb9');
+    const keys=await caches.keys(), names=keys.filter(k=>k==='spor-pwa-v5-0-35b08550dd');
     const required=['/','/app.js','/styles.css','/data/telegram-workouts.json','/manifest.webmanifest','/icons/apple-touch-icon.png','/icons/icon-192.png','/icons/icon-512.png'];
     for(const name of names) {const cache=await caches.open(name);const hit=await Promise.all(required.map(p=>cache.match(p)));if(hit.every(r=>r?.ok))return 'Çevrimdışı hazır: uygulama dosyaları önbellekte. Verilerin bu cihazda saklanır.';}
     return 'Çevrimdışı henüz hazır değil; uygulama dosyalarının önbelleği tamamlanmamış.';
@@ -1844,6 +1845,103 @@ function cloudSummary(){
   return {ok:'Bulut eşitleme açık: programların, sürümlerin, notların, bugünkü girişlerin ve geçmişin telefon, tablet ve bilgisayarda aynı. İnternet yokken cihazda saklanır, bağlanınca gönderilir.',saving:'Bulut eşitleme açık · şu an gönderiliyor.',offline:'Bulut eşitleme açık ama şu an bağlantı yok. Girişler cihazda saklanıyor, bağlanınca gönderilecek.',error:'Bulut eşitlemesi hata verdi. Veriler cihazda duruyor; sayfayı yeniden açınca tekrar denenecek.',connecting:'Buluta bağlanıyor…'}[cloud.status] || '';
 }
 
+// ---- Bilgisayara otomatik gönderim (29.11.2026) ----
+// Antrenmanlar kullanıcının ÖZEL GitHub deposuna tek dosya olarak yazılır (spor-takipcisi.json). Bilgisayardaki görev
+// (disari/cek.ps1) oradan çekip 07-haftalik-takip/veri-toplama/gelen/ altına günlük dosya yazar.
+// Erişim anahtarı yalnız bu cihazda durur: durum (state), yedek ve bulut eşitlemesi onu taşımaz; sadece api.github.com'a gider.
+// Herkese açık depoya asla yazılmaz (her gönderimde deponun private olduğu sorulur).
+// var: persist() bu satırdan önce çalışan kodda da çağrılabilir (const/let orada henüz tanımsız olurdu).
+var EXPORT_KEY='spor-disari-v1',EXPORT_META_KEY='spor-disari-durum-v1',EXPORT_FILE='spor-takipcisi.json',EXPORT_DEFAULT_REPO='yirkin/spor-veri';
+var exportTimer=null,exportBusy=false,exportAgain=false;
+function exportConfig(){try{const c=JSON.parse(localStorage.getItem(EXPORT_KEY) || 'null');if(c && typeof c.token==='string' && c.token && /^[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/.test(c.repo || ''))return c;}catch{}return null;}
+function exportMeta(){try{return JSON.parse(localStorage.getItem(EXPORT_META_KEY) || '{}') || {};}catch{return {};}}
+function writeExportMeta(m){try{localStorage.setItem(EXPORT_META_KEY,JSON.stringify(m));}catch{}}
+function parseSetText(text){
+  const metin=String(text).trim();
+  const m=metin.match(/^(\d+(?:[.,]\d+)?)[ \t]*(kg|lbs?)?(?:[ \t]*[x×*][ \t]*|[ \t]+)(\d+)[ \t]*(kg|lbs?)?(?:[ \t]+(.*))?$/i);
+  if(!m || (m[2] && m[4]))return {metin,kg:null,tekrar:null};
+  let kg=Number(m[1].replace(',','.'));if(/^lb/i.test(m[2] || m[4] || ''))kg=Math.round(kg*0.45359*10)/10;
+  return {metin,kg,tekrar:Number(m[3])};
+}
+function exportSession(r,draft=false){
+  const hareketler=(r.exercises || []).map(e=>({ad:e.name,hevy_id:hevyId(e.name) || null,ekstra:!!e.extra,setler:(e.sets || []).map(setText).filter(t=>t.trim()).map(parseSetText)})).filter(e=>e.setler.length);
+  const setler=hareketler.flatMap(e=>e.setler);
+  const notlar=draft?[r.noteInput || '',...state.reminders.filter(n=>n.originId===r.id && n.id!==r.id+'-pending-note').map(n=>n.text)]:(r.personalNotes || []).map(n=>n.text);
+  return {id:r.id,tarih:r.date,gun:r.typeGuess,program:r.planSnapshot?.name || '',durum:draft?'kaydedilmedi':'kaydedildi',kaynak:draft?'taslak':(r.source || 'eski'),
+    ilk_giris:r.firstInputAt || null,son_giris:r.lastEditAt || null,kaydedildi:draft?null:(r.savedAt || null),guncellendi:draft?(r.lastEditAt || null):(r.updatedAt || null),
+    toplam_set:setler.length,hacim_kg:Math.round(setler.reduce((n,s)=>n+(s.kg!=null && s.tekrar!=null?s.kg*s.tekrar:0),0)*10)/10,
+    hareketler,notlar:notlar.filter(t=>typeof t==='string' && t.trim())};
+}
+function exportPayload(){
+  try{if(view==='workout')captureInputs();}catch{}
+  const byId=new Map();
+  for(const r of state.sessions)if(r && r.id && r.date)byId.set(r.id,exportSession(r));
+  // Kaydedilmemiş ama dolu taslak (antrenman yarıda ya da Kaydet'e basılmadı): kayıttan yeniyse onun yerine geçer.
+  for(const d of Object.values(state.drafts)){
+    if(!d?.id || !TYPES.includes(d.typeGuess) || !hasContent(d))continue;
+    const saved=state.sessions.find(r=>r.source==='local' && (r.id===d.id || (r.date===d.date && r.typeGuess===d.typeGuess)));
+    if(saved && (saved.updatedAt || saved.savedAt || '')>=(d.lastEditAt || ''))continue;
+    byId.set(saved?.id || d.id,{...exportSession(d,true),id:saved?.id || d.id});
+  }
+  const antrenmanlar=[...byId.values()].sort((a,b)=>a.tarih.localeCompare(b.tarih) || a.id.localeCompare(b.id));
+  let tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone || '';}catch{}
+  return {format:'spor-takipcisi-disari',surum:1,gonderildi:new Date().toISOString(),saat_dilimi:tz,antrenmanlar};
+}
+function utf8Base64(text){
+  const bytes=new TextEncoder().encode(text);let bin='';
+  for(let i=0;i<bytes.length;i+=0x8000)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+0x8000));
+  return btoa(bin);
+}
+const EXPORT_ERRORS={401:'Anahtar geçersiz ya da süresi dolmuş; GitHub\'da yenisini oluşturup buraya yapıştır.',403:'Anahtarın bu depoya yazma izni yok (Contents: Read and write gerekli).',404:'Depo bulunamadı ya da anahtar bu depoyu görmüyor.',409:'Depo aynı anda değişti; birazdan tekrar denenecek.',422:'GitHub isteği kabul etmedi; birazdan tekrar denenecek.'};
+function scheduleExport(delay=15000){if(!exportConfig())return;clearTimeout(exportTimer);exportTimer=setTimeout(()=>{exportTimer=null;pushExport();},delay);}
+async function pushExport(force=false){
+  const c=exportConfig();if(!c || typeof fetch!=='function')return 'kapalı';
+  if(exportBusy){exportAgain=true;return 'meşgul';}
+  const payload=exportPayload(),sig=JSON.stringify([c.repo,payload.antrenmanlar]),meta=exportMeta();
+  if(!force && meta.sig===sig && !meta.error)return 'aynı';
+  exportBusy=true;
+  const fail=(message,code)=>{writeExportMeta({...meta,error:message,errorAt:new Date().toISOString()});if(code===409 || code===422)setTimeout(()=>scheduleExport(1000),20000);return 'hata';};
+  try{
+    const api='https://api.github.com/repos/'+c.repo,headers={Authorization:'Bearer '+c.token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};
+    if(c.repo.toLowerCase().endsWith('.github.io'))return fail('Bu depo herkese açık site; antrenman verisi oraya gönderilmez.');
+    const repo=await fetch(api,{headers,cache:'no-store'});
+    if(!repo.ok)return fail(EXPORT_ERRORS[repo.status] || 'GitHub yanıt vermedi ('+repo.status+').',repo.status);
+    if((await repo.json())?.private!==true)return fail('Bu depo herkese açık. Antrenman verisi yalnız özel (private) depoya gönderilir.');
+    const url=api+'/contents/'+EXPORT_FILE;
+    const old=await fetch(url,{headers,cache:'no-store'});
+    if(old.status!==200 && old.status!==404)return fail(EXPORT_ERRORS[old.status] || 'GitHub yanıt vermedi ('+old.status+').',old.status);
+    const sha=old.status===200?(await old.json())?.sha:undefined;
+    const put=await fetch(url,{method:'PUT',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify({message:'Spor Defteri '+payload.gonderildi.slice(0,16).replace('T',' '),content:utf8Base64(JSON.stringify(payload,null,1)),...(sha?{sha}:{})})});
+    if(!put.ok)return fail(EXPORT_ERRORS[put.status] || 'GitHub kaydetmedi ('+put.status+').',put.status);
+    writeExportMeta({sig,at:payload.gonderildi,count:payload.antrenmanlar.length});
+    return 'gönderildi';
+  }catch{return fail('Bağlantı yok; internet gelince gönderilecek.');}
+  finally{exportBusy=false;if(exportAgain){exportAgain=false;scheduleExport(2000);}}
+}
+function exportStatusText(){
+  if(!exportConfig())return 'Kapalı.';
+  const m=exportMeta(),when=t=>new Date(t).toLocaleString('tr-TR',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'});
+  if(m.error)return 'Son deneme başarısız ('+when(m.errorAt)+'): '+m.error+(m.at?' Son başarılı gönderim: '+when(m.at)+'.':'');
+  return m.at?'Açık. Son gönderim: '+when(m.at)+' · '+(m.count || 0)+' antrenman.':'Açık, henüz gönderilmedi.';
+}
+function openExportSettings(){
+  const c=exportConfig();
+  openModal('Bilgisayara otomatik gönderim',`<p>Antrenmanların kendi <strong>özel</strong> GitHub deponda tek bir dosyaya yazılır; bilgisayar her gün 23:30'da oradan alıp haftalık takibe koyar.</p><p class="small">Telefon arka planda gönderemez: uygulama açılınca, kaydedince ve uygulamadan çıkarken gönderir. Antrenmandan sonra uygulamayı bir kez açman yeter.</p><label for="export-repo">Depo (kullanıcı/ad)</label><input id="export-repo" maxlength="100" autocomplete="off" autocapitalize="off" spellcheck="false" value="${escapeHTML(c?.repo || EXPORT_DEFAULT_REPO)}"><label for="export-token">Erişim anahtarı (GitHub token)</label><input id="export-token" type="password" maxlength="300" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${c?'kayıtlı · değiştirmek için yenisini yapıştır':'github_pat_…'}"><button id="export-save" class="modal-submit">Kaydet ve şimdi gönder</button>${c?'<button id="export-off" class="modal-submit">Kapat ve anahtarı bu cihazdan sil</button>':''}<p id="export-status" class="small" role="status">${escapeHTML(exportStatusText())}</p><p class="small">Anahtar yalnız bu cihazda durur; yedeğe ve buluta girmez, sadece GitHub'a gider. Depo herkese açıksa gönderilmez.</p>`);
+  const show=t=>{$('#export-status').textContent=t;};
+  $('#export-save').addEventListener('click',async()=>{
+    const repo=$('#export-repo').value.trim().replace(/^https?:\/\/github\.com\//i,'').replace(/\.git$/,'').replace(/\/+$/,''),typed=$('#export-token').value.trim(),token=typed || c?.token || '';
+    if(!/^[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/.test(repo))return show('Depo adı "kullanıcı/ad" biçiminde olmalı.');
+    if(!token)return show('Anahtarı yapıştır.');
+    if(/\s/.test(token))return show('Anahtarda boşluk olmamalı; tamamını yeniden kopyala.');
+    try{localStorage.setItem(EXPORT_KEY,JSON.stringify({repo,token}));}catch{return show('Bu tarayıcı ayarı kaydedemedi.');}
+    $('#export-token').value='';show('Gönderiliyor…');
+    await pushExport(true);show(exportStatusText());
+  });
+  $('#export-off')?.addEventListener('click',()=>{try{localStorage.removeItem(EXPORT_KEY);localStorage.removeItem(EXPORT_META_KEY);}catch{}clearTimeout(exportTimer);$('#modal').close();notify('Bilgisayara gönderim kapandı, anahtar silindi.');});
+}
+// Uygulamadan çıkarken hemen gönderir (iPhone birkaç saniye tanır); dönüşte ve açılışta kısa gecikmeyle.
+function exportOnVisibility(hidden){if(!exportConfig())return;if(hidden){clearTimeout(exportTimer);exportTimer=null;pushExport();}else scheduleExport(3000);}
+
 async function init() {
   let seedError='';
   try {
@@ -1852,7 +1950,7 @@ async function init() {
     imported=state.seed || (await response.json()).records;
   } catch { imported=state.seed || []; seedError='Telegram geçmişi yüklenemedi. Kayıtlı yerel program ve veriler kullanılabilir; bağlantını kontrol et.'; }
   const resume=readUI();if(resume){selectedType=resume.type;view=resume.view;}
-  initializePrograms(); bindEvents(); render(); archivePriorDays(localDate(),true);scheduleMidnight(); if(resume)restoreUIPosition(resume); setupPWA(); startCloud(); paintRest();
+  initializePrograms(); bindEvents(); render(); archivePriorDays(localDate(),true);scheduleMidnight(); if(resume)restoreUIPosition(resume); setupPWA(); startCloud(); paintRest(); scheduleExport(4000);
   if(seedError && !storageBlocked)notify(seedError);
   if(!cloud && !storageBlocked)offerLockedHistory();
 }
