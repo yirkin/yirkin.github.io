@@ -507,8 +507,8 @@ const NO_MACHINE_UPDATES=[
     ['Overhead Press (Smith Machine)','2x6-8 RIR 1 · oturarak','itis1-smith-omuz-press'],
     ['Single Arm Lateral Raise (Cable)','3x8-10 failure','itis2-tek-kol-kablo-lateral'],
     ['Skullcrusher (Barbell)','3x6-10 son set failure','itis2-skullcrusher'],
-    ['Triceps Rope Pushdown','2x6-8 failure','itis2-halat-pushdown'],
-    ['Triceps Pushdown','2x6-8 failure'],
+    ['Triceps Rope Pushdown','3x6-8 failure','itis2-halat-pushdown'],
+    ['Triceps Pushdown','3x6-8 failure'],
     ['Cable Crunch','3x10-12 RIR 1','itis1-kablo-crunch']]},
   // İtiş 2 4.1 (29.11.2026, Programlayıcı, kullanıcının isteğiyle): Smith incline eklendi, sıra değişti; kol kısmı Pazartesi'nin (ve Kadir'in) aynısı,
   // baş üstü triceps çıktı (alternatif olarak kalır). Incline, skullcrusher ve düz bar pushdown Pazartesi'dekilerden ayrı izlenir (kendi kimlikleri).
@@ -521,13 +521,15 @@ const NO_MACHINE_UPDATES=[
     ['Face Pull','2x8-10 failure','face-pull'],
     ['Shrug (Barbell)','2x7-8 failure','itis2-bar-shrug'],
     ['Skullcrusher (Barbell)','3x6-10 son set failure','itis2-ev-skullcrusher'],
-    ['Triceps Rope Pushdown','2x6-8 failure','itis2-halat-pushdown'],
-    ['Triceps Pushdown','2x6-8 failure','itis2-ev-duz-pushdown']]}
+    ['Triceps Rope Pushdown','3x6-8 failure','itis2-halat-pushdown'],
+    ['Triceps Pushdown','3x6-8 failure','itis2-ev-duz-pushdown']]}
 ];
 // Kısa süre yayında kalıp yerini yenisine bırakan sürümler: bir kere kaldırılır (yerine geleni aynı gün ekleniyor).
 const SUPERSEDED_VARIANTS=new Set(['variant-cekis2-makinesiz-2026-11-28','variant-cekis1-makinesiz-2026-11-28',
   'variant-itis2-makinesiz-2026-11-28','variant-cekis1-makinesiz-v2-2026-11-28','variant-cekis2-makinesiz-v2-2026-11-28']);
-const TARGET_PATCHES=[['İtiş 2','variant-itis2-ev-2026-11-29','Front Raise (Cable)','2x8-10 failure','2x8-10 failure · tek kol, sırayla']];
+const TARGET_PATCHES=[['İtiş 2','variant-itis2-ev-2026-11-29','Front Raise (Cable)','2x8-10 failure','2x8-10 failure · tek kol, sırayla'],
+  // 29.11.2026: 4.1'de pushdown'lar Kadir gibi 3'er set (Programlayıcı, kullanıcının isteğiyle).
+  ...['variant-itis1-ev41-2026-11-29','variant-itis2-ev41-2026-11-29'].flatMap(vid=>['Triceps Rope Pushdown','Triceps Pushdown'].map(n=>[vid.includes('itis1')?'İtiş 1':'İtiş 2',vid,n,'2x6-8 failure','3x6-8 failure']))];
 function knownExerciseId(type,name) {
   const key=targetName(name);
   const inProgram=[...(state.programs[type] || []),...Object.values(state.programs).flat()].find(e=>targetName(e.name)===key);
@@ -578,13 +580,13 @@ function initializePrograms() {
     lib.variants.push({id:u.id,name:u.name,source:sourceMetadata(),entries});
     lib.selectedId=u.id;state.programs[u.type]=materialize(entries);programs=state.programs;changed.add(u.type);
   }
-  // Önceden eklenmiş sürümlerde sadece hedef metni değişenler: kimlik, sıra ve set sayısı aynı kalır.
-  // 29.11.2026: Cuma'daki kablo front raise tek kol, sırayla (Programlayıcı, kullanıcının isteğiyle).
+  // Önceden eklenmiş sürümlerde sadece hedefi değişenler: kimlik ve sıra aynı kalır; set sayısı yeni hedeften gelir, bugünkü taslak ona uyar.
   if(typeof SKIP_LEG_MIGRATION==='undefined')for(const [type,vid,name,from,to] of TARGET_PATCHES){
     const lib=state.variantLibraries[type], en=lib?.variants.find(v=>v.id===vid)?.entries.find(e=>e.name===name && e.target===from);
     if(!en)continue;
-    en.target=to;
-    if(lib.selectedId===vid)for(const p of state.programs[type] || [])if(p.id===en.id && p.target===from)p.target=to;
+    const sets=parseTarget(to).totalSets;
+    en.target=to;en.targetSets=sets;
+    if(lib.selectedId===vid)for(const p of state.programs[type] || [])if(p.id===en.id && p.target===from){p.target=to;if(p.targetSets!==sets){p.targetSets=sets;changed.add(type);}}
   }
   for (const d of Object.values(state.drafts)) {
     if (d.programKey==null) {
@@ -1587,7 +1589,7 @@ async function offlineStatus() {
     if(reg?.installing) return 'Çevrimdışı dosyalar hazırlanıyor. Biraz sonra bu bölümü yeniden kontrol et.';
     if(reg?.waiting) return 'Yeni sürüm hazır. Güncellemeyi uygula düğmesine basabilirsin.';
     if(!reg?.active || !navigator.serviceWorker.controller) return 'Çevrimdışı henüz hazır değil. İlk kurulumdan sonra bu adresi yeniden aç.';
-    const keys=await caches.keys(), names=keys.filter(k=>k==='spor-pwa-v5-0-bed4dc9779');
+    const keys=await caches.keys(), names=keys.filter(k=>k==='spor-pwa-v5-0-20241c43f4');
     const required=['/','/app.js','/styles.css','/data/telegram-workouts.json','/manifest.webmanifest','/icons/apple-touch-icon.png','/icons/icon-192.png','/icons/icon-512.png'];
     for(const name of names) {const cache=await caches.open(name);const hit=await Promise.all(required.map(p=>cache.match(p)));if(hit.every(r=>r?.ok))return 'Çevrimdışı hazır: uygulama dosyaları önbellekte. Verilerin bu cihazda saklanır.';}
     return 'Çevrimdışı henüz hazır değil; uygulama dosyalarının önbelleği tamamlanmamış.';
