@@ -1639,7 +1639,7 @@ async function offlineStatus() {
     if(reg?.installing) return 'Çevrimdışı dosyalar hazırlanıyor. Biraz sonra bu bölümü yeniden kontrol et.';
     if(reg?.waiting) return 'Yeni sürüm hazır. Güncellemeyi uygula düğmesine basabilirsin.';
     if(!reg?.active || !navigator.serviceWorker.controller) return 'Çevrimdışı henüz hazır değil. İlk kurulumdan sonra bu adresi yeniden aç.';
-    const keys=await caches.keys(), names=keys.filter(k=>k==='spor-pwa-v5-0-5a2cda6a4c');
+    const keys=await caches.keys(), names=keys.filter(k=>k==='spor-pwa-v5-0-6b0b3eb647');
     const required=['/','/app.js','/styles.css','/data/telegram-workouts.json','/manifest.webmanifest','/icons/apple-touch-icon.png','/icons/icon-192.png','/icons/icon-512.png'];
     for(const name of names) {const cache=await caches.open(name);const hit=await Promise.all(required.map(p=>cache.match(p)));if(hit.every(r=>r?.ok))return 'Çevrimdışı hazır: uygulama dosyaları önbellekte. Verilerin bu cihazda saklanır.';}
     return 'Çevrimdışı henüz hazır değil; uygulama dosyalarının önbelleği tamamlanmamış.';
@@ -2293,7 +2293,9 @@ function openExerciseGuide(e) {
     <h3>Nasıl yapılır</h3><ol>${g.adimlar.map(s=>`<li>${escapeHTML(s)}</li>`).join('')}</ol>
     <h3>Sık hatalar</h3><ul>${g.hatalar.map(s=>`<li>${escapeHTML(s)}</li>`).join('')}</ul>
     <p class="small">${escapeHTML(g.isinma)} ${escapeHTML(g.tempo || 'Tempo: 2-3 sn kontrollü in, altta zıplatma. Dizde ya da belde batma olursa bırak.')}</p>
-    ${g.hevy?`<p><a class="hevy-link" href="https://hevy.com/exercise/${g.hevy}" target="_blank" rel="noopener">Hevy'de hareketi aç ↗</a></p>`:''}`);
+    <p class="guide-links">${g.hevy?`<a class="hevy-link" href="https://hevy.com/exercise/${g.hevy}" target="_blank" rel="noopener">Hevy'de gör ↗</a>`:''}<a class="hevy-link" href="${youtubeSearch(e.name)}" target="_blank" rel="noopener">YouTube'da izle ↗</a></p>`);
 }
+// YouTube araması (Programlayıcı'nın 4.0 rehberindeki gibi): hareketin adı + "nasıl yapılır"; "· 2. tur" gibi ekler atılır (29.11.2026).
+function youtubeSearch(name) { return 'https://www.youtube.com/results?search_query='+encodeURIComponent(name.replace(/\s*·.*$/,'')+' nasıl yapılır'); }
 init();
 
