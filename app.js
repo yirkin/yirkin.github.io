@@ -696,7 +696,9 @@ const EX_ALT={
   'hip adduction':{alternatifler:[alt('Hip Adduction (Cable)','Kablo, ayak bileği aparatı','Makine doluysa')]}
 };
 // 4.0 · ev, son hâli (Programlayıcı: diyetisyen/plan/haftalik-program-5-gun.md "Alternatifler ve merdiven", 29.11.2026). Aynı adlı 3.0 listelerinin yerine geçer.
-// Plate Front Raise'in kimliği belirsiz (openGym'de iki kimlik), Hevy linki yanlış gitmesin diye alınmadı. Front Raise (Dumbbell) kimliği Kadir'in Hevy rutininden.
+// Front Raise (Dumbbell) kimliği Kadir'in Hevy rutininden. Plate Front Raise DBF9273A: Hevy'nin kendi listesinden (Hevy bağlantısı sohbeti, 29.11;
+// 01-spor/veri-aktarimi/hevy-kimlikleri.tsv). Uygulamadaki bütün kimlikler o listeyle karşılaştırıldı, hepsi doğru.
+HEVY_EXERCISE['plate front raise']='DBF9273A';
 Object.assign(EX_ALT,{
   // İtiş 1
   'bench press (smith machine)':{alternatifler:[alt('Floor Press (Barbell)','Plakalı bar','Smith dolu ya da bozuk (sehpasız bar bench güvenli değil)'),alt('Bench Press (Dumbbell)','Dambıl','Deload haftası ya da ısınma; 15 kg yetmez'),alt('Floor Press (Dumbbell)','Dambıl','Omuz hassasken')],
@@ -733,7 +735,7 @@ Object.assign(EX_ALT,{
     merdiven:['Dambıl 15 kg yetmez → Smith','Tekrar → +plaka → tempo']},
   'single arm lateral raise (cable)':{alternatifler:[alt('Lateral Raise (Cable)','Kablo','İki kol aynı anda'),alt('Lateral Raise (Dumbbell)','Dambıl','Değişiklik için'),alt('Seated Lateral Raise (Dumbbell)','Dambıl','Savurma oluyorsa')],
     merdiven:['Kablo: pim pim artır','Tempo']},
-  'front raise (cable)':{alternatifler:[alt('Front Raise (Dumbbell)','Dambıl','Kadir\'in orijinali; değişiklik için'),alt('Front Raise (Barbell)','Hazır bar','Hazır bar 10-20 kg')],
+  'front raise (cable)':{alternatifler:[alt('Front Raise (Dumbbell)','Dambıl','Kadir\'in orijinali; değişiklik için'),alt('Front Raise (Barbell)','Hazır bar','Hazır bar 10-20 kg'),alt('Plate Front Raise','Plaka','Plakayla')],
     merdiven:['Kablo: pim pim artır','Tempo']},
   'face pull':{alternatifler:[alt('Rear Delt Reverse Fly (Cable)','Kablo','Güray\'ın tercihi, savurmadan'),alt('Reverse Fly Single Arm (Cable)','Kablo','Tek tek'),alt('Chest Supported Reverse Fly (Dumbbell)','Dambıl, bench 30°','Değişiklik için')],
     merdiven:['Kablo: pim pim artır','Tempo']},
@@ -1563,7 +1565,7 @@ async function offlineStatus() {
     if(reg?.installing) return 'Çevrimdışı dosyalar hazırlanıyor. Biraz sonra bu bölümü yeniden kontrol et.';
     if(reg?.waiting) return 'Yeni sürüm hazır. Güncellemeyi uygula düğmesine basabilirsin.';
     if(!reg?.active || !navigator.serviceWorker.controller) return 'Çevrimdışı henüz hazır değil. İlk kurulumdan sonra bu adresi yeniden aç.';
-    const keys=await caches.keys(), names=keys.filter(k=>k==='spor-pwa-v5-0-b1f4d26a44');
+    const keys=await caches.keys(), names=keys.filter(k=>k==='spor-pwa-v5-0-4b517332cf');
     const required=['/','/app.js','/styles.css','/data/telegram-workouts.json','/manifest.webmanifest','/icons/apple-touch-icon.png','/icons/icon-192.png','/icons/icon-512.png'];
     for(const name of names) {const cache=await caches.open(name);const hit=await Promise.all(required.map(p=>cache.match(p)));if(hit.every(r=>r?.ok))return 'Çevrimdışı hazır: uygulama dosyaları önbellekte. Verilerin bu cihazda saklanır.';}
     return 'Çevrimdışı henüz hazır değil; uygulama dosyalarının önbelleği tamamlanmamış.';
