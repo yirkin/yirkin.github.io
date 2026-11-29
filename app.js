@@ -509,7 +509,20 @@ const NO_MACHINE_UPDATES=[
     ['Skullcrusher (Barbell)','3x6-10 son set failure','itis2-skullcrusher'],
     ['Triceps Rope Pushdown','2x6-8 failure','itis2-halat-pushdown'],
     ['Triceps Pushdown','2x6-8 failure'],
-    ['Cable Crunch','3x10-12 RIR 1','itis1-kablo-crunch']]}
+    ['Cable Crunch','3x10-12 RIR 1','itis1-kablo-crunch']]},
+  // İtiş 2 4.1 (29.11.2026, Programlayıcı, kullanıcının isteğiyle): Smith incline eklendi, sıra değişti; kol kısmı Pazartesi'nin (ve Kadir'in) aynısı,
+  // baş üstü triceps çıktı (alternatif olarak kalır). Incline, skullcrusher ve düz bar pushdown Pazartesi'dekilerden ayrı izlenir (kendi kimlikleri).
+  {type:'İtiş 2',id:'variant-itis2-ev41-2026-11-29',name:'İtiş 2 4.1 · ev',entries:[
+    ['Overhead Press (Smith Machine)','3x6-8 RIR 1','itis2-smith-omuz-press'],
+    ['Single Arm Lateral Raise (Cable)','3x8-10 failure','itis2-tek-kol-kablo-lateral'],
+    ['Incline Bench Press (Smith Machine)','2x6-8 RIR 1','itis2-smith-incline'],
+    ['Low Cable Fly Crossovers','2x8-10 failure','itis2-alttan-kablo-fly'],
+    ['Front Raise (Cable)','2x8-10 failure · tek kol, sırayla','itis2-kablo-front-raise'],
+    ['Face Pull','2x8-10 failure','face-pull'],
+    ['Shrug (Barbell)','2x7-8 failure','itis2-bar-shrug'],
+    ['Skullcrusher (Barbell)','3x6-10 son set failure','itis2-ev-skullcrusher'],
+    ['Triceps Rope Pushdown','2x6-8 failure','itis2-halat-pushdown'],
+    ['Triceps Pushdown','2x6-8 failure','itis2-ev-duz-pushdown']]}
 ];
 // Kısa süre yayında kalıp yerini yenisine bırakan sürümler: bir kere kaldırılır (yerine geleni aynı gün ekleniyor).
 const SUPERSEDED_VARIANTS=new Set(['variant-cekis2-makinesiz-2026-11-28','variant-cekis1-makinesiz-2026-11-28',
@@ -712,7 +725,7 @@ Object.assign(EX_ALT,{
   // İtiş 1
   'bench press (smith machine)':{alternatifler:[alt('Floor Press (Barbell)','Plakalı bar','Smith dolu ya da bozuk (sehpasız bar bench güvenli değil)'),alt('Bench Press (Dumbbell)','Dambıl','Deload haftası ya da ısınma; 15 kg yetmez'),alt('Floor Press (Dumbbell)','Dambıl','Omuz hassasken')],
     merdiven:['Smith zaten en üst basamak','Önce tekrar artır, sonra +plaka','Plaka bitince ya da kademe büyükse tempo']},
-  'incline bench press (smith machine)':{alternatifler:[alt('Incline Bench Press (Dumbbell)','Dambıl, bench 15-30°','Smith dolu; 15 kg ile tempo'),alt('Single Arm Landmine Press (Barbell)','Plakalı bar, köşe','Smith yok, bar bir köşeye dayanabiliyorsa')],
+  'incline bench press (smith machine)':{alternatifler:[alt('Incline Bench Press (Dumbbell)','Dambıl, bench 15-30°','Smith dolu; 15 kg ile tempo'),alt('Bench Press (Smith Machine)','Smith, düz bench','Bench açısı ayarlanamıyorsa'),alt('Single Arm Landmine Press (Barbell)','Plakalı bar, köşe','Smith yok, bar bir köşeye dayanabiliyorsa')],
     merdiven:['Dambıl 15 kg yetmediği için Smith\'ten başlar','Tekrar → +plaka → tempo']},
   'cable fly crossovers':{alternatifler:[alt('Seated Chest Flys (Cable)','Kablo, bench','Ayakta denge bozuluyorsa'),alt('Chest Fly (Dumbbell)','Dambıl','Değişiklik için; 15 kg fly için yeter')],
     merdiven:['Kablo: pim pim artır','Tempo','Kablo sınırı dolarsa → dambıl fly']},
@@ -770,7 +783,7 @@ Object.assign(EX_ALT,{
 });
 // Panelde merdiven: Programlayıcı'nın hareket başına tek satırı (01-spor/programlar/calisma/4.0-panel-metinleri.md).
 Object.entries({'bench press (smith machine)':'Başlangıç 60 kg (bar 10 + yan başına 20+5) · Smith üst basamak · tekrar → +10 kg (yan başına 5) → tempo · Smith doluysa Floor Press (Barbell)',
-  'incline bench press (smith machine)':'Başlangıç 50 kg (yan başına 20) · 15 kg dambıl yetmez, Smith\'ten başla · tekrar → +10 kg (yan başına 5) → tempo','cable fly crossovers':'Kablo pim → tempo · değişiklik için 15 kg dambıl fly',
+  'incline bench press (smith machine)':'Başlangıç Pazartesi 50 kg (yan başına 20), Cuma 40-50 kg · 15 kg dambıl yetmez, Smith\'ten başla · tekrar → +10 kg (yan başına 5) → tempo','cable fly crossovers':'Kablo pim → tempo · değişiklik için 15 kg dambıl fly',
   'lateral raise (dumbbell)':'Dambıl +2,5 kg → 15 kg\'da tempo → kablo lateral','skullcrusher (barbell)':'Z bar 20 → 30 → 40 → 50 · kademe büyük: önce 10 tekrar, sonra tempo · dirsek rahatsızsa tek dambıl',
   'triceps pushdown':'Kablo pim → tempo → tek kol','cable crunch':'Kablo pim → tempo','lat pulldown (cable)':'Kablo pim → tempo → tek kol pulldown',
   'bent over row (barbell)':'Plakalı bar 40 → 90 (+10) → Smith row · bel yorulursa Smith','seated cable row - v grip (cable)':'Kablo pim → tempo → tek kol cable row',
@@ -1574,7 +1587,7 @@ async function offlineStatus() {
     if(reg?.installing) return 'Çevrimdışı dosyalar hazırlanıyor. Biraz sonra bu bölümü yeniden kontrol et.';
     if(reg?.waiting) return 'Yeni sürüm hazır. Güncellemeyi uygula düğmesine basabilirsin.';
     if(!reg?.active || !navigator.serviceWorker.controller) return 'Çevrimdışı henüz hazır değil. İlk kurulumdan sonra bu adresi yeniden aç.';
-    const keys=await caches.keys(), names=keys.filter(k=>k==='spor-pwa-v5-0-98ac0a457f');
+    const keys=await caches.keys(), names=keys.filter(k=>k==='spor-pwa-v5-0-bed4dc9779');
     const required=['/','/app.js','/styles.css','/data/telegram-workouts.json','/manifest.webmanifest','/icons/apple-touch-icon.png','/icons/icon-192.png','/icons/icon-512.png'];
     for(const name of names) {const cache=await caches.open(name);const hit=await Promise.all(required.map(p=>cache.match(p)));if(hit.every(r=>r?.ok))return 'Çevrimdışı hazır: uygulama dosyaları önbellekte. Verilerin bu cihazda saklanır.';}
     return 'Çevrimdışı henüz hazır değil; uygulama dosyalarının önbelleği tamamlanmamış.';
