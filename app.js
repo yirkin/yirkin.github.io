@@ -389,6 +389,14 @@ const MACHINE_LEG=[['Hack Squat','3x6-8 RIR 2'],['Yatay Leg Press','3x10 RIR 1-2
 // Isınma setleri satır değil (bacak günündeki gibi); kaç tane olduğu plan dosyasında.
 // 28.11.2026 akşam: kol hareketleri Kadir'in programından (kullanıcı: "kadir hangi günde hangi kol hareketini yapıyorsa aynısını koy").
 // İtiş 2'de triceps bloğu Kadir'in, Çekiş 1'de biceps ve önkol bloğu Kadir'in; pullover ve tek kol pulldown Çekiş 2'ye taşındı.
+// 4.1 çekiş günlerinin kol bloğu (Kadir'in çekiş günü, 29.11.2026). Kimlikler 2.1/3.0/4.0'daki kol hareketleriyle aynı, geçmiş devam eder.
+const KADIR_ARMS=[
+  ['Seated Incline Hammer Curl (Dumbbell)','4x6-10 failure','cekis1-incline-hammer'],
+  ['EZ Bar Biceps Curl','3x6-7 failure','cekis1-ez-bar-curl'],
+  ['Seated Incline Hammer Curl (Dumbbell) · 2. tur','3x7 failure','cekis1-incline-hammer-2'],
+  ['Reverse Curl (Cable)','4x7-10 failure','cekis1-reverse-curl'],
+  ['Behind the Back Wrist Curl (Cable)','3x8 failure','cekis1-arkadan-bilek-curl'],
+  ['Behind the Back Reverse Wrist Curl (Cable)','3x10 failure · ters tutuş','cekis1-arkadan-ters-bilek-curl']];
 const NO_MACHINE_UPDATES=[
   {type:'İtiş 2',id:'variant-itis2-kadir-2026-11-28',name:'İtiş 2 2.1 · omuz, makinesiz',entries:[
     ['Shoulder Press (Dumbbell)','4x6-8 RIR 1-2','itis2-dambil-omuz-press'],
@@ -510,16 +518,22 @@ const NO_MACHINE_UPDATES=[
     ['Triceps Rope Pushdown','3x6-8 failure','itis2-halat-pushdown'],
     ['Triceps Pushdown','3x6-8 failure'],
     ['Cable Crunch','3x10-12 RIR 1','itis1-kablo-crunch']]},
-  // Çekiş 1 4.1 (29.11.2026, Programlayıcı, kullanıcının isteğiyle): bar row'dan sonra tek kol dambıl row eklendi (başlangıç 15 kg).
-  {type:'Çekiş 1',id:'variant-cekis1-ev41-2026-11-29',name:'Çekiş 1 4.1 · ev',entries:[
+  // Çekiş 4.1 (29.11.2026, Programlayıcı, kullanıcının isteğiyle): Salı bar row'dan sonra tek kol dambıl row (başlangıç 15 kg).
+  // İki çekiş gününde kol bloğu Kadir'in çekiş günüyle birebir aynı, süperset yok. Hammer curl'ün 2. turu Kadir'in 2.1'indeki gibi ayrı izlenir
+  // ('· 2. tur' adı, cekis1-incline-hammer-2). Kol hareketleri iki günde aynı geçmişi paylaşır. Cumartesi Güray bazlı yeniden yazıldı.
+  // İlk yayınlanan Salı 4.1'i (dambıl row'lu, eski kol bloklu) aynı gün bu liste değiştirdi: SUPERSEDED_VARIANTS.
+  {type:'Çekiş 1',id:'variant-cekis1-ev41b-2026-11-29',name:'Çekiş 1 4.1 · ev',entries:[
     ['Lat Pulldown (Cable)','3x6-8 RIR 1',null,'Lat Pulldown (Cable)'],
     ['Bent Over Row (Barbell)','3x6-8 RIR 1',null,'Bent Over Row (Barbell)'],
     ['Dumbbell Row','2x8-10 failure · her kol · 1 sn sık, 3 sn indir','cekis1-dambil-row'],
     ['Seated Cable Row - V Grip (Cable)','2x8-10 failure',null,'Seated Cable Row - V Grip (Cable)'],
-    ['Seated Incline Hammer Curl (Dumbbell)','3x6-10 failure','cekis1-incline-hammer'],
-    ['EZ Bar Biceps Curl','2x6-8 failure','cekis1-ez-bar-curl'],
-    ['Reverse Curl (Cable)','2x8-10 failure · süperset','cekis1-reverse-curl'],
-    ['Behind the Back Wrist Curl (Cable)','2x8-10 failure · süperset','cekis1-arkadan-bilek-curl']]},
+    ...KADIR_ARMS]},
+  {type:'Çekiş 2',id:'variant-cekis2-ev41-2026-11-29',name:'Çekiş 2 4.1 · ev',entries:[
+    ['Chest Supported Incline Row (Dumbbell)','3x8-10 RIR 1 · üstte 1 sn bekle','gogus-destekli-row'],
+    ['Lat Pulldown - Close Grip (Cable)','3x6-8 RIR 1','cekis2-dar-pulldown'],
+    ['Romanian Deadlift (Barbell)','2x6-8 RIR 2',null,['Romanian Deadlift (Barbell)','Romanian Deadlift']],
+    ['Bulgarian Split Squat (Dumbbell)','2x8 RIR 2 her bacak','cekis2-bulgarian-split-squat'],
+    ...KADIR_ARMS]},
   // İtiş 2 4.1 (29.11.2026, Programlayıcı, kullanıcının isteğiyle): Smith incline eklendi, sıra değişti; kol kısmı Pazartesi'nin (ve Kadir'in) aynısı,
   // baş üstü triceps çıktı (alternatif olarak kalır). Incline, skullcrusher ve düz bar pushdown Pazartesi'dekilerden ayrı izlenir (kendi kimlikleri).
   {type:'İtiş 2',id:'variant-itis2-ev41-2026-11-29',name:'İtiş 2 4.1 · ev',entries:[
@@ -536,7 +550,8 @@ const NO_MACHINE_UPDATES=[
 ];
 // Kısa süre yayında kalıp yerini yenisine bırakan sürümler: bir kere kaldırılır (yerine geleni aynı gün ekleniyor).
 const SUPERSEDED_VARIANTS=new Set(['variant-cekis2-makinesiz-2026-11-28','variant-cekis1-makinesiz-2026-11-28',
-  'variant-itis2-makinesiz-2026-11-28','variant-cekis1-makinesiz-v2-2026-11-28','variant-cekis2-makinesiz-v2-2026-11-28']);
+  'variant-itis2-makinesiz-2026-11-28','variant-cekis1-makinesiz-v2-2026-11-28','variant-cekis2-makinesiz-v2-2026-11-28',
+  'variant-cekis1-ev41-2026-11-29']);
 const TARGET_PATCHES=[['İtiş 2','variant-itis2-ev-2026-11-29','Front Raise (Cable)','2x8-10 failure','2x8-10 failure · tek kol, sırayla'],
   // 29.11.2026: 4.1'de pushdown'lar Kadir gibi 3'er set (Programlayıcı, kullanıcının isteğiyle).
   ...['variant-itis1-ev41-2026-11-29','variant-itis2-ev41-2026-11-29'].flatMap(vid=>['Triceps Rope Pushdown','Triceps Pushdown'].map(n=>[vid.includes('itis1')?'İtiş 1':'İtiş 2',vid,n,'2x6-8 failure','3x6-8 failure']))];
@@ -544,6 +559,10 @@ function knownExerciseId(type,name) {
   const key=targetName(name);
   const inProgram=[...(state.programs[type] || []),...Object.values(state.programs).flat()].find(e=>targetName(e.name)===key);
   if(inProgram)return inProgram.id;
+  // Seçili program o an başka bir sürümse (ör. kaldırılan bir sürümün yerine 1.1'e dönüldüyse) sürüm listelerindeki aynı adlı hareketin kimliği kullanılır, en yeni sürüm önce.
+  const libs=[state.variantLibraries?.[type],...Object.values(state.variantLibraries || {})].filter(Boolean);
+  const inVariant=libs.flatMap(l=>[...(l.variants || [])].reverse().flatMap(v=>v.entries || [])).find(e=>targetName(e.name)===key);
+  if(inVariant)return inVariant.id;
   return [...imported,...state.sessions].flatMap(r=>r.exercises || []).find(e=>targetName(e.name)===key)?.id;
 }
 function initializePrograms() {
@@ -1602,7 +1621,7 @@ async function offlineStatus() {
     if(reg?.installing) return 'Çevrimdışı dosyalar hazırlanıyor. Biraz sonra bu bölümü yeniden kontrol et.';
     if(reg?.waiting) return 'Yeni sürüm hazır. Güncellemeyi uygula düğmesine basabilirsin.';
     if(!reg?.active || !navigator.serviceWorker.controller) return 'Çevrimdışı henüz hazır değil. İlk kurulumdan sonra bu adresi yeniden aç.';
-    const keys=await caches.keys(), names=keys.filter(k=>k==='spor-pwa-v5-0-543d785d92');
+    const keys=await caches.keys(), names=keys.filter(k=>k==='spor-pwa-v5-0-9eb6896a9b');
     const required=['/','/app.js','/styles.css','/data/telegram-workouts.json','/manifest.webmanifest','/icons/apple-touch-icon.png','/icons/icon-192.png','/icons/icon-512.png'];
     for(const name of names) {const cache=await caches.open(name);const hit=await Promise.all(required.map(p=>cache.match(p)));if(hit.every(r=>r?.ok))return 'Çevrimdışı hazır: uygulama dosyaları önbellekte. Verilerin bu cihazda saklanır.';}
     return 'Çevrimdışı henüz hazır değil; uygulama dosyalarının önbelleği tamamlanmamış.';
