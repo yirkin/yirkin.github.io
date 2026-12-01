@@ -1008,7 +1008,10 @@ function matchingExercises(record,id) { const ids=historyIds(id); return record.
 function historyFor(id) {
   allRecords();const ids=historyIds(id);
   const pool=ids.length===1?(historyIndex.get(id) || []):(()=>{const hit=new Set(ids.flatMap(i=>historyIndex.get(i) || []));return recordsCache.filter(r=>hit.has(r));})();
-  return pool.filter(r => r.id !== draft().id && !(r.source === 'local' && r.date === currentDay && r.typeGuess === selectedType) && matchingExercises(r,id).length);
+  const all=pool.filter(r => r.id !== draft().id && !(r.source === 'local' && r.date === currentDay && r.typeGuess === selectedType) && matchingExercises(r,id).length);
+  // Aynı hareket iki günde varsa (ör. incline İtiş 1 ve İtiş 2) her gün kendi kaydını görür; o günde hiç kaydı yoksa diğer günlerinki gösterilir.
+  const sameDay=all.filter(r=>r.typeGuess===selectedType);
+  return sameDay.length?sameDay:all;
 }
 function references(id,index) {
   return historyFor(id).slice(0,4).map(r => {
