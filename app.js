@@ -589,6 +589,18 @@ const NO_MACHINE_UPDATES=[
     ['Skullcrusher (Barbell)','3x6-15 son set failure','itis2-ev-skullcrusher'],
     ['Triceps Pushdown','3x6-7 failure'],
     ['Triceps Rope Pushdown','3x6-7 failure','itis1-halat-pushdown']]},
+  // 5.3 · spor salonu (01.12.2026, aynı gün): kullanıcı netleştirdi — Cable Crossover (yukarıdan halat/kablo) ile Pec Deck/Chest Fly
+  // (makineye oturup kolları önde birleştirme) farklı hareketler; ikisi de ayrı ayrı kalsın, Chest Fly (Machine) eklendi.
+  {type:'İtiş 1',id:'variant-itis1-salon53-2026-12-01',name:'İtiş 1 5.3 · spor salonu',entries:[
+    ['Incline Dumbbell Press','3x6-8 RIR 1'],
+    ['Bench Press','3x6-8 RIR 1 son set failure'],
+    ['Cable Fly Crossovers','3x10-12 failure',null,['Cable Fly Crossovers','Cable Cross']],
+    ['Chest Fly (Machine)','2x10-12 failure','itis1-pec-deck'],
+    ['Rear Delt Reverse Fly (Machine)','3x8-10 RIR 1','itis1-makine-rear-delt'],
+    ['Lateral Raise (Dumbbell)','3x8-10 RIR 1',null,['Lateral Raise (Dumbbell)','Lateral Raise']],
+    ['Skullcrusher (Barbell)','3x6-15 son set failure','itis2-ev-skullcrusher'],
+    ['Triceps Pushdown','3x6-7 failure'],
+    ['Triceps Rope Pushdown','3x6-7 failure','itis1-halat-pushdown']]},
   // 5.0 · genel salon (01.12.2026, bu oturumdan): Çekiş 1 — sırt Kadir'den birebir (set sayıları değiştirilmedi), kol bloğu da Kadir'in
   // tam hacmi (KADIR_ARMS, hiç düşürülmedi — kullanıcının net isteği). "Chest-Supported Row (Machine)" geçici: kullanıcının salonunda
   // bu makine yoksa gerçek adını söyleyecek, o zaman isim/id güncellenir.
