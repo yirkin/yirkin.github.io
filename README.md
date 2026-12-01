@@ -1,0 +1,70 @@
+# Spor Defteri — nasıl çalışıyor, nasıl değişiklik yapılır
+
+Bu not, `app.js`'i okuyarak çıkarıldı (Drive'daki eski tasarım notları değil, kodun kendisi — en güncel doğru kaynak budur). Canlı site: `yirkin.github.io` (GitHub Pages, `main` dalına push edince ~1-2 dk içinde yayına girer).
+
+## Genel yapı
+
+- **Veri saklama:** Tarayıcının `localStorage`'ında, `spor-defteri-v1` anahtarıyla. Cihaza/tarayıcıya özel — otomatik senkron yok.
+- **5 program türü:** `TYPES = ['İtiş 1', 'Çekiş 1', 'Bacak', 'İtiş 2', 'Çekiş 2']`.
+- **Her tür için birden çok "sürüm" (variant) saklanır:** `state.variantLibraries[tür] = {selectedId, variants:[{id, name, source, entries}]}`. Kullanıcı ayarlardan sürümler arasında geçiş yapabilir; `selectedId` şu an aktif/gösterilen sürümü belirler.
+- **Her sürümün `entries`'i** o günün hareket listesi: `{id, name, target, targetSets, origin, referenceId, hidden}`.
+
+## Yeni bir program sürümü eklemek (en sık yapılan iş)
+
+Kod tabanı bunu **`NO_MACHINE_UPDATES`** dizisine (satır ~406) yeni bir obje eklemekle yapıyor — adı yanıltıcı, aslında "sonradan eklenen her program güncellemesi" burada. `initializePrograms()` içindeki döngü bu listeyi okuyup her girdiyi ilgili türün `variantLibraries`'ine ekliyor ve **otomatik olarak seçili/varsayılan** yapıyor (kullanıcı hiçbir şey yapmadan açılışta görür).
+
+```js
+{type:'İtiş 1', id:'variant-itis1-salon-2026-12-01', name:'İtiş 1 5.0 · spor salonu', entries:[
+  ['Hareket Adı', 'set×tekrar hedefi', 'özel-id-veya-null', 'ayni-hareketin-eski-adi-veya-null'],
+  ...
+]}
+```
+
+Her satır `[name, target, id, sameAs]`:
+- **`name`**: Ekranda görünen hareket adı.
+- **`target`**: Bkz. "Hedef metni formatı" aşağıda.
+- **`id`** (opsiyonel): Elle verilen sabit kimlik. Verilirse direkt kullanılır.
+- **`sameAs`** (opsiyonel, id boşsa bakılır): Bu isim(ler)le eşleşen, **önceden var olan** bir hareketin kimliğini bulup kullanır (tek string ya da `[a,b]` dizisi olabilir). Hiçbiri bulunamazsa otomatik `${sürüm-id}-${sıraNo}` kimliği üretilir.
+
+**Kimlik (id) neden önemli:** Bir hareketin geçmiş kiloları/setleri o hareketin `id`'sine bağlı tutuluyor. Aynı hareketi yeni bir sürümde de aynı `id` ile yazarsan, kullanıcı "geçen sefer" geçmişini görmeye devam eder. Farklı bir `id` verirsen (ya da hiç eşleşme bulunmazsa), o hareket sıfırdan bir geçmişle başlar. **Var olan bir hareketi değiştirmeden tekrar yazıyorsan, mutlaka eski `id`'sini bul ve kullan** (dosyada `grep` ile ara).
+
+Bir hareketin bazı günlerde ayrı, bazı günlerde paylaşımlı geçmişi olabilir (örn. `itis1-tek-kol-kablo-lateral` vs `itis2-tek-kol-kablo-lateral` — Pazartesi ve Cuma ayrı izleniyor, ama Pazartesi'nin Cable Crossover'ı Cuma'yla ortak izleniyor). Hangi hareketin ayrı/ortak izlendiğini anlamak için dosyadaki yorum satırlarına ve `ID_PATCHES` dizisine bak.
+
+**Tekrarlanan hareket blokları:** Kadir'in kol bloğu `KADIR_ARMS` (Salı) ve `KADIR_ARMS_CMT` (Cumartesi, otomatik türetilmiş) sabitlerinde tutuluyor; yeni bir sürüme eklemek için `...KADIR_ARMS` şeklinde yayıyorsun (spread), kopyala-yapıştır yapmana gerek yok.
+
+## Hedef metni formatı (`target`)
+
+`parseTarget()` fonksiyonu bunu parse ediyor. Kabul ettiği kalıp:
+
+```
+<sayı>x<tekrar>[ yoğunluk] [+ <sayı>x<tekrar>[ yoğunluk] ...] [ son set <yoğunluk>]
+```
+
+- `<tekrar>`: tek sayı (`8`), aralık (`6-8`, küçük-büyük sıralı olmalı) ya da `max`.
+- Birden fazla blok `+` ile ayrılır (örn. piramit için: `1x15 + 1x12 + 1x10 son set failure`).
+- **Önemli:** `15-12-10` gibi üç sayılı tek bir "aralık" YAZILAMAZ — regex sadece iki sayılı aralığı tanır. Piramit/azalan tekrar yazacaksan yukarıdaki gibi `+` ile ayrı bloklara böl.
+- Toplam set sayısı (`totalSets`) 30'u geçemez.
+- Format tanınmazsa `parseTarget` `null` döner ve `.totalSets` erişimi **uygulamayı tamamen kırar** (açılışta çöker). **Her yeni `target` stringini eklemeden önce Node'da test et:**
+
+```bash
+node -e "
+$(sed -n '32,57p' app.js)
+console.log(parseTarget('3x6-8 RIR 1'));
+"
+```
+
+## Değişiklik yapma akışı
+
+1. `git clone --depth 1 https://github.com/yirkin/yirkin.github.io`
+2. `app.js`'te `NO_MACHINE_UPDATES` dizisinin sonuna yeni obje(ler) ekle (yukarıdaki formatta).
+3. Yeni `target` stringlerini Node'da test et (yukarıdaki komut).
+4. `node --check app.js` ile sözdizimi kontrolü.
+5. Commit + `git push origin main`. GitHub Pages otomatik yayınlar (~1-2 dk).
+6. Kullanıcı uygulamayı açtığında/yenilediğinde migration otomatik çalışır, yeni sürüm seçili gelir. Eski sürümler listede kalır (silinmez), kullanıcı isterse geri dönebilir.
+
+## Diğer notlar
+
+- **`ORIGINAL_PROGRAM`**: Güray'ın orijinal, değiştirilemez (`deepFreeze`) referans tablosu. Buna dokunulmaz, sadece okunur.
+- **Hareket alternatifleri/ipuçları** (makine doluysa ne yapılır vb.) dosyada ~740. satırdan sonra bir obje içinde (`alternatifler:[...]`), hareket adının küçük harfli/boşluksuz hali (`targetName()`) ile anahtarlanıyor. Buraya da eklenebilir ama zorunlu değil.
+- **Fotoğraf/animasyon:** `icons/` ve `data/` altında; bu projede kullanıcı özellikle istemedikçe eklenmiyor.
+- **Hevy linki:** Bazı eski sürümlerde var (hareket id'siyle eşleşen Hevy kod), ama zorunlu alan değil — yoksa sorun olmaz.
