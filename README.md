@@ -59,12 +59,14 @@ console.log(parseTarget('3x6-8 RIR 1'));
 2. `app.js`'te `NO_MACHINE_UPDATES` dizisinin sonuna yeni obje(ler) ekle (yukarıdaki formatta).
 3. Yeni `target` stringlerini Node'da test et (yukarıdaki komut).
 4. `node --check app.js` ile sözdizimi kontrolü.
-5. Commit + `git push origin main`. GitHub Pages otomatik yayınlar (~1-2 dk).
+5. **`sw.js`'teki `CACHE_NAME`'i mutlaka değiştir** (örn. `cat app.js styles.css index.html | sha256sum | cut -c1-10` ile yeni ek). Servis çalışanı `app.js`'i yalnız önbellekten verir; `sw.js` aynı kalırsa telefon eski sürümde kalır.
+6. Commit + `git push origin main`. GitHub Pages otomatik yayınlar (~1-2 dk).
 6. Kullanıcı uygulamayı açtığında/yenilediğinde migration otomatik çalışır, yeni sürüm seçili gelir. Eski sürümler listede kalır (silinmez), kullanıcı isterse geri dönebilir.
 
 ## Diğer notlar
 
 - **`ORIGINAL_PROGRAM`**: Güray'ın orijinal, değiştirilemez (`deepFreeze`) referans tablosu. Buna dokunulmaz, sadece okunur.
 - **Hareket alternatifleri/ipuçları** (makine doluysa ne yapılır vb.) dosyada ~740. satırdan sonra bir obje içinde (`alternatifler:[...]`), hareket adının küçük harfli/boşluksuz hali (`targetName()`) ile anahtarlanıyor. Buraya da eklenebilir ama zorunlu değil.
-- **Fotoğraf/animasyon:** `icons/` ve `data/` altında; bu projede kullanıcı özellikle istemedikçe eklenmiyor.
+- **Hevy kimliği:** `HEVY_EXERCISE` (hareket adı küçük harfle → 8 haneli kimlik). Kimlikler Drive'daki `hevy-kimlikleri.tsv`'den (448 hareket); her harekette olmalı.
+- **Görseller:** Flow görseli varsa (`FLOW_MEDIA`, `data/flow/<kimlik>.jpg/.mp4`) o gösterilir; yoksa `data/hareket/<kimlik>-0/1.jpg` fotoğrafı (free-exercise-db, 144×96). Yeni fotoğraf eklersen kimliği `HAREKET_FOTO` setine de ekle.
 - **Hevy linki:** Bazı eski sürümlerde var (hareket id'siyle eşleşen Hevy kod), ama zorunlu alan değil — yoksa sorun olmaz.
