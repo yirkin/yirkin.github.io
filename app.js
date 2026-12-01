@@ -392,7 +392,8 @@ const MACHINE_LEG=[['Hack Squat','3x6-8 RIR 2'],['Yatay Leg Press','3x10 RIR 1-2
 // 4.1 çekiş günlerinin kol bloğu (Kadir'in çekiş günü, 29.11.2026). Kimlikler 2.1/3.0/4.0'daki kol hareketleriyle aynı, geçmiş devam eder.
 const KADIR_ARMS=[
   ['Seated Incline Hammer Curl (Dumbbell)','4x6-10 failure','cekis1-incline-hammer'],
-  ['EZ Bar Biceps Curl','3x6-7 failure','cekis1-ez-bar-curl'],
+  // 01.12.2026: ev kısıtı kalktığı için Kadir'in gerçek hareketine (Preacher Curl, Machine) döndü; kimlik aynı kaldı (eski EZ Bar Curl'ün devamı).
+  ['Preacher Curl (Machine)','3x6-7 failure','cekis1-ez-bar-curl'],
   ['Seated Incline Hammer Curl (Dumbbell) · 2. tur','3x7 failure','cekis1-incline-hammer-2'],
   ['Reverse Curl (Cable)','4x7-10 failure','cekis1-reverse-curl'],
   ['Behind the Back Wrist Curl (Cable)','3x8 failure','cekis1-arkadan-bilek-curl'],
@@ -562,7 +563,45 @@ const NO_MACHINE_UPDATES=[
     ['Cable Fly Crossovers','1x15 + 1x12 + 1x10 son set failure',null,['Cable Fly Crossovers','Cable Cross']],
     ['Shoulder Press (Machine)','2x6-8 RIR 1','itis1-makine-omuz-press'],
     ['Single Arm Lateral Raise (Cable)','2x10-12 RIR 1','itis1-tek-kol-kablo-lateral'],
-    ['Skullcrusher (Barbell)','3x6-15 son set failure','itis2-ev-skullcrusher']]}
+    ['Skullcrusher (Barbell)','3x6-15 son set failure','itis2-ev-skullcrusher']]},
+  // 5.0 · genel salon (01.12.2026, bu oturumdan): Çekiş 1 — sırt Kadir'den birebir (set sayıları değiştirilmedi), kol bloğu da Kadir'in
+  // tam hacmi (KADIR_ARMS, hiç düşürülmedi — kullanıcının net isteği). "Chest-Supported Row (Machine)" geçici: kullanıcının salonunda
+  // bu makine yoksa gerçek adını söyleyecek, o zaman isim/id güncellenir.
+  {type:'Çekiş 1',id:'variant-cekis1-salon-2026-12-01',name:'Çekiş 1 5.0 · genel salon',entries:[
+    ['Lat Pulldown (Cable)','4x7-10 failure',null,'Lat Pulldown (Cable)'],
+    ['Chest-Supported Row (Machine)','3x7-8 failure','cekis1-chest-supported-row'],
+    ['Seated Cable Row - V Grip (Cable)','3x7-8 failure',null,'Seated Cable Row - V Grip (Cable)'],
+    ['Rope Straight Arm Pulldown','3x7-8 failure','cekis1-rope-straight-arm-pulldown'],
+    ['Back Extension (Weighted)','2x10 RIR 1-2','cekis1-back-extension'],
+    ...KADIR_ARMS]},
+  // 5.0 · genel salon: Çekiş 2 — sırt Berkay'dan (farklı açı, Salı'yla çakışmıyor), kol bloğu Kadir'in aynısı (Cumartesi'ye özel kimliklerle,
+  // KADIR_ARMS_CMT), bacak ÇIKARILDI (kullanıcı: Berkay/Kadir de haftada tek gün bacak yapıyor, biz de öyle yapalım — tek bacak günü Çarşamba).
+  {type:'Çekiş 2',id:'variant-cekis2-salon-2026-12-01',name:'Çekiş 2 5.0 · genel salon',entries:[
+    ['Bent Over Row (Barbell)','3x6-8 RIR 1',null,'Bent Over Row (Barbell)'],
+    ['Lat Pulldown - Close Grip (Cable)','3x6-8 RIR 1','cekis2-dar-pulldown'],
+    ['Face Pull','2x12-15 failure','face-pull'],
+    ...KADIR_ARMS_CMT]},
+  // 5.0 · genel salon: İtiş 2 — omuz öncelikli (Berkay'ın Push B yapısı: DB shoulder press + lateral raise machine ana hareketler,
+  // göğüs ikincil), triceps Kadir'in İtiş bloğunun kalan 2/3'ü (rope pushdown + düz bar pushdown; skullcrusher Pazartesi'de).
+  {type:'İtiş 2',id:'variant-itis2-salon-2026-12-01',name:'İtiş 2 5.0 · genel salon',entries:[
+    ['Shoulder Press (Dumbbell)','3x6-8 RIR 1','itis2-dambil-omuz-press'],
+    ['Lateral Raise (Machine)','3x8-10 failure','itis2-lateral-raise-machine'],
+    ['Incline Dumbbell Press','2x6-8 RIR 1'],
+    ['Low Cable Fly Crossovers','2x10-12 failure','itis2-alttan-kablo-fly'],
+    ['Triceps Rope Pushdown','3x6-7 failure','itis2-halat-pushdown'],
+    ['Triceps Pushdown','3x6-7 failure'],
+    ['Front Raise (Cable)','2x8-10 failure · tek kol, sırayla','itis2-kablo-front-raise'],
+    ['Shrug (Barbell)','2x7-8 failure','itis2-bar-shrug']]},
+  // 3.0 · genel salon: Bacak — mevcut "2.0 · makineli" (bacak-programi.md, kullanıcının kendi onaylı programı) aynı kimliklerle korunur,
+  // tek eklenen Hip Thrust (kullanıcı: "eklensin, farketmez" — RDL'nin yanına, posterior chain grubu birlikte).
+  {type:'Bacak',id:'variant-bacak-salon-2026-12-01',name:'Bacak 3.0 · genel salon',entries:[
+    ['Hack Squat','3x6-8 RIR 2','bacak-makineli-1'],
+    ['Yatay Leg Press','3x10 RIR 1-2','bacak-makineli-2'],
+    ['Oturarak Leg Curl','3x8-12 RIR 0-1 son set failure','bacak-makineli-3'],
+    ['Smith RDL','3x8-10 RIR 2','bacak-makineli-4'],
+    ['Hip Thrust (Smith Machine)','3x10-12 RIR 1','bacak-hip-thrust'],
+    ['Leg Extension','3x10-12 RIR 0-1 son set failure','bacak-makineli-5'],
+    ['Hip Adduction','2x12-15 RIR 0-1','bacak-makineli-6']]}
 ];
 // Kısa süre yayında kalıp yerini yenisine bırakan sürümler: bir kere kaldırılır (yerine geleni aynı gün ekleniyor).
 const SUPERSEDED_VARIANTS=new Set(['variant-cekis2-makinesiz-2026-11-28','variant-cekis1-makinesiz-2026-11-28',
