@@ -552,7 +552,17 @@ const NO_MACHINE_UPDATES=[
     ['Shrug (Barbell)','2x7-8 failure','itis2-bar-shrug'],
     ['Skullcrusher (Barbell)','3x6-10 son set failure','itis2-ev-skullcrusher'],
     ['Triceps Rope Pushdown','3x6-8 failure','itis2-halat-pushdown'],
-    ['Triceps Pushdown','3x6-8 failure','itis2-ev-duz-pushdown']]}
+    ['Triceps Pushdown','3x6-8 failure','itis2-ev-duz-pushdown']]},
+  // 5.0 · spor salonu (01.12.2026, bu oturumdan): ev kısıtı kalktı, normal salon. Sadece İtiş 1 güncellendi (kullanıcı hızlıca istedi).
+  // Berkay'ın göğüs öncelikli Push A yapısı + Kadir'in skullcrusher'ı (triceps bloğunun 1/3'ü, diğer 2/3'ü İtiş 2'de duruyor, henüz değişmedi).
+  // Hevy linki ve animasyon bilerek eklenmedi (kullanıcı istemedi). Çekiş 1/2, Bacak, İtiş 2 henüz güncellenmedi, eski (4.1 · ev) hali geçerli.
+  {type:'İtiş 1',id:'variant-itis1-salon-2026-12-01',name:'İtiş 1 5.0 · spor salonu',entries:[
+    ['Incline Dumbbell Press','3x6-8 RIR 1'],
+    ['Bench Press','3x6-8 RIR 1 son set failure'],
+    ['Cable Fly Crossovers','1x15 + 1x12 + 1x10 son set failure',null,['Cable Fly Crossovers','Cable Cross']],
+    ['Shoulder Press (Machine)','2x6-8 RIR 1','itis1-makine-omuz-press'],
+    ['Single Arm Lateral Raise (Cable)','2x10-12 RIR 1','itis1-tek-kol-kablo-lateral'],
+    ['Skullcrusher (Barbell)','3x6-15 son set failure','itis2-ev-skullcrusher']]}
 ];
 // Kısa süre yayında kalıp yerini yenisine bırakan sürümler: bir kere kaldırılır (yerine geleni aynı gün ekleniyor).
 const SUPERSEDED_VARIANTS=new Set(['variant-cekis2-makinesiz-2026-11-28','variant-cekis1-makinesiz-2026-11-28',
