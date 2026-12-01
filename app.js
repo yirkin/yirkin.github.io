@@ -564,6 +564,17 @@ const NO_MACHINE_UPDATES=[
     ['Shoulder Press (Machine)','2x6-8 RIR 1','itis1-makine-omuz-press'],
     ['Single Arm Lateral Raise (Cable)','2x10-12 RIR 1','itis1-tek-kol-kablo-lateral'],
     ['Skullcrusher (Barbell)','3x6-15 son set failure','itis2-ev-skullcrusher']]},
+  // 5.1 · spor salonu (01.12.2026, aynı gün): Berkay'dan (WhatsApp) güncel tavsiye — ön omuz zaten 2 pres hareketinde (Incline DB + Bench)
+  // çalışıyor, o yüzden ayrı ön omuz/lateral tek başına yetmez: "arka omuz + lateral" ikilisi, ağır kilo, 2-3 set. Diğer hareketler aynı
+  // kimliklerle korundu (geçmiş kaybolmaz); sadece lateral satırı ikiye bölündü.
+  {type:'İtiş 1',id:'variant-itis1-salon51-2026-12-01',name:'İtiş 1 5.1 · spor salonu',entries:[
+    ['Incline Dumbbell Press','3x6-8 RIR 1'],
+    ['Bench Press','3x6-8 RIR 1 son set failure'],
+    ['Cable Fly Crossovers','1x15 + 1x12 + 1x10 son set failure',null,['Cable Fly Crossovers','Cable Cross']],
+    ['Shoulder Press (Machine)','2x6-8 RIR 1','itis1-makine-omuz-press'],
+    ['Rear Delt Reverse Fly (Machine)','3x8-10 RIR 1','itis1-makine-rear-delt'],
+    ['Single Arm Lateral Raise (Cable)','3x8-10 RIR 1','itis1-tek-kol-kablo-lateral'],
+    ['Skullcrusher (Barbell)','3x6-15 son set failure','itis2-ev-skullcrusher']]},
   // 5.0 · genel salon (01.12.2026, bu oturumdan): Çekiş 1 — sırt Kadir'den birebir (set sayıları değiştirilmedi), kol bloğu da Kadir'in
   // tam hacmi (KADIR_ARMS, hiç düşürülmedi — kullanıcının net isteği). "Chest-Supported Row (Machine)" geçici: kullanıcının salonunda
   // bu makine yoksa gerçek adını söyleyecek, o zaman isim/id güncellenir.
