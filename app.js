@@ -601,6 +601,19 @@ const NO_MACHINE_UPDATES=[
     ['Skullcrusher (Barbell)','3x6-15 son set failure','itis2-ev-skullcrusher'],
     ['Triceps Pushdown','3x6-7 failure'],
     ['Triceps Rope Pushdown','3x6-7 failure','itis1-halat-pushdown']]},
+  // 5.4 · spor salonu (01.12.2026, aynı gün): kullanıcı set sayılarını son haline getirdi — Incline/Bench/Lateral zaten 3 sette doğruydu
+  // (dokunulmadı); Chest Fly (Machine) 2'den 3 sete çıktı; Cable Crossover 3'ten 2 sete indi; triceps hareketleri zaten 2-3 set
+  // aralığındaydı (dokunulmadı). Incline Press'teki piramit/ısınma fikri kullanıcı tarafından geri çekildi, uygulanmadı.
+  {type:'İtiş 1',id:'variant-itis1-salon54-2026-12-01',name:'İtiş 1 5.4 · spor salonu',entries:[
+    ['Incline Dumbbell Press','3x6-8 RIR 1'],
+    ['Bench Press','3x6-8 RIR 1 son set failure'],
+    ['Cable Fly Crossovers','2x10-12 failure',null,['Cable Fly Crossovers','Cable Cross']],
+    ['Chest Fly (Machine)','3x10-12 failure','itis1-pec-deck'],
+    ['Rear Delt Reverse Fly (Machine)','3x8-10 RIR 1','itis1-makine-rear-delt'],
+    ['Lateral Raise (Dumbbell)','3x8-10 RIR 1',null,['Lateral Raise (Dumbbell)','Lateral Raise']],
+    ['Skullcrusher (Barbell)','3x6-15 son set failure','itis2-ev-skullcrusher'],
+    ['Triceps Pushdown','3x6-7 failure'],
+    ['Triceps Rope Pushdown','3x6-7 failure','itis1-halat-pushdown']]},
   // 5.0 · genel salon (01.12.2026, bu oturumdan): Çekiş 1 — sırt Kadir'den birebir (set sayıları değiştirilmedi), kol bloğu da Kadir'in
   // tam hacmi (KADIR_ARMS, hiç düşürülmedi — kullanıcının net isteği). "Chest-Supported Row (Machine)" geçici: kullanıcının salonunda
   // bu makine yoksa gerçek adını söyleyecek, o zaman isim/id güncellenir.
