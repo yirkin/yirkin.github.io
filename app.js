@@ -575,6 +575,20 @@ const NO_MACHINE_UPDATES=[
     ['Rear Delt Reverse Fly (Machine)','3x8-10 RIR 1','itis1-makine-rear-delt'],
     ['Single Arm Lateral Raise (Cable)','3x8-10 RIR 1','itis1-tek-kol-kablo-lateral'],
     ['Skullcrusher (Barbell)','3x6-15 son set failure','itis2-ev-skullcrusher']]},
+  // 5.2 · spor salonu (01.12.2026, aynı gün): kullanıcı netleştirdi — (1) Cable Crossover piramit DEĞİL, düz set; (2) omuzda 3 ayrı
+  // hareket (press+rear delt+lateral) fazla geldi, İtiş 1 göğüs günü olduğu için Shoulder Press ÇIKARILDI (incline+bench zaten ön omuzu
+  // yeterince çalıştırıyor, Berkay'ın WhatsApp'taki görüşüyle de uyumlu: "ön omzun zaten çalışıyo preslerde"). Lateral raise tek kol
+  // kablodan çift kol dambıle döndü. Triceps'e Kadir'in kalan 2 hareketi de eklendi (düz bar + halat pushdown) — artık İtiş 1'de Kadir'in
+  // 3 triceps hareketinin hepsi var; İtiş 2'deki aynı hareketler (rope+düz bar) şimdilik dokunulmadı, çakışırsa kullanıcı söyleyince bakılır.
+  {type:'İtiş 1',id:'variant-itis1-salon52-2026-12-01',name:'İtiş 1 5.2 · spor salonu',entries:[
+    ['Incline Dumbbell Press','3x6-8 RIR 1'],
+    ['Bench Press','3x6-8 RIR 1 son set failure'],
+    ['Cable Fly Crossovers','3x10-12 failure',null,['Cable Fly Crossovers','Cable Cross']],
+    ['Rear Delt Reverse Fly (Machine)','3x8-10 RIR 1','itis1-makine-rear-delt'],
+    ['Lateral Raise (Dumbbell)','3x8-10 RIR 1',null,['Lateral Raise (Dumbbell)','Lateral Raise']],
+    ['Skullcrusher (Barbell)','3x6-15 son set failure','itis2-ev-skullcrusher'],
+    ['Triceps Pushdown','3x6-7 failure'],
+    ['Triceps Rope Pushdown','3x6-7 failure','itis1-halat-pushdown']]},
   // 5.0 · genel salon (01.12.2026, bu oturumdan): Çekiş 1 — sırt Kadir'den birebir (set sayıları değiştirilmedi), kol bloğu da Kadir'in
   // tam hacmi (KADIR_ARMS, hiç düşürülmedi — kullanıcının net isteği). "Chest-Supported Row (Machine)" geçici: kullanıcının salonunda
   // bu makine yoksa gerçek adını söyleyecek, o zaman isim/id güncellenir.
