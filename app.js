@@ -651,7 +651,20 @@ const NO_MACHINE_UPDATES=[
     ['Smith RDL','3x8-10 RIR 2','bacak-makineli-4'],
     ['Hip Thrust (Smith Machine)','3x10-12 RIR 1','bacak-hip-thrust'],
     ['Leg Extension','3x10-12 RIR 0-1 son set failure','bacak-makineli-5'],
-    ['Hip Adduction','2x12-15 RIR 0-1','bacak-makineli-6']]}
+    ['Hip Adduction','2x12-15 RIR 0-1','bacak-makineli-6']]},
+  // 5.1 (02.12.2026): kullanıcı Seated Incline Hammer Curl'ün 2. turunu çıkardı; sırt ve kalan kol hareketleri aynı kimliklerle.
+  {type:'Çekiş 1',id:'variant-cekis1-salon51-2026-12-02',name:'Çekiş 1 5.1 · genel salon',entries:[
+    ['Lat Pulldown (Cable)','4x7-10 failure',null,'Lat Pulldown (Cable)'],
+    ['Chest-Supported Row (Machine)','3x7-8 failure','cekis1-chest-supported-row'],
+    ['Seated Cable Row - V Grip (Cable)','3x7-8 failure',null,'Seated Cable Row - V Grip (Cable)'],
+    ['Rope Straight Arm Pulldown','3x7-8 failure','cekis1-rope-straight-arm-pulldown'],
+    ['Back Extension (Weighted)','2x10 RIR 1-2','cekis1-back-extension'],
+    ...KADIR_ARMS.filter(([n])=>!n.endsWith('· 2. tur'))]},
+  {type:'Çekiş 2',id:'variant-cekis2-salon51-2026-12-02',name:'Çekiş 2 5.1 · genel salon',entries:[
+    ['Bent Over Row (Barbell)','3x6-8 RIR 1',null,'Bent Over Row (Barbell)'],
+    ['Lat Pulldown - Close Grip (Cable)','3x6-8 RIR 1','cekis2-dar-pulldown'],
+    ['Face Pull','2x12-15 failure','face-pull'],
+    ...KADIR_ARMS_CMT.filter(([n])=>!n.endsWith('· 2. tur'))]}
 ];
 // Kısa süre yayında kalıp yerini yenisine bırakan sürümler: bir kere kaldırılır (yerine geleni aynı gün ekleniyor).
 const SUPERSEDED_VARIANTS=new Set(['variant-cekis2-makinesiz-2026-11-28','variant-cekis1-makinesiz-2026-11-28',
