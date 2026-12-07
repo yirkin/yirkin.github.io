@@ -73,6 +73,13 @@ console.log(parseTarget('3x6-8 RIR 1'));
 
 `useAlternative()` yeni satıra `altOf` (asıl hareketin kimliği) ve `altOfName` yazar. Böyle bir satırda kart "⇄ değiştir / geri dön" gösterir; pencere asıl hareketin listesini açar, en üstte "Asıl harekete dön" durur. Alternatif, asıl hareketin hedefini kullanır (`exerciseTarget`).
 
+## Hareket rehberi: kas haritası ve kas kartları (6.1, 07.12.2026)
+
+- Fotoğrafa ya da animasyona basınca `openExerciseGuide()` açılır. Animasyon yoksa (`EX_GUIDE` girdisinde `anim:null`) hareketin iki fotoğrafı görünür; Flow videosu varsa o.
+- **Kas haritası** `muscleMapSVG(g, all)`: ön ve arka vücut, her kas `ANAT_SHAPES` içinde kendi yoluyla (yarım vücut çizilir, aynası alınır). Çalışan kaslar kırmızı (çok) / turuncu (az), adları kenarda çizgiyle kasa bağlanır (`ANAT_ANCHOR`, `ANAT_LBL`). `all=true` bütün kasların adını gösterir ("Bütün kasların yerini göster").
+- **Kas kartları** `kasKartHTML()`: `MUSCLE_INFO[kod]` (Türkçe ad, bilimsel ad, nerede, ne işe yarar) ve `data/kas/<kod>.jpg` görseli. Görseller Wikimedia Commons'tan, kamu malı ya da CC BY-SA; her kartın altında yazar ve lisans yazar. Kaynak listesi `data/kas/KAYNAK.md`, kodda `KAS_GORSEL`.
+- Yeni kas kodu eklersen: `MUSCLE_TR`, `MUSCLE_SHORT`, `MUSCLE_INFO`, `KAS_GORSEL` (+ görsel), haritada `ANAT_SHAPES` ve `ANAT_ANCHOR`, `ANAT_LBL`.
+
 ## Diğer notlar
 
 - **`ORIGINAL_PROGRAM`**: Güray'ın orijinal, değiştirilemez (`deepFreeze`) referans tablosu. Buna dokunulmaz, sadece okunur.

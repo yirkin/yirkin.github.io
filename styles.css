@@ -87,3 +87,23 @@ header{top:0;margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:calc
 .alt-thumb img+img{animation:ex-flip 2.4s steps(1,end) infinite}
 @media (prefers-reduced-motion:reduce){.alt-thumb img+img{animation:none;opacity:0}}
 .alt-item .alt-text{flex:1}
+/* Kas kartları ve fotoğraflı rehber (07.12.2026) */
+.guide-muscles{flex-direction:column;align-items:stretch}
+.muscle-map{flex:none;width:100%;max-width:420px;margin:0 auto;display:block;padding:4px 0}
+.guide-muscles ul{display:flex;flex-wrap:wrap;gap:2px 12px}
+.guide-muscles li.small{flex-basis:100%}
+button.ex-thumb{padding:0;cursor:pointer}
+.guide-photos{display:flex;gap:2px;aspect-ratio:3/1;background:#fff}
+.guide-photos img{flex:1;min-width:0;width:50%;height:100%;object-fit:contain}
+.kas-bolum{margin-top:4px}
+.kas-kart{display:flex;gap:10px;align-items:flex-start;padding:8px;margin:6px 0;border:1px solid var(--line);border-left:4px solid #ff3b30;border-radius:10px;background:var(--card)}
+.kas-kart.sec{border-left-color:#ff9f0a}
+.kas-gorsel{flex:0 0 92px;width:92px;height:110px;border-radius:8px;overflow:hidden;background:#fff;display:block}
+.kas-gorsel img{width:100%;height:100%;object-fit:contain;display:block}
+.kas-metin{flex:1;min-width:0;font-size:12.5px;line-height:1.4}
+.kas-metin p{margin:2px 0}
+.kas-ad{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:14px}
+.kas-seviye{font-size:11px;font-weight:600;padding:1px 6px;border-radius:999px;background:rgba(255,59,48,.15);color:#ff6b61}
+.kas-kart.sec .kas-seviye{background:rgba(255,159,10,.15);color:#ffb340}
+.kas-sci{font-style:italic;opacity:.8}
+.kas-kaynak{font-size:10px;opacity:.6}

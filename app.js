@@ -1198,7 +1198,7 @@ function render() {
   $('#cards').innerHTML = draft().exercises.map((e,i) => {
     const target=exerciseTarget(e), parsed=parseTarget(target);
     const hv=hevyId(e.name), hevyURL=hv?`https://hevy.com/exercise/${hv}`:'', guide=exGuide(e.name), fk=flowKey(e.name), photo=hv && !fk && HAREKET_FOTO.has(hv);
-    return `<section class="card ${exerciseOrigin(e)==="reference"?"":"personal-movement"}" data-card="${i}"><div class="card-head"><button class="handle" aria-label="${escapeHTML(e.name)} sırasını sürükleyerek değiştir">⠿</button>${photo?`<a class="ex-thumb" href="${hevyURL}" target="_blank" rel="noopener" aria-label="${escapeHTML(e.name)}: Hevy'de hareketi aç"><img src="data/hareket/${hv}-0.jpg" alt="" loading="lazy"><img src="data/hareket/${hv}-1.jpg" alt="" loading="lazy"></a>`:''}${fk?`<button class="ex-thumb ex-flow" data-action="guide" aria-label="${escapeHTML(e.name)}: nasıl yapılır, hangi kaslar"><img src="data/flow/${fk}.jpg" alt="" loading="lazy"></button>`:guide?`<button class="ex-thumb ex-anim" data-action="guide" aria-label="${escapeHTML(e.name)}: nasıl yapılır, hangi kaslar">${exAnimSVG(guide,'thumb-svg')}</button>`:''}<div class="card-title"><h2>${escapeHTML(e.name)}</h2><small class="origin-label">${originLabel(exerciseOrigin(e),(e.planSnapshot || activeVariant(selectedType))?.source.status)}${hv?` · <a class="hevy-link" href="${hevyURL}" target="_blank" rel="noopener">Hevy ↗</a>`:''}${exAlternatives(e.altOfName || e.name)?` · <button class="alt-link" data-action="alternatives" aria-label="${escapeHTML(e.name)}: alternatifler ve ekipman merdiveni">⇄ ${e.altOf?'değiştir / geri dön':'alternatif'}</button>`:''}</small>${e.altOf?`<p class="target-summary small">Bugün ${escapeHTML(e.altOfName || '')} yerine</p>`:''}${target?`<p class="target-summary">${escapeHTML(parsed?.summary || target)}</p>`:''}${setPlanText(parsed)?`<p class="set-plan">${escapeHTML(setPlanText(parsed))}</p>`:''}</div><details class="menu"><summary aria-label="Hareket işlemleri">⋯</summary><div class="actions"><button data-action="up">Yukarı taşı</button><button data-action="down">Aşağı taşı</button><button data-action="history">Geçmiş</button><button data-action="remove">Bugünden çıkar</button></div></details></div><div class="rows">${e.sets.map((s,j)=>rowHTML(e,s,j,parsed)).join('')}</div><div class="card-foot"><button class="add-row" data-action="add-row">+ satır</button>${lastSets(e.id)?.sets.some(Boolean)?`<button class="add-row fill-last" data-action="fill-last" aria-label="${escapeHTML(e.name)} boş satırlarını geçen seferki gibi doldur">↺ geçen seferki</button>`:''}</div></section>`;
+    return `<section class="card ${exerciseOrigin(e)==="reference"?"":"personal-movement"}" data-card="${i}"><div class="card-head"><button class="handle" aria-label="${escapeHTML(e.name)} sırasını sürükleyerek değiştir">⠿</button>${photo?(guide?`<button class="ex-thumb" data-action="guide" aria-label="${escapeHTML(e.name)}: nasıl yapılır, hangi kaslar"><img src="data/hareket/${hv}-0.jpg" alt="" loading="lazy"><img src="data/hareket/${hv}-1.jpg" alt="" loading="lazy"></button>`:`<a class="ex-thumb" href="${hevyURL}" target="_blank" rel="noopener" aria-label="${escapeHTML(e.name)}: Hevy'de hareketi aç"><img src="data/hareket/${hv}-0.jpg" alt="" loading="lazy"><img src="data/hareket/${hv}-1.jpg" alt="" loading="lazy"></a>`):''}${fk?`<button class="ex-thumb ex-flow" data-action="guide" aria-label="${escapeHTML(e.name)}: nasıl yapılır, hangi kaslar"><img src="data/flow/${fk}.jpg" alt="" loading="lazy"></button>`:guide && ANIMS[guide.anim] && !photo?`<button class="ex-thumb ex-anim" data-action="guide" aria-label="${escapeHTML(e.name)}: nasıl yapılır, hangi kaslar">${exAnimSVG(guide,'thumb-svg')}</button>`:''}<div class="card-title"><h2>${escapeHTML(e.name)}</h2><small class="origin-label">${originLabel(exerciseOrigin(e),(e.planSnapshot || activeVariant(selectedType))?.source.status)}${hv?` · <a class="hevy-link" href="${hevyURL}" target="_blank" rel="noopener">Hevy ↗</a>`:''}${exAlternatives(e.altOfName || e.name)?` · <button class="alt-link" data-action="alternatives" aria-label="${escapeHTML(e.name)}: alternatifler ve ekipman merdiveni">⇄ ${e.altOf?'değiştir / geri dön':'alternatif'}</button>`:''}</small>${e.altOf?`<p class="target-summary small">Bugün ${escapeHTML(e.altOfName || '')} yerine</p>`:''}${target?`<p class="target-summary">${escapeHTML(parsed?.summary || target)}</p>`:''}${setPlanText(parsed)?`<p class="set-plan">${escapeHTML(setPlanText(parsed))}</p>`:''}</div><details class="menu"><summary aria-label="Hareket işlemleri">⋯</summary><div class="actions"><button data-action="up">Yukarı taşı</button><button data-action="down">Aşağı taşı</button><button data-action="history">Geçmiş</button><button data-action="remove">Bugünden çıkar</button></div></details></div><div class="rows">${e.sets.map((s,j)=>rowHTML(e,s,j,parsed)).join('')}</div><div class="card-foot"><button class="add-row" data-action="add-row">+ satır</button>${lastSets(e.id)?.sets.some(Boolean)?`<button class="add-row fill-last" data-action="fill-last" aria-label="${escapeHTML(e.name)} boş satırlarını geçen seferki gibi doldur">↺ geçen seferki</button>`:''}</div></section>`;
   }).join('');
   document.querySelectorAll('textarea').forEach(resize);
   renderExtras(); renderReminders();
@@ -2185,7 +2185,46 @@ async function init() {
 // Ana/yardımcı kaslar Hevy'nin hareket sayfalarından (28.11.2026); araştırmanın farklı dediği yer 'not'ta. İpuçları: diyetisyen/plan/bacak-programi.md.
 const MUSCLE_TR={quad:'Ön bacak (quadriceps)',rectus_femoris:'Rectus femoris (ön bacağın ortası)',hamstring:'Arka bacak (hamstring)',glute_max:'Kalça (gluteus maximus)',adductor:'İç bacak (adductor)',erector:'Bel (erector spinae)',core:'Karın (core)',gastrocnemius:'Baldır (gastrocnemius)',upper_back:'Üst sırt (trapez, rhomboid)',lats:'Kanat (latissimus dorsi)',
   chest:'Göğüs (pectoralis major)',front_delt:'Ön omuz (ön deltoid)',side_delt:'Yan omuz (yan deltoid)',rear_delt:'Arka omuz (arka deltoid)',traps:'Trapez (üst)',triceps:'Arka kol (triceps)',biceps:'Pazı (biceps)',forearm:'Önkol (brachioradialis)',
-  brachialis:'Brakialis (pazının altı)',forearm_flex:'Önkol iç yüz (bilek bükücüler)',forearm_ext:'Önkol dış yüz (bilek açıcılar)'};
+  brachialis:'Brakialis (pazının altı)',forearm_flex:'Önkol iç yüz (bilek bükücüler)',forearm_ext:'Önkol dış yüz (bilek açıcılar)',
+  hip_flexor:'Kalça bükücüler (iliopsoas)',rotator:'Omuz döndürücüler (infraspinatus)'};
+// Kas kartları (07.12.2026): Türkçe ad, bilimsel ad, yeri, işi. Bilgi standart anatomi kaynaklarından (Gray's Anatomy, OpenStax Anatomy & Physiology).
+// Görseller data/kas/<kod>.jpg: Wikimedia Commons'tan, kamu malı ya da CC BY-SA (Anatomography/BodyParts3D vb.); kaynaklar data/kas/KAYNAK.md ve KAS_GORSEL'de.
+const MUSCLE_INFO={
+  chest:{tr:'Göğüs',sci:'Pectoralis major',yer:'Göğsün önü. Köprücük kemiğinden ve göğüs kemiğinden başlar, kol kemiğinin (humerus) önüne bağlanır. Üst kısmı (klavikular baş) köprücük kemiğinden gelir.',is:'Kolu öne ve içe getirir: itme, sarılma. Eğimli preste üst kısmı, düz ve aşağı açılı harekette alt kısmı daha çok çalışır.'},
+  front_delt:{tr:'Ön omuz',sci:'Deltoideus, ön baş (pars clavicularis)',yer:'Omzun önü. Köprücük kemiğinin dış ucundan başlar, kolun dış yüzüne bağlanır.',is:'Kolu öne kaldırır. Bench ve omuz presinde de çalışır; o yüzden çoğu zaman yeterince çalışmış olur.'},
+  side_delt:{tr:'Yan omuz',sci:'Deltoideus, yan (orta) baş (pars acromialis)',yer:'Omzun dış yanı. Kürek kemiğinin omuz çıkıntısından (akromiyon) kola iner.',is:'Kolu yana kaldırır. Omuzları geniş gösteren kas budur; presler az çalıştırır, yana açış gerekir.'},
+  rear_delt:{tr:'Arka omuz',sci:'Deltoideus, arka baş (pars spinalis)',yer:'Omzun arkası. Kürek kemiğinin üstündeki çıkıntıdan (spina scapulae) kola gelir.',is:'Kolu geriye ve yana açar. Omzu arkadan dengeler, duruşu düzeltir; çekişlerde yardım eder.'},
+  traps:{tr:'Trapez',sci:'Trapezius (üst, orta, alt lifler)',yer:'Enseden omuzlara ve sırtın ortasına kadar inen, elmas biçimli yüzeysel büyük kas.',is:'Üst lifler omuzları kulağa kaldırır (shrug). Orta ve alt lifler kürek kemiklerini geriye ve aşağı çeker.'},
+  upper_back:{tr:'Üst sırt (kürek arası)',sci:'Rhomboideus major ve minor (+ orta trapez)',yer:'İki kürek kemiği ile omurga arasında, trapezin altında.',is:'Kürek kemiklerini geriye, birbirine doğru çeker. Kalın bir üst sırt ve dik duruş sağlar; row hareketlerinde çalışır.'},
+  rotator:{tr:'Omuz döndürücüler',sci:'Infraspinatus ve teres minor (rotator manşet)',yer:'Kürek kemiğinin arka yüzünde, arka omzun altında.',is:'Kolu dışa döndürür ve omuz eklemini yerinde tutar. Face pull bu kasları da çalıştırır; omuz sağlığı için önemli.'},
+  lats:{tr:'Kanat',sci:'Latissimus dorsi',yer:'Sırtın yanları ve alt yarısı. Bel ve leğen kemiğinden başlar, koltuk altından geçip kol kemiğinin önüne bağlanır. Vücudun en geniş kası.',is:'Kolu aşağı ve geriye çeker: pulldown, barfiks, row. Sırtı V görünümlü yapar.'},
+  erector:{tr:'Bel kasları',sci:'Erector spinae (iliocostalis, longissimus, spinalis)',yer:'Omurganın iki yanında, leğen kemiğinden enseye kadar uzanan uzun kas sütunları.',is:'Gövdeyi dikleştirir ve beli düz tutar. Eğilip kalkarken omurgayı korur.'},
+  core:{tr:'Karın',sci:'Rectus abdominis',yer:'Karnın önü. Göğüs kafesinin altından kasık kemiğine iner; "altı kas" görüntüsünü verir.',is:'Gövdeyi öne kıvırır, leğen kemiğini yukarı çeker. Ağır kaldırırken gövdeyi sabitler.'},
+  hip_flexor:{tr:'Kalça bükücüler',sci:'Iliopsoas (psoas major + iliacus)',yer:'Karnın derininde. Bel omurlarından ve leğen kemiğinin iç yüzünden uyluk kemiğinin iç-üst kısmına iner.',is:'Kalçayı büker, dizi göğse çeker. Bacak kaldırmada bacağı bu kas kaldırır; karın ise leğen kemiğini yukarı kıvırınca çalışır.'},
+  biceps:{tr:'Pazı (ön kol)',sci:'Biceps brachii (uzun baş + kısa baş)',yer:'Üst kolun önü. Kürek kemiğinden iki başla başlar, önkol kemiğine (radius) bağlanır.',is:'Dirseği büker ve avucu yukarı çevirir (supinasyon). Bileği döndürerek curl ve eğik sehpa curl uzun başı çok esnetir.'},
+  brachialis:{tr:'Brakialis',sci:'Brachialis',yer:'Pazının altında, kol kemiğinin alt yarısının önünden dirseğin hemen altına (ulna). Dışarıdan pazı ile arka kol arasında görünür.',is:'Avuç hangi yöne bakarsa baksın dirseği büker. Büyüdükçe pazıyı yukarı iter, kolu kalın gösterir; hammer ve ters curl iyi çalıştırır.'},
+  forearm:{tr:'Önkol üstü',sci:'Brachioradialis',yer:'Önkolun başparmak tarafı. Kol kemiğinin alt ucundan bileğe (radius) iner.',is:'Dirseği büker, en çok çekiç (hammer) ve üstten tutuşla. Önkolu üstten kalın gösterir.'},
+  forearm_flex:{tr:'Önkol iç yüzü',sci:'Bilek bükücüler (flexor carpi radialis, flexor carpi ulnaris, palmaris longus, parmak bükücüler)',yer:'Önkolun avuç tarafı. İç dirsekten bileğe ve parmaklara iner.',is:'Bileği avuç tarafına büker ve kavrar: tutuş gücü.'},
+  forearm_ext:{tr:'Önkol dış yüzü',sci:'Bilek açıcılar (extensor carpi radialis longus/brevis, extensor carpi ulnaris)',yer:'Önkolun el sırtı tarafı. Dış dirsekten bileğe iner.',is:'Bileği geriye açar, kavrarken bileği sabitler. Tenis dirseğiyle ilgili kas grubu.'},
+  triceps:{tr:'Arka kol',sci:'Triceps brachii (uzun, yan ve iç baş)',yer:'Üst kolun arkası. Uzun baş kürek kemiğinden, öbür ikisi kol kemiğinden başlar; hepsi dirseğe bağlanır. Kolun hacminin büyük kısmıdır.',is:'Dirseği açar (iter). Uzun baş kol baş üstündeyken en çok esner.'},
+  quad:{tr:'Ön bacak',sci:'Quadriceps femoris (rectus femoris, vastus lateralis, vastus medialis, vastus intermedius)',yer:'Uyluğun önü. Dört baş kalçadan ve uyluk kemiğinden başlar, diz kapağı üzerinden kaval kemiğine bağlanır.',is:'Dizi açar. Squat, leg press, merdiven çıkma ve sıçramanın ana kası.'},
+  rectus_femoris:{tr:'Ön bacağın ortası',sci:'Rectus femoris',yer:'Uyluğun tam ön ortası. Leğen kemiğinden diz kapağına iner; quadriceps\'in iki eklemi geçen tek başı.',is:'Dizi açar ve kalçayı büker. Squat\'ta az, leg extension\'da çok çalışır.'},
+  hamstring:{tr:'Arka bacak',sci:'Hamstring: biceps femoris, semitendinosus, semimembranosus',yer:'Uyluğun arkası. Oturma kemiğinden başlar, dizin arkasından kaval ve fibula kemiğine bağlanır.',is:'Dizi büker ve kalçayı açar. Koşu ve ani durmalarda önemli.'},
+  glute_max:{tr:'Kalça',sci:'Gluteus maximus',yer:'Kalçanın yüzeydeki büyük kası. Leğen kemiğinin arkasından ve kuyruk sokumundan uyluk kemiğine bağlanır. Vücudun en büyük kası.',is:'Kalçayı açar: çömelmeden kalkma, merdiven, sıçrama. Derin squat\'ta daha çok çalışır.'},
+  adductor:{tr:'İç bacak',sci:'Adductor grubu (adductor magnus, longus, brevis, gracilis, pectineus)',yer:'Uyluğun iç yüzü. Kasık kemiğinden uyluk kemiğinin iç-arka kenarına iner.',is:'Bacakları birbirine yaklaştırır, kalçayı dengeler. Yan adımlarda kasığı korur; adductor magnus squat\'ta kalkışa da yardım eder.'},
+  gastrocnemius:{tr:'Baldır',sci:'Gastrocnemius (iç ve dış baş)',yer:'Bacağın arkası. Dizin arkasından başlar, Aşil tendonuyla topuğa bağlanır.',is:'Parmak ucuna kaldırır, dizi bükmeye yardım eder.'}
+};
+// Kas kartı görselleri: dosya, yazar, lisans (Wikimedia Commons sayfası: commons.wikimedia.org/wiki/File:<dosya>).
+const KAS_GORSEL={
+  chest:['Pectoralis major.png','Nikai','CC BY-SA 3.0'],front_delt:['Deltoid muscle frontal.png','Anatomography','CC BY-SA 2.1 JP'],side_delt:['Deltoid muscle lateral.png','Anatomography','CC BY-SA 2.1 JP'],
+  rear_delt:['Deltoid muscle back2.png','Anatomography','CC BY-SA 2.1 JP'],traps:['Trapezius back2.png','Anatomography','CC BY-SA 2.1 JP'],upper_back:['Rhomboid muscles back.png','Anatomography','CC BY-SA 2.1 JP'],
+  rotator:['Infraspinatus muscle back2.png','Anatomography','CC BY-SA 2.1 JP'],lats:['Latissimus dorsi muscle back.png','Anatomography','CC BY-SA 2.1 JP'],erector:['Gray389 - Erector spinae.png','Henry Vandyke Carter (Gray\'s Anatomy)','kamu malı'],
+  core:['Rectus abdominis.png','Nikai','CC BY-SA 3.0'],hip_flexor:['Psoas major muscle01.png','Anatomography','CC BY-SA 2.1 JP'],biceps:['Biceps brachii muscle02.png','Anatomography','CC BY-SA 2.1 JP'],
+  brachialis:['Brachialis muscle01.png','Anatomography','CC BY-SA 2.1 JP'],forearm:['Brachioradialis.png','Henry Vandyke Carter (Gray\'s Anatomy)','kamu malı'],forearm_flex:['Flexor-carpi-radialis.png','Gray\'s Anatomy, Selke düzenlemesi','kamu malı'],
+  forearm_ext:['Extensor carpi radialis longus.png','Gray\'s Anatomy düzenlemesi','kamu malı'],triceps:['Triceps brachii.png','Nikai','CC BY-SA 3.0'],quad:['Quadriceps.png','Gray\'s Anatomy, Michael Gasperl renklendirmesi','kamu malı'],
+  rectus_femoris:['Rectus femoris.png','Gray\'s Anatomy, Uwe Gille düzenlemesi','kamu malı'],hamstring:['Biceps femoris muscle long head.PNG','Mikael Häggström','kamu malı'],glute_max:['Gluteus maximus.png','Nikai','CC BY-SA 3.0'],
+  adductor:['Anterior Hip Muscles 2.PNG','Beth ohara','CC BY-SA 3.0'],gastrocnemius:['Gastrocnemius.png','Nikai','CC BY-SA 3.0']
+};
 const EX_GUIDE={
   '1E42FD5F':{anim:'hack',ana:['quad'],yardimci:['glute_max','hamstring'],not:'Araştırmaya göre iç bacak (adductor) da yardım eder, derin inişte kalça daha çok çalışır.',ozet:'Makinede squat. Ön bacağı en güvenli şekilde ağır yükler; sırt pede yaslı olduğu için bel az yorulur.',
     adimlar:['Sırtını ve kalçanı pede yasla, omuzlar pedlerin altında.','Ayaklar omuz genişliğinde, platformun ortasında, burunlar hafif dışa.','Kilidi aç, karnını sık ve dizleri bükerek 2-3 saniyede in.','Paralel ya da biraz altına kadar in; diz parmak ucunu geçebilir.','Topuk ve ayak ortasından iterek kalk, tepede dizi kilitleme.'],
@@ -2304,6 +2343,43 @@ Object.assign(EX_GUIDE,{
     adimlar:['Bench\'ten bir büyük adım öne çık, arka ayağının üstünü bench\'e koy.','Dambıllar yanlarda, gövde dik ya da hafif öne.','Ön dizini bükerek arka diz yere yaklaşana kadar in.','Ön ayağın topuğu ve ortasıyla iterek kalk.','Bir bacağın setini bitir, sonra diğerine geç.'],
     hatalar:['Ön dizin içe çökmesi','Ön topuğun yerden kalkması','Arka bacakla itmek'],isinma:'1 ısınma seti: dambılsız ×8 her bacak.'}
 });
+// 6.0 genel salon programında rehberi olmayan hareketler (07.12.2026). Kaslar: Hevy kataloğu ve free-exercise-db, gerekirse genel anatomi bilgisi.
+// anim:null: kodla çizilmiş animasyon yok; Flow videosu gelene kadar pencerede fotoğraf görünür.
+Object.assign(EX_GUIDE,{
+  'BE640BA0':{anim:null,ana:['rear_delt','upper_back'],yardimci:['rotator','traps','biceps'],tempo:UST,not:'Hafif kiloyla, sıkarak yap. Omuz sağlığı için de iyi bir hareket.',ozet:'Halatla yüze çekiş. Arka omzu, kürek arasını ve omzu dışa döndüren küçük kasları çalıştırır.',
+    adimlar:['Halatı yüksek makaraya (göz hizasının biraz üstü) tak, iki ucunu avuçlar aşağı bakacak şekilde tut.','Bir adım geri çekil, kollar önde düz, gövde dik.','Halatı yüzüne doğru çek; dirsekler omuz hizasında ve yanlara açık.','Sonda halatın uçlarını kulaklarının yanına ayır, elleri geriye döndür, 1 saniye sık.','Kollar düz olana kadar yavaşça bırak.'],
+    hatalar:['Ağır kiloyla gövdeyi geriye atmak','Dirsekleri aşağı düşürüp row\'a çevirmek','Omuzları kulağa kaldırmak'],isinma:'Isınma seti gerekmez.'},
+  'ABEC557F':{anim:null,ana:['traps'],yardimci:['forearm_flex'],tempo:'Tempo: yukarıda 1 sn sık, yavaş indir. Boyunda batma olursa bırak.',ozet:'Dambılla omuz silkme. Trapezin üst kısmını çalıştırır; boyun-omuz arası dolgunlaşır.',
+    adimlar:['Dambılları yanlarda tut, avuçlar gövdeye baksın, kollar düz.','Dik dur, başını öne uzatma.','Omuzlarını düz yukarı, kulaklarına doğru kaldır.','Tepede 1 saniye sık.','Yavaşça tam aşağı indir, trapezi esnet.'],
+    hatalar:['Omuzları çevirmek (gereksiz, eklemi zorlar)','Dirsekleri bükmek','Başı öne düşürmek'],isinma:'Isınma seti gerekmez.'},
+  '98237BA2':{anim:null,ana:['core','hip_flexor'],yardimci:[],tempo:'Tempo: sallanmadan, 2 sn yavaş indir.',not:'Bacağı kaldıran kalça bükücülerdir; karnı çalıştırmak için tepede kalçanı öne kıvır, sadece dizi kaldırma.',ozet:'Paralel barlarda (dip istasyonu) havada asılı dururken dizleri göğse çekme. Karnın alt kısmını ve kalça bükücüleri çalıştırır.',
+    adimlar:['Kollarını pedlere ya da barlara dayayıp havada dur, sırtın arkalığa yaslı.','Bacaklar aşağı sarkık, omuzlar kulaktan uzak.','Dizlerini bükerek göğsüne çek.','Tepede kalçanı hafifçe öne kıvır ve karnını 1 saniye sık.','Bacakları yavaşça indir, sallanma.'],
+    hatalar:['Bacakları savurup sallanmak','Sadece dizi kaldırıp kalçayı kıvırmamak','Omuzları kulağa çökertmek'],isinma:'Isınma seti gerekmez.'},
+  '1DF4A847':{anim:null,ana:['upper_back','lats'],yardimci:['rear_delt','biceps'],tempo:UST,not:'Göğüs pede dayalı olduğu için bel yorulmaz; sırtı ağır çalıştırmanın güvenli yolu.',ozet:'Göğüs destekli makinede çekiş. Kürek arasını ve kanadı beli yormadan çalıştırır.',
+    adimlar:['Koltuğu, göğsün pede dayanınca tutamaklara kollar düz uzanacak yüksekliğe ayarla.','Göğsünü pede yasla, tutamakları tut.','Dirsekleri geriye çekerek tutamakları gövdene getir.','Geride kürek kemiklerini 1 saniye sık.','Kollar uzanana kadar yavaşça bırak, sırtta esnemeyi hisset.'],
+    hatalar:['Göğsü pedden kaldırıp gövdeyle çekmek','Omuzları kulağa kaldırmak','Yarım çekmek'],isinma:'1 ısınma seti.'},
+  '091737FA':{anim:null,ana:['erector'],yardimci:['glute_max','hamstring'],tempo:'Tempo: yavaş ve kontrollü. Belde batma olursa bırak.',not:'Plakayı göğsüne sarıl. Tepede beli geriye bükme, gövde bacaklarla düz bir çizgide dursun.',ozet:'Ağırlıkla sırt uzatma (hiperekstansiyon sehpası). Bel kaslarını, kalçayı ve arka bacağı çalıştırır.',
+    adimlar:['Sehpayı, kalça kemiğin pedin hemen üstünde kalacak şekilde ayarla; ayaklar sabit.','Plakayı göğsüne sarıl.','Beli düz tutarak kalçadan öne eğil, arka bacakta gerilme gelince dur.','Kalçanı ve belini sıkarak gövdeni bacaklarla düz çizgiye kaldır.','Tepede 1 saniye dur, yavaşça in.'],
+    hatalar:['Tepede beli geriye bükmek','Hızlı sallanmak','Çok ağır plaka'],isinma:'İlk seti ağırlıksız yap.'},
+  '8BAB2735':{anim:null,alet:'dambil',ana:['biceps'],yardimci:['brachialis','forearm'],tempo:UST,not:'Bileği döndürmek (avuç yukarı ve dışa) pazının asıl işi olan supinasyonu ekler; altta avuç birbirine bakarak başla.',ozet:'Eğik sehpada oturarak bileği döndürerek dambıl curl. Kollar gövdenin arkasından başladığı için pazının uzun başı çok esner.',
+    adimlar:['Sehpayı 45-60 dereceye ayarla, otur ve sırtını yasla.','Dambıllar yanlarda sarkık, avuçlar birbirine baksın; kollar gövdenin biraz arkasında.','Dirsekleri oynatmadan kaldırırken avucunu yukarı ve dışa çevir.','Tepede serçe parmağını dışa çevirip 1 saniye sık.','2-3 saniyede tam açılana kadar indir, avuç yeniden içe dönsün.'],
+    hatalar:['Dirseği öne kaçırmak','Sehpadan kalkıp sallanmak','Altta tam açmamak'],isinma:'Isınma seti gerekmez (önceki curl ısıtır).'},
+  'D04AC939':{anim:null,ana:['quad','glute_max'],yardimci:['adductor','erector','core'],tempo:'Tempo: 2-3 sn kontrollü in, altta zıplatma. Dizde ya da belde batma olursa bırak.',not:'Son sette tükenişe gideceksen güvenlik barlarını tak ya da yanında biri dursun. Derin indikçe kalça ve iç bacak daha çok çalışır.',ozet:'Serbest barla squat. Ön bacağı ve kalçayı ağır yükle çalıştıran temel hareket; gövdeyi de güçlendirir.',
+    adimlar:['Barı trapezin üstüne yerleştir, omuz genişliğinden geniş tut, kürek kemiklerini sık.','Raftan al, 2 adım geri çık; ayaklar omuz genişliğinde, burunlar hafif dışa.','Derin nefes al, karnını sık; kalçayı geri ve aşağı göndererek in.','Dizler ayak yönünde; paralel ya da biraz altına kadar in.','Topuk ve ayak ortasından iterek kalk, gövde açısını koru.'],
+    hatalar:['Dizlerin içe çökmesi','Topuğun kalkması','Beli yuvarlamak ya da kalçayı önce kaldırmak'],isinma:'2 ısınma seti: boş bar ×10, çalışma kilosunun ~%60\'ı ×5.'},
+  '22578A94':{anim:null,ana:['adductor'],yardimci:[],tempo:UST,not:'Tenisteki yan adımlarda kasığı korumaya yardım eder. Bir bacak bitince öbürüne geç.',ozet:'Alçak makarada tek bacakla bacağı içe çekme. İç bacağı (adductor) çalıştırır.',
+    adimlar:['Ayak bileği bandını alçak makaraya tak, makaraya yan dur ve bandı yakın bacağına geçir.','Makaraya tutun; bacak makaraya doğru açık başlar.','Bacağı düz tutarak öbür bacağın önünden geçecek şekilde içe çek.','İçte 1 saniye sık.','Yavaşça geri aç.'],
+    hatalar:['Gövdeyi yana yatırmak','Hızlı sallamak','Dizi bükmek'],isinma:'Isınma seti gerekmez.'},
+  '9237BAD1':{anim:null,ana:['front_delt'],yardimci:['side_delt','triceps'],tempo:UST,not:'Makine yolu sabit olduğu için tükenişe güvenle gidilir.',ozet:'Makinede omuz presi. Omzun önünü ve yanını çalıştırır; denge gerektirmez.',
+    adimlar:['Koltuğu, tutamaklar omuz hizasında olacak şekilde ayarla.','Sırtını yasla, tutamakları omuz genişliğinde tut.','Tutamakları yukarı it, kolları kilitleme.','Tepede 1 saniye dur.','2-3 saniyede omuz hizasına indir.'],
+    hatalar:['Sırtı pedden ayırıp beli bükmek','Yarım indirmek','Dirsekleri çok geriye açmak'],isinma:'1 ısınma seti: çalışma kilosunun yarısıyla ×8.'},
+  'D5D0354D':{anim:null,ana:['side_delt'],yardimci:['traps'],tempo:UST,not:'Pedi kolunun dışına, dirseğin hemen üstüne koy; elle değil dirsekle kaldır.',ozet:'Makinede yana açış. Omzun yan kısmını hareketin her yerinde gergin tutar.',
+    adimlar:['Koltuğu, omzun makinenin dönme ekseninde olacak şekilde ayarla.','Kolların dış yüzünü pedlere yasla, tutamakları hafifçe tut.','Kolları yana, omuz hizasına kadar kaldır.','Tepede 1 saniye dur.','2-3 saniyede yavaşça indir.'],
+    hatalar:['Omuzları kulağa kaldırmak','Gövdeyi sallamak','Omuz hizasının çok üstüne çıkmak'],isinma:'Isınma seti gerekmez.'},
+  '8293E554':{anim:null,alet:'dambil',ana:['front_delt'],yardimci:['side_delt','chest'],tempo:UST,not:'Ön omuz preslerde zaten çalışır; hafif ve kontrollü yap.',ozet:'Dambılla öne kaldırış. Omzun ön kısmını çalıştırır.',
+    adimlar:['Dambıllar uyluklarının önünde, avuçlar aşağı ya da birbirine bakıyor.','Dik dur, dirsekler hafif bükük.','Dambılları öne, omuz hizasına kadar kaldır (iki kol birlikte ya da sırayla).','Omuz hizasında 1 saniye dur.','2-3 saniyede yavaşça indir.'],
+    hatalar:['Gövdeyi geriye atıp savurmak','Omuz hizasının çok üstüne çıkmak','Omzu kulağa kaldırmak'],isinma:'Isınma seti gerekmez.'}
+});
 // Aynı Hevy kimliğini paylaşıp farklı yapılan hareketlerin kendi rehberi (Hevy bağlantısı yine ortak kimliğe gider).
 const GUIDE_BY_NAME={'behind the back reverse wrist curl (cable)':'btb-ters'};
 const exGuide = name => { const id=hevyId(name), key=GUIDE_BY_NAME[hevyKey(name)] || id;return key && EX_GUIDE[key] ? {id:key,hevy:id,...EX_GUIDE[key]} : null; };
@@ -2315,7 +2391,7 @@ const FLOW_MEDIA=new Set(['0FBF7195','3A6FA3D1','651F844C','B09A1304','DE68C825'
 const flowKey = name => { const id=hevyId(name);if(!id)return null;const k=exGuide(name)?.ters?id+'-ters':id;return FLOW_MEDIA.has(k)?k:null; };
 const AL={shin:32,thigh:34,trunk:44,up:21,fore:19,foot:11}, ANIM_FRAMES=48, ANIM_DUR='4.4s';
 const C={bg:'#15171c',floor:'#2b2f37',mach:'#566070',machL:'#7d8796',body:'#b7bdc9',far:'#6c7482',prim:'#ff3b30',sec:'#ff9f0a',txt:'#c9ced6'};
-const MUSCLE_SHORT={quad:'Ön bacak',rectus_femoris:'Rectus femoris',hamstring:'Arka bacak',glute_max:'Kalça',adductor:'İç bacak',erector:'Bel',core:'Karın',gastrocnemius:'Baldır',upper_back:'Üst sırt',lats:'Kanat',chest:'Göğüs',front_delt:'Ön omuz',side_delt:'Yan omuz',rear_delt:'Arka omuz',traps:'Trapez',triceps:'Arka kol',biceps:'Pazı',forearm:'Önkol',brachialis:'Brakialis',forearm_flex:'Önkol iç',forearm_ext:'Önkol dış'};
+const MUSCLE_SHORT={quad:'Ön bacak',rectus_femoris:'Rectus femoris',hamstring:'Arka bacak',glute_max:'Kalça',adductor:'İç bacak',erector:'Bel',core:'Karın',gastrocnemius:'Baldır',upper_back:'Üst sırt',lats:'Kanat',chest:'Göğüs',front_delt:'Ön omuz',side_delt:'Yan omuz',rear_delt:'Arka omuz',traps:'Trapez',triceps:'Arka kol',biceps:'Pazı',forearm:'Önkol',brachialis:'Brakialis',forearm_flex:'Önkol iç',forearm_ext:'Önkol dış',hip_flexor:'Kalça bükücü',rotator:'Döndürücü'};
 const vdir=a=>[Math.cos(a*Math.PI/180),Math.sin(a*Math.PI/180)];
 const vadd=(p,v,k=1)=>[p[0]+v[0]*k,p[1]+v[1]*k];
 const vrot=v=>[-v[1],v[0]];
@@ -2601,8 +2677,80 @@ function buildAnimSVG(g,cls) {
   const tempo=big?spec.labels.map((label,i)=>label?`<text x="6" y="12" font-size="8" font-weight="700" fill="${C.txt}" opacity="${phases[0]===i?1:0}">${anim('opacity',phases.map(p=>p===i?1:0))}${escapeHTML(label)}</text>`:'').join(''):'';
   return `<svg class="${cls}" viewBox="0 0 200 150" role="img" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="150" fill="${C.bg}"/><rect y="138" width="200" height="12" fill="${C.floor}"/>${z?`<g transform="matrix(${z.s} 0 0 ${z.s} ${z.tx} ${z.ty})">${body}</g>`:body}${rest}${tempo}</svg>`;
 }
-// Ön ve arka vücut haritası: ana kaslar kırmızı, yardımcılar turuncu.
-function muscleMapSVG(g) {
+// Detaylı ön/arka kas haritası (07.12.2026): her kas kendi şekliyle çizilir, çalışanlar kırmızı (çok) / turuncu (az);
+// anatomi kitabındaki gibi kenarda adı yazar, ince çizgi kasın üstüne gider. all=true: bütün kasların adı (öğrenme).
+// Yarım vücut çizilir (orta çizginin sağı), aynası alınır. Koordinatlar: baş tepesi y=0, ayak y≈290, orta çizgi x=0.
+const ANAT_SHAPES=[
+  // [kod, görünüş F=ön B=arka, yol]; kod null: hep nötr, sadece görünüş için
+  ['traps','F','M7 40C14 44 26 48 34 51L28 54C20 52 12 50 7 48Z'],
+  ['chest','F','M1 56L28 56C37 62 40 74 38 86C30 94 14 96 1 92Z'],
+  ['front_delt','F','M30 54C38 51 45 55 46 63C46 72 43 80 41 85C39 74 35 64 29 58Z'],
+  ['side_delt','F','M44 53C51 57 53 68 51 80L47 85C49 73 48 62 44 56Z'],
+  ['lats','F','M30 94C36 95 38 101 36 110C33 113 30 108 28 101Z'],
+  [null,'F','M17 96C25 98 30 106 29 120C27 134 23 146 18 152C19 132 19 112 17 96Z'],
+  ['core','F','M1 96L16 96C18 112 18 132 17 150L1 158Z'],
+  ['biceps','F','M40 87C46 85 51 92 52 104C52 112 50 117 47 120C43 116 41 106 40 96Z'],
+  ['brachialis','F','M51 100C54 106 55 114 53 122L49 122C51 114 52 106 51 100Z'],
+  ['forearm','F','M49 122C55 124 58 134 57 146L54 158C52 146 50 134 48 126Z'],
+  ['forearm_flex','F','M43 124C47 126 50 138 52 150L53 168C48 160 44 146 42 132Z'],
+  ['hip_flexor','F','M9 150L22 146C22 152 20 158 16 164L11 166Z'],
+  ['adductor','F','M2 164C8 164 13 168 14 178C12 188 9 196 7 200C4 190 2 178 2 164Z'],
+  ['quad','F','M24 164C32 162 36 176 35 192C34 204 30 212 27 216C25 200 23 182 24 164Z'],
+  ['rectus_femoris','F','M14 166C20 164 24 176 25 192C25 202 23 208 21 212C17 204 14 186 14 166Z'],
+  ['quad','F','M9 188C13 194 19 204 21 213C16 216 11 212 9 206Z'],
+  [null,'F','M16 228C22 232 24 244 22 258L19 276C17 262 16 244 16 228Z'],
+  ['gastrocnemius','F','M6 230C10 236 12 246 10 256C8 250 6 240 6 230Z'],
+  ['traps','B','M0 36L8 40C18 46 28 50 36 52C30 56 22 60 14 68C8 80 4 94 0 104Z'],
+  ['lats','B','M16 88C24 88 34 90 40 94C38 112 32 128 24 142L4 150L4 112C8 102 12 94 16 88Z'],
+  ['upper_back','B','M1 58C6 60 10 64 13 70L15 88C10 90 4 94 1 96Z'],
+  ['rotator','B','M15 68C22 64 30 62 36 62C36 70 32 80 26 86C20 86 16 80 15 72Z'],
+  [null,'B','M26 87C32 85 38 87 40 91L34 95C30 93 28 91 26 89Z'],
+  ['rear_delt','B','M32 54C40 52 47 58 48 66C47 74 44 80 41 84C40 72 37 62 32 58Z'],
+  ['side_delt','B','M44 54C50 58 52 68 50 80L46 84C48 74 48 62 44 56Z'],
+  ['erector','B','M1 104L7 104C9 122 9 142 7 158L1 160Z'],
+  ['triceps','B','M40 86C48 82 53 92 53 104C53 112 50 118 46 121C42 114 40 100 40 86Z'],
+  ['forearm_ext','B','M46 123C52 124 56 136 56 150L54 168C50 158 46 142 44 130Z'],
+  ['glute_max','B','M2 152C14 146 30 148 34 160C36 172 30 182 18 186C10 186 4 182 2 178Z'],
+  ['adductor','B','M2 186L6 188C6 198 8 210 9 216L3 208Z'],
+  ['hamstring','B','M6 188C16 186 28 188 32 194C32 206 28 216 24 222L10 222C8 210 6 198 6 188Z'],
+  ['gastrocnemius','B','M8 228C16 224 24 230 24 246C24 256 20 262 16 264C12 260 8 250 8 238Z'],
+  [null,'B','M10 264C14 267 19 267 22 263L20 278L12 278Z']
+];
+// Etiketin gideceği nokta (yarım vücut koordinatı) ve hangi görünüşte etiketlenir.
+const ANAT_ANCHOR={chest:['F',20,74],front_delt:['F',40,64],side_delt:['F',49,68],biceps:['F',46,104],brachialis:['F',52,113],forearm:['F',54,138],forearm_flex:['F',47,144],
+  core:['F',9,122],hip_flexor:['F',15,156],adductor:['F',7,182],rectus_femoris:['F',19,186],quad:['F',30,192],
+  traps:['B',12,50],rear_delt:['B',40,64],rotator:['B',26,74],upper_back:['B',7,78],lats:['B',26,112],erector:['B',5,132],triceps:['B',47,100],forearm_ext:['B',50,142],
+  glute_max:['B',18,166],hamstring:['B',19,204],gastrocnemius:['B',16,244]};
+const ANAT_LBL={chest:'Göğüs',front_delt:'Ön omuz',side_delt:'Yan omuz',rear_delt:'Arka omuz',traps:'Trapez',upper_back:'Kürek arası',rotator:'Döndürücüler',lats:'Kanat',erector:'Bel',core:'Karın',
+  hip_flexor:'Kalça bükücü',biceps:'Pazı',brachialis:'Brakialis',forearm:'Önkol üstü',forearm_flex:'Önkol iç',forearm_ext:'Önkol dış',triceps:'Arka kol',quad:'Ön bacak',rectus_femoris:'Rectus fem.',
+  hamstring:'Arka bacak',glute_max:'Kalça',adductor:'İç bacak',gastrocnemius:'Baldır'};
+const ANAT_BODY='<ellipse cx="0" cy="18" rx="12.5" ry="17"/><path d="M0 32L8 32L9 42L0 42Z"/><path d="M0 40L8 40L36 50C44 52 48 60 46 72L40 90C38 110 30 126 26 136C30 142 34 150 34 158L0 164Z"/>'
+  +'<path d="M36 50C48 51 54 64 54 80C56 96 56 108 54 122C58 134 60 150 56 168L57 184C55 191 49 191 48 184L48 170C44 150 42 134 42 122C40 108 40 96 40 84Z"/>'
+  +'<path d="M1 158L34 155C38 176 36 200 30 216C28 222 28 226 26 232C26 250 22 266 20 280L23 290L10 290L12 278C10 262 6 244 6 228L6 218C4 200 1 184 1 166Z"/>';
+function muscleMapSVG(g,all=false) {
+  const XF=118,XB=242,Y0=8,prim=m=>g.ana.includes(m) || (m==='rectus_femoris' && g.ana.includes('quad'));
+  const role=m=>!m?'n':prim(m)?'p':g.yardimci.includes(m) || (m==='rectus_femoris' && g.yardimci.includes('quad'))?'s':'n';
+  const fill={p:C.prim,s:C.sec,n:'#4a505c'};
+  const half=v=>ANAT_SHAPES.filter(s=>s[1]===v).map(([m,,d])=>`<path d="${d}" fill="${fill[role(m)]}"/>`).join('')
+    +(v==='F'?'<path d="M1 108H17M1 122H18M1 136H18M9 96V156" stroke="#1d2027" stroke-width=".7" fill="none"/>':'<path d="M46 96L47 117" stroke="#1d2027" stroke-width=".6" fill="none"/>');
+  const fig=(x,v)=>[1,-1].map(s=>`<g transform="translate(${x} ${Y0}) scale(${s} 1)"><g fill="#2a2e36">${ANAT_BODY}</g><g stroke="#1d2027" stroke-width=".6">${half(v)}</g></g>`).join('');
+  // Etiketler: önün adları solda (vücudun görüntüde sol yarısına), arkanınkiler sağda. Üst üste binmesin diye aşağı kaydırılır.
+  const want=Object.keys(ANAT_ANCHOR).filter(m=>all || g.ana.includes(m) || g.yardimci.includes(m));
+  const labels=v=>{
+    const L=want.filter(m=>ANAT_ANCHOR[m][0]===v).map(m=>{const [,lx,ly]=ANAT_ANCHOR[m];return {m,ax:v==='F'?XF-lx:XB+lx,ay:Y0+ly};}).sort((a,b)=>a.ay-b.ay);
+    let prev=-99;for(const l of L){l.y=Math.max(l.ay+3,prev+11);prev=l.y;}
+    const over=L.length?L[L.length-1].y-300:0;if(over>0)for(const l of L)l.y-=over; // en alttaki taşarsa hepsi yukarı
+    // Yazı kenarda (önde sola, arkada sağa yaslı); çizgi yazının bittiği yerden kola/gövdeye kadar uzanır, ucunda nokta.
+    return L.map(l=>{const r=role(l.m),col=r==='p'?'#ff6b61':r==='s'?'#ffb340':'#9aa1ad',w=ANAT_LBL[l.m].length*4.7,F=v==='F';
+      const tx=F?2:358,lx=F?tx+w+2:tx-w-2,kx=F?Math.max(lx+3,58):Math.min(lx-3,302);
+      return `<path d="M${lx} ${l.y-3}H${kx}L${l.ax} ${l.ay}" stroke="${col}" stroke-width=".75" fill="none"/><circle cx="${l.ax}" cy="${l.ay}" r="1.8" fill="${col}" stroke="#15171c" stroke-width=".6"/>`
+        +`<text x="${tx}" y="${l.y}" text-anchor="${F?'start':'end'}" font-size="8.6" font-weight="${r==='n'?400:700}" fill="${col}">${escapeHTML(ANAT_LBL[l.m])}</text>`;}).join('');
+  };
+  return `<svg class="muscle-map" viewBox="0 0 360 318" role="img" aria-label="Çalışan kaslar" font-family="system-ui,-apple-system,sans-serif" xmlns="http://www.w3.org/2000/svg">${fig(XF,'F')}${fig(XB,'B')}${labels('F')}${labels('B')}
+    <text x="${XF}" y="314" text-anchor="middle" font-size="9" fill="#8b93a1">ÖN</text><text x="${XB}" y="314" text-anchor="middle" font-size="9" fill="#8b93a1">ARKA</text></svg>`;
+}
+// Eski basit harita (28.11.2026), yedek olarak duruyor.
+function muscleMapSVGEski(g) {
   const role=m=>g.ana.includes(m) || (m==='rectus_femoris' && g.ana.includes('quad'))?C.prim:g.yardimci.includes(m)?C.sec:'#4a505c';
   const fig=cx=>`<circle cx="${cx}" cy="16" r="9" fill="#3a3f49"/><rect x="${cx-17}" y="28" width="34" height="54" rx="9" fill="#3a3f49"/><line x1="${cx-18}" y1="33" x2="${cx-25}" y2="82" stroke="#3a3f49" stroke-width="8" stroke-linecap="round"/><line x1="${cx+18}" y1="33" x2="${cx+25}" y2="82" stroke="#3a3f49" stroke-width="8" stroke-linecap="round"/>${[-1,1].map(s=>`<line x1="${cx+8*s}" y1="86" x2="${cx+9*s}" y2="128" stroke="#3a3f49" stroke-width="14" stroke-linecap="round"/><line x1="${cx+9*s}" y1="128" x2="${cx+9*s}" y2="160" stroke="#3a3f49" stroke-width="9" stroke-linecap="round"/>`).join('')}`;
   const pair=(cx,dx,cy,rx,ry,m)=>[-1,1].map(s=>`<ellipse cx="${cx+dx*s}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${role(m)}"/>`).join('');
@@ -2618,15 +2766,28 @@ function openExerciseGuide(e) {
   // Küçük açılır pencere (29.11.2026): üstte Flow videosu (yoksa kodla çizilmiş animasyon), altında Hevy ve YouTube, hedef, kaslar; anlatım katlanır.
   const g=exGuide(e.name), fk=flowKey(e.name), hv=g?.hevy || hevyId(e.name);if(!g && !fk)return;
   const target=exerciseTarget(e), list=(a,c)=>a.map(m=>`<li><span class="dot ${c}"></span>${escapeHTML(MUSCLE_TR[m] || m)}</li>`).join('');
-  const media=fk?`<div class="guide-anim flow"><video class="guide-video" src="data/flow/${fk}.mp4" poster="data/flow/${fk}.jpg" autoplay loop muted playsinline preload="auto"></video></div>`:`<div class="guide-anim">${exAnimSVG(g,'guide-svg')}</div>`;
+  const media=fk?`<div class="guide-anim flow"><video class="guide-video" src="data/flow/${fk}.mp4" poster="data/flow/${fk}.jpg" autoplay loop muted playsinline preload="auto"></video></div>`
+    :g && ANIMS[g.anim]?`<div class="guide-anim">${exAnimSVG(g,'guide-svg')}</div>`
+    :hv && HAREKET_FOTO.has(hv)?`<div class="guide-anim guide-photos"><img src="data/hareket/${hv}-0.jpg" alt=""><img src="data/hareket/${hv}-1.jpg" alt=""></div>`:'';
   openModal(e.name,`${media}
     <p class="guide-links">${hv?`<a class="hevy-link" href="https://hevy.com/exercise/${hv}" target="_blank" rel="noopener">Hevy'de gör ↗</a>`:''}<a class="hevy-link" href="${youtubeSearch(e.name)}" target="_blank" rel="noopener">YouTube'da izle ↗</a></p>
     ${target?`<p class="target-summary">Hedef: ${escapeHTML(parseTarget(target)?.summary || target)}</p>`:''}
     ${g?`<p>${escapeHTML(g.ozet)}</p>
-    <div class="guide-muscles">${muscleMapSVG(g)}<ul>${list(g.ana,'prim')}${list(g.yardimci,'sec')}<li class="small">Kırmızı: ana kas · turuncu: yardımcı (${HEVY_MUSCLES.has(g.id)?'Hevy':'genel bilgi'})</li></ul></div>${g.not?`<p class="small">Not: ${escapeHTML(g.not)}</p>`:''}
+    <div class="guide-muscles">${muscleMapSVG(g)}<ul>${list(g.ana,'prim')}${list(g.yardimci,'sec')}<li class="small">Kırmızı: çok çalışır · turuncu: az çalışır, yardım eder (${HEVY_MUSCLES.has(g.id)?'Hevy':'genel bilgi'})</li></ul></div>
+    <details class="guide-more"><summary>Bütün kasların yerini göster</summary>${muscleMapSVG(g,true)}</details>${g.not?`<p class="small">Not: ${escapeHTML(g.not)}</p>`:''}
+    <details class="guide-more kas-bolum" open><summary>Kaslar: nerede, ne işe yarar</summary>${g.ana.map(m=>kasKartHTML(m,'prim')).join('')}${g.yardimci.map(m=>kasKartHTML(m,'sec')).join('')}</details>
     <details class="guide-more"><summary>Nasıl yapılır, sık hatalar</summary><ol>${g.adimlar.map(s=>`<li>${escapeHTML(s)}</li>`).join('')}</ol>
     <h3>Sık hatalar</h3><ul>${g.hatalar.map(s=>`<li>${escapeHTML(s)}</li>`).join('')}</ul>
     <p class="small">${escapeHTML(g.isinma)} ${escapeHTML(g.tempo || 'Tempo: 2-3 sn kontrollü in, altta zıplatma. Dizde ya da belde batma olursa bırak.')}</p></details>`:''}`);
+}
+// Kas kartı: anatomi görseli (kas kırmızı) + Türkçe ad, bilimsel ad, yeri, işi; altında görselin kaynağı ve lisansı.
+function kasKartHTML(m,seviye) {
+  const k=MUSCLE_INFO[m];if(!k)return '';
+  const src=KAS_GORSEL[m], link=src?'https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(src[0].replace(/ /g,'_')):'';
+  return `<div class="kas-kart ${seviye}">${src?`<a class="kas-gorsel" href="${link}" target="_blank" rel="noopener"><img src="data/kas/${m}.jpg" alt="${escapeHTML(k.tr)}: ${escapeHTML(k.sci)}" loading="lazy"></a>`:''}<div class="kas-metin">
+    <p class="kas-ad"><span class="dot ${seviye}"></span><b>${escapeHTML(k.tr)}</b><span class="kas-seviye">${seviye==='prim'?'çok çalışır':'az çalışır'}</span></p>
+    <p class="kas-sci">${escapeHTML(k.sci)}</p><p><b>Nerede:</b> ${escapeHTML(k.yer)}</p><p><b>Ne işe yarar:</b> ${escapeHTML(k.is)}</p>
+    ${src?`<p class="kas-kaynak">Görsel: ${escapeHTML(src[1])} · ${escapeHTML(src[2])} · Wikimedia Commons</p>`:''}</div></div>`;
 }
 // YouTube araması (Programlayıcı'nın 4.0 rehberindeki gibi): hareketin adı + "nasıl yapılır"; "· 2. tur" gibi ekler atılır (29.11.2026).
 function youtubeSearch(name) { return 'https://www.youtube.com/results?search_query='+encodeURIComponent(name.replace(/\s*·.*$/,'')+' nasıl yapılır'); }
