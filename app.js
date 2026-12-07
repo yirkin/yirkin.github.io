@@ -2214,9 +2214,41 @@ const MUSCLE_INFO={
   adductor:{tr:'İç bacak',sci:'Adductor grubu (adductor magnus, longus, brevis, gracilis, pectineus)',yer:'Uyluğun iç yüzü. Kasık kemiğinden uyluk kemiğinin iç-arka kenarına iner.',is:'Bacakları birbirine yaklaştırır, kalçayı dengeler. Yan adımlarda kasığı korur; adductor magnus squat\'ta kalkışa da yardım eder.'},
   gastrocnemius:{tr:'Baldır',sci:'Gastrocnemius (iç ve dış baş)',yer:'Bacağın arkası. Dizin arkasından başlar, Aşil tendonuyla topuğa bağlanır.',is:'Parmak ucuna kaldırır, dizi bükmeye yardım eder.'}
 };
+// Kısa Latince adlar: haritada ve kart görselinde Türkçenin altında, aynı büyüklükte yazar (07.12.2026, kullanıcı isteği).
+const ANAT_LAT={chest:'Pectoralis major',front_delt:'Deltoideus',side_delt:'Deltoideus',rear_delt:'Deltoideus',traps:'Trapezius',upper_back:'Rhomboideus',
+  rotator:'Infraspinatus',lats:'Latissimus dorsi',erector:'Erector spinae',core:'Rectus abdominis',hip_flexor:'Iliopsoas',biceps:'Biceps brachii',brachialis:'Brachialis',
+  forearm:'Brachioradialis',forearm_flex:'Flexor carpi',forearm_ext:'Extensor carpi',triceps:'Triceps brachii',quad:'Quadriceps',rectus_femoris:'Rectus femoris',
+  hamstring:'Biceps femoris',glute_max:'Gluteus maximus',adductor:'Adductores',gastrocnemius:'Gastrocnemius'};
+// Kart görselinin üstündeki işaretler: k = kas burada, b = buradan başlar (kemik), s = buraya bağlanır (kemik).
+// [x%, y%] 400x480 görsele göre; kemik adları Türkçe ve Latince. Standart anatomi (Gray's Anatomy, OpenStax).
+const KAS_BAG={
+  adductor:{k:[37,65],b:[47,48,'Kasık kemiği','Os pubis'],s:[31,80,'Uyluk kemiği, iç-arka yüzü','Linea aspera femoris']},
+  biceps:{k:[79,48],b:[75,27,'Kürek kemiği','Scapula'],s:[84,65,'Önkolun dış kemiği','Radius']},
+  brachialis:{k:[80,52],b:[78,40,'Pazu kemiği, ön yüzü','Humerus'],s:[82,66,'Önkolun iç kemiği','Ulna']},
+  chest:{k:[62,52],b:[50,42,'Göğüs ve köprücük kemiği','Sternum, clavicula'],s:[73,47,'Pazu kemiğinin üstü','Humerus']},
+  core:{k:[55,70],b:[50,83,'Kasık kemiği','Os pubis'],s:[50,57,'Alt kaburgaların ucu','Cartilagines costales']},
+  erector:{k:[60,46],b:[60,79,'Leğen kemiği, kuyruk sokumu','Os sacrum, crista iliaca'],s:[54,12,'Kaburgalar, omurlar','Costae, vertebrae']},
+  forearm:{k:[61,33],b:[61,9,'Pazu kemiğinin alt dış kenarı','Humerus'],s:[60,85,'Bilek, başparmak tarafı','Radius']},
+  forearm_ext:{k:[47,23],b:[52,8,'Dirseğin dış çıkıntısı','Epicondylus lateralis'],s:[45,77,'İşaret parmağı tarak kemiği','Os metacarpale II']},
+  forearm_flex:{k:[47,54],b:[41,23,'Dirseğin iç çıkıntısı','Epicondylus medialis'],s:[56,88,'El tarak kemikleri','Ossa metacarpalia']},
+  front_delt:{k:[80,40],b:[72,33,'Köprücük kemiği','Clavicula'],s:[91,56,'Pazu kemiğinin ortası','Tuberositas deltoidea']},
+  side_delt:{k:[92,44],b:[85,33,'Omuz başı kemiği','Acromion'],s:[90,57,'Pazu kemiğinin ortası','Tuberositas deltoidea']},
+  rear_delt:{k:[86,41],b:[75,33,'Kürek kemiği çıkıntısı','Spina scapulae'],s:[90,55,'Pazu kemiğinin ortası','Tuberositas deltoidea']},
+  gastrocnemius:{k:[56,60],b:[56,48,'Uyluk kemiği alt ucu, diz arkası','Condyli femoris'],s:[55,86,'Topuk kemiği (Aşil tendonu)','Calcaneus']},
+  glute_max:{k:[57,20],b:[50,12,'Leğen kemiği, kuyruk sokumu','Os ilium, os sacrum'],s:[65,38,'Uyluk kemiğinin üstü','Femur']},
+  hamstring:{k:[55,54],b:[51,25,'Oturma kemiği','Tuber ischiadicum'],s:[60,83,'Kamış kemiğinin başı','Caput fibulae']},
+  hip_flexor:{k:[41,44],b:[47,27,'Bel omurları','Vertebrae lumbales'],s:[27,75,'Uyluk kemiğinin iç çıkıntısı','Trochanter minor']},
+  lats:{k:[45,52],b:[50,80,'Alt sırt omurları, leğen kemiği','Vertebrae, crista iliaca'],s:[25,38,'Pazu kemiği, koltuk altı','Humerus']},
+  quad:{k:[42,58],b:[50,17,'Leğen ve uyluk kemiğinin üstü','Os ilium, femur'],s:[52,88,'Diz kapağı → kaval kemiği','Patella, tibia']},
+  rectus_femoris:{k:[45,56],b:[42,22,'Leğen kemiğinin ön çıkıntısı','Spina iliaca anterior'],s:[50,77,'Diz kapağı → kaval kemiği','Patella, tibia']},
+  rotator:{k:[72,43],b:[65,50,'Kürek kemiğinin arka yüzü','Fossa infraspinata'],s:[85,37,'Pazu kemiğinin başı','Tuberculum majus']},
+  traps:{k:[50,48],b:[50,27,'Kafatası tabanı, omurlar','Os occipitale, vertebrae'],s:[70,48,'Köprücük ve kürek kemiği','Clavicula, scapula']},
+  triceps:{k:[70,54],b:[68,44,'Kürek kemiği, pazu kemiği arkası','Scapula, humerus'],s:[72,65,'Dirsek ucu','Olecranon (ulna)']},
+  upper_back:{k:[55,65],b:[50,56,'Boyun-sırt omurları','Vertebrae C7–T5'],s:[62,75,'Kürek kemiğinin iç kenarı','Margo medialis scapulae']}
+};
 // Kas kartı görselleri: dosya, yazar, lisans (Wikimedia Commons sayfası: commons.wikimedia.org/wiki/File:<dosya>).
 const KAS_GORSEL={
-  chest:['Pectoralis major.png','Nikai','CC BY-SA 3.0'],front_delt:['Deltoid muscle frontal.png','Anatomography','CC BY-SA 2.1 JP'],side_delt:['Deltoid muscle lateral.png','Anatomography','CC BY-SA 2.1 JP'],
+  chest:['Pectoralis major.png','Nikai','CC BY-SA 3.0'],front_delt:['Deltoid muscle frontal.png','Anatomography','CC BY-SA 2.1 JP'],side_delt:['Deltoid muscle frontal.png','Anatomography','CC BY-SA 2.1 JP'],
   rear_delt:['Deltoid muscle back2.png','Anatomography','CC BY-SA 2.1 JP'],traps:['Trapezius back2.png','Anatomography','CC BY-SA 2.1 JP'],upper_back:['Rhomboid muscles back.png','Anatomography','CC BY-SA 2.1 JP'],
   rotator:['Infraspinatus muscle back2.png','Anatomography','CC BY-SA 2.1 JP'],lats:['Latissimus dorsi muscle back.png','Anatomography','CC BY-SA 2.1 JP'],erector:['Gray389 - Erector spinae.png','Henry Vandyke Carter (Gray\'s Anatomy)','kamu malı'],
   core:['Rectus abdominis.png','Nikai','CC BY-SA 3.0'],hip_flexor:['Psoas major muscle01.png','Anatomography','CC BY-SA 2.1 JP'],biceps:['Biceps brachii muscle02.png','Anatomography','CC BY-SA 2.1 JP'],
@@ -2725,12 +2757,40 @@ const ANAT_ANCHOR={chest:['F',20,74],front_delt:['F',40,64],side_delt:['F',49,68
   traps:['B',12,50],rear_delt:['B',40,64],rotator:['B',26,74],upper_back:['B',7,78],lats:['B',26,112],erector:['B',5,132],triceps:['B',47,100],forearm_ext:['B',50,142],
   glute_max:['B',18,166],hamstring:['B',19,204],gastrocnemius:['B',16,244]};
 const ANAT_LBL={chest:'Göğüs',front_delt:'Ön omuz',side_delt:'Yan omuz',rear_delt:'Arka omuz',traps:'Trapez',upper_back:'Kürek arası',rotator:'Döndürücüler',lats:'Kanat',erector:'Bel',core:'Karın',
-  hip_flexor:'Kalça bükücü',biceps:'Pazı',brachialis:'Brakialis',forearm:'Önkol üstü',forearm_flex:'Önkol iç',forearm_ext:'Önkol dış',triceps:'Arka kol',quad:'Ön bacak',rectus_femoris:'Rectus fem.',
+  hip_flexor:'Kalça bükücü',biceps:'Pazı',brachialis:'Brakialis',forearm:'Önkol üstü',forearm_flex:'Önkol iç',forearm_ext:'Önkol dış',triceps:'Arka kol',quad:'Ön bacak',rectus_femoris:'Ön bacak ortası',
   hamstring:'Arka bacak',glute_max:'Kalça',adductor:'İç bacak',gastrocnemius:'Baldır'};
 const ANAT_BODY='<ellipse cx="0" cy="18" rx="12.5" ry="17"/><path d="M0 32L8 32L9 42L0 42Z"/><path d="M0 40L8 40L36 50C44 52 48 60 46 72L40 90C38 110 30 126 26 136C30 142 34 150 34 158L0 164Z"/>'
   +'<path d="M36 50C48 51 54 64 54 80C56 96 56 108 54 122C58 134 60 150 56 168L57 184C55 191 49 191 48 184L48 170C44 150 42 134 42 122C40 108 40 96 40 84Z"/>'
   +'<path d="M1 158L34 155C38 176 36 200 30 216C28 222 28 226 26 232C26 250 22 266 20 280L23 290L10 290L12 278C10 262 6 244 6 228L6 218C4 200 1 184 1 166Z"/>';
+// Harita v2 (07.12.2026 akşam): ön ve arka ayrı, tam genişlik; her etikette Türkçe (kalın) ve Latince (aynı boy) alt alta,
+// iki yana dağıtılır, çizgi kasın üstündeki noktaya gider. all=false iken yalnız çalışan kası olan görünüş çizilir.
+function wrapWords(s,n) { const out=[];let line='';for(const w of String(s).split(' ')){if(line && (line+' '+w).length>n){out.push(line);line=w;}else line=line?line+' '+w:w;}if(line)out.push(line);return out; }
 function muscleMapSVG(g,all=false) {
+  const X=160,Y0=10,LH=31,prim=m=>g.ana.includes(m) || (m==='rectus_femoris' && g.ana.includes('quad'));
+  const role=m=>!m?'n':prim(m)?'p':g.yardimci.includes(m) || (m==='rectus_femoris' && g.yardimci.includes('quad'))?'s':'n';
+  const fill={p:C.prim,s:C.sec,n:'#4a505c'};
+  const half=v=>ANAT_SHAPES.filter(s=>s[1]===v).map(([m,,d])=>`<path d="${d}" fill="${fill[role(m)]}"/>`).join('')
+    +(v==='F'?'<path d="M1 108H17M1 122H18M1 136H18M9 96V156" stroke="#1d2027" stroke-width=".7" fill="none"/>':'<path d="M46 96L47 117" stroke="#1d2027" stroke-width=".6" fill="none"/>');
+  const view=v=>{
+    const L=Object.keys(ANAT_ANCHOR).filter(m=>ANAT_ANCHOR[m][0]===v && (all || role(m)!=='n'))
+      .map(m=>({m,lx:ANAT_ANCHOR[m][1],ay:Y0+ANAT_ANCHOR[m][2]})).sort((a,b)=>a.ay-b.ay);
+    if(!L.length && !all)return '';
+    // Sırayla, o yükseklikte daha boş olan yana koy; sonra her yanda üst üste binmesin diye aşağı it.
+    const side={l:[],r:[]};
+    for(const l of L){const end=s=>side[s].length?side[s].at(-1).y+LH:-99;l.s=end('l')<=end('r')?'l':'r';l.y=Math.max(l.ay-6,end(l.s));side[l.s].push(l);}
+    for(const s of ['l','r']){const a=side[s];const over=a.length?a.at(-1).y+LH-300:0;if(over>0){for(const l of a)l.y-=over;for(let i=a.length-2;i>=0;i--)a[i].y=Math.min(a[i].y,a[i+1].y-LH);}}
+    const lab=L.map(l=>{const r=role(l.m),col=r==='p'?'#ff6b61':r==='s'?'#ffb340':'#c3c8d1',F=l.s==='l',tr=ANAT_LBL[l.m],la=ANAT_LAT[l.m];
+      const w=Math.max(tr.length*7,la.length*6.2),tx=F?4:316,ex=F?tx+w+3:tx-w-3,ax=F?X-l.lx:X+l.lx,kx=F?Math.max(ex+4,X-66):Math.min(ex-4,X+66),ly=l.y+12+5;
+      return `<path d="M${ex} ${ly}H${kx}L${ax} ${l.ay}" stroke="${col}" stroke-width=".9" fill="none"/><circle cx="${ax}" cy="${l.ay}" r="2.4" fill="${col}" stroke="#15171c" stroke-width=".7"/>`
+        +`<text x="${tx}" y="${l.y+12}" text-anchor="${F?'start':'end'}" font-size="12.5" font-weight="${r==='n'?500:700}" fill="${col}">${escapeHTML(tr)}</text>`
+        +`<text x="${tx}" y="${l.y+26}" text-anchor="${F?'start':'end'}" font-size="12" font-style="italic" fill="${r==='n'?'#aab0ba':'#e6e8ec'}">${escapeHTML(la)}</text>`;}).join('');
+    const fig=[1,-1].map(s=>`<g transform="translate(${X} ${Y0}) scale(${s} 1)"><g fill="#2a2e36">${ANAT_BODY}</g><g stroke="#1d2027" stroke-width=".6">${half(v)}</g></g>`).join('');
+    return `<svg class="muscle-map" viewBox="0 0 320 318" role="img" aria-label="${v==='F'?'Ön':'Arka'}: çalışan kaslar" font-family="system-ui,-apple-system,sans-serif" xmlns="http://www.w3.org/2000/svg">${fig}${lab}<text x="${X}" y="314" text-anchor="middle" font-size="10" letter-spacing="1" fill="#8b93a1">${v==='F'?'ÖNDEN':'ARKADAN'}</text></svg>`;
+  };
+  return `<div class="muscle-maps">${view('F')}${view('B')}</div>`;
+}
+// İlk detaylı harita (07.12.2026 öğlen), yedek.
+function muscleMapSVGv1(g,all=false) {
   const XF=118,XB=242,Y0=8,prim=m=>g.ana.includes(m) || (m==='rectus_femoris' && g.ana.includes('quad'));
   const role=m=>!m?'n':prim(m)?'p':g.yardimci.includes(m) || (m==='rectus_femoris' && g.yardimci.includes('quad'))?'s':'n';
   const fill={p:C.prim,s:C.sec,n:'#4a505c'};
@@ -2776,9 +2836,11 @@ function openExerciseGuide(e) {
     <p class="guide-links">${hv?`<a class="hevy-link" href="https://hevy.com/exercise/${hv}" target="_blank" rel="noopener">Hevy'de gör ↗</a>`:''}<a class="hevy-link" href="${youtubeSearch(e.name)}" target="_blank" rel="noopener">YouTube'da izle ↗</a></p>
     ${target?`<p class="target-summary">Hedef: ${escapeHTML(parseTarget(target)?.summary || target)}</p>`:''}
     ${g?`<p>${escapeHTML(g.ozet)}</p>
-    <div class="guide-muscles">${muscleMapSVG(g)}<ul>${list(g.ana,'prim')}${list(g.yardimci,'sec')}<li class="small">Kırmızı: çok çalışır · turuncu: az çalışır, yardım eder (${HEVY_MUSCLES.has(g.id)?'Hevy':'genel bilgi'})</li></ul></div>
-    <details class="guide-more"><summary>Bütün kasların yerini göster</summary>${muscleMapSVG(g,true)}</details>${g.not?`<p class="small">Not: ${escapeHTML(g.not)}</p>`:''}
-    <details class="guide-more kas-bolum" open><summary>Kaslar: nerede, ne işe yarar</summary>${g.ana.map(m=>kasKartHTML(m,'prim')).join('')}${g.yardimci.map(m=>kasKartHTML(m,'sec')).join('')}</details>
+    <div class="guide-muscles">${muscleMapSVG(g)}<p class="small harita-not"><span class="dot prim"></span>çok çalışır <span class="dot sec"></span>az çalışır, yardım eder (${HEVY_MUSCLES.has(g.id)?'Hevy':'genel bilgi'})</p></div>
+    ${g.not?`<p class="small">Not: ${escapeHTML(g.not)}</p>`:''}
+    <h3 class="kas-baslik">Kaslar yakından: nerede, neye bağlı, ne işe yarar</h3>
+    <div class="kas-bolum">${g.ana.map(m=>kasKartHTML(m,'prim')).join('')}${g.yardimci.map(m=>kasKartHTML(m,'sec')).join('')}</div>
+    <details class="guide-more"><summary>Bütün kasların adı ve yeri</summary>${muscleMapSVG(g,true)}</details>
     <details class="guide-more"><summary>Nasıl yapılır, sık hatalar</summary><ol>${g.adimlar.map(s=>`<li>${escapeHTML(s)}</li>`).join('')}</ol>
     <h3>Sık hatalar</h3><ul>${g.hatalar.map(s=>`<li>${escapeHTML(s)}</li>`).join('')}</ul>
     <p class="small">${escapeHTML(g.isinma)} ${escapeHTML(g.tempo || 'Tempo: 2-3 sn kontrollü in, altta zıplatma. Dizde ya da belde batma olursa bırak.')}</p></details>`:''}`);
@@ -2787,10 +2849,32 @@ function openExerciseGuide(e) {
 function kasKartHTML(m,seviye) {
   const k=MUSCLE_INFO[m];if(!k)return '';
   const src=KAS_GORSEL[m], link=src?'https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(src[0].replace(/ /g,'_')):'';
-  return `<div class="kas-kart ${seviye}">${src?`<a class="kas-gorsel" href="${link}" target="_blank" rel="noopener"><img src="data/kas/${m}.jpg" alt="${escapeHTML(k.tr)}: ${escapeHTML(k.sci)}" loading="lazy"></a>`:''}<div class="kas-metin">
+  return `<div class="kas-kart ${seviye}" id="kas-${m}">${src?`<a class="kas-gorsel" href="${link}" target="_blank" rel="noopener" aria-label="${escapeHTML(k.tr)}: büyük görsel (Wikimedia Commons)">${kasFigurSVG(m,seviye)}</a>`:''}<div class="kas-metin">
     <p class="kas-ad"><span class="dot ${seviye}"></span><b>${escapeHTML(k.tr)}</b><span class="kas-seviye">${seviye==='prim'?'çok çalışır':'az çalışır'}</span></p>
     <p class="kas-sci">${escapeHTML(k.sci)}</p><p><b>Nerede:</b> ${escapeHTML(k.yer)}</p><p><b>Ne işe yarar:</b> ${escapeHTML(k.is)}</p>
     ${src?`<p class="kas-kaynak">Görsel: ${escapeHTML(src[1])} · ${escapeHTML(src[2])} · Wikimedia Commons</p>`:''}</div></div>`;
+}
+// Ders kitabı gibi etiketli görsel: solda/sağda anatomi resmi, öbür yanda üç etiket (kas, başladığı kemik, bağlandığı kemik),
+// her biri Türkçe ve Latince aynı boyda; çizgi resimdeki noktaya gider. İşaret yoksa yalnız resim.
+function kasFigurSVG(m,seviye) {
+  const b=KAS_BAG[m], img=`data/kas/${m}.jpg`;
+  if(!b)return `<svg class="kas-figur" viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg"><image href="${img}" width="200" height="240"/></svg>`;
+  const sag=(b.k[0]+b.b[0]+b.s[0])/3>=45, IX=sag?0:140, CX=sag?212:4, CW=124, LH=14.5;
+  const P=([x,y])=>[IX+x*2,6+y*2.4];
+  const col={k:seviye==='prim'?'#e0322a':'#e08600',b:'#1f6fd6',s:'#14936a'};
+  const items=[
+    {t:'k',p:P(b.k),bas:'KAS',tr:ANAT_LBL[m] || MUSCLE_INFO[m].tr,la:ANAT_LAT[m] || ''},
+    {t:'b',p:P(b.b),bas:'BAŞLAR',tr:b.b[2],la:b.b[3]},
+    {t:'s',p:P(b.s),bas:'BAĞLANIR',tr:b.s[2],la:b.s[3]}
+  ].sort((a,c)=>a.p[1]-c.p[1]);
+  let prev=-99;
+  for(const it of items){it.lines=[...wrapWords(it.tr,17).map(x=>['tr',x]),...wrapWords(it.la,18).map(x=>['la',x])];it.h=12+it.lines.length*LH;it.y=Math.max(it.p[1]-10,prev+8);prev=it.y+it.h;}
+  const over=prev-248;if(over>0){for(const it of items)it.y-=over;for(let i=items.length-2;i>=0;i--)items[i].y=Math.min(items[i].y,items[i+1].y-items[i].h-8);if(items[0].y<2){const d=2-items[0].y;for(const it of items)it.y+=d;}}
+  const txt=items.map(it=>{const c=col[it.t],x=sag?CX:CX+CW,anc=sag?'start':'end',ex=sag?CX-3:CX+CW+3,ly=it.y+8;
+    return `<path d="M${ex} ${ly}L${it.p[0]} ${it.p[1]}" stroke="${c}" stroke-width="1.1" fill="none"/><circle cx="${it.p[0]}" cy="${it.p[1]}" r="3.6" fill="${c}" stroke="#fff" stroke-width="1.3"/>`
+      +`<text x="${x}" y="${it.y+10}" text-anchor="${anc}" font-size="10" font-weight="800" letter-spacing=".6" fill="${c}">${it.bas}</text>`
+      +it.lines.map(([k,s],i)=>`<text x="${x}" y="${it.y+12+LH*(i+1)-2}" text-anchor="${anc}" font-size="13" ${k==='tr'?`font-weight="700" fill="${it.t==='k'?c:'#1d2128'}"`:'font-style="italic" fill="#3d4450"'}>${escapeHTML(s)}</text>`).join('');}).join('');
+  return `<svg class="kas-figur" viewBox="0 0 340 252" role="img" font-family="system-ui,-apple-system,sans-serif" xmlns="http://www.w3.org/2000/svg"><rect width="340" height="252" rx="8" fill="#fff"/><image href="${img}" x="${IX}" y="6" width="200" height="240"/>${txt}</svg>`;
 }
 // YouTube araması (Programlayıcı'nın 4.0 rehberindeki gibi): hareketin adı + "nasıl yapılır"; "· 2. tur" gibi ekler atılır (29.11.2026).
 function youtubeSearch(name) { return 'https://www.youtube.com/results?search_query='+encodeURIComponent(name.replace(/\s*·.*$/,'')+' nasıl yapılır'); }
