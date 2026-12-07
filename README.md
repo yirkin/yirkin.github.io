@@ -63,6 +63,16 @@ console.log(parseTarget('3x6-8 RIR 1'));
 6. Commit + `git push origin main`. GitHub Pages otomatik yayınlar (~1-2 dk).
 6. Kullanıcı uygulamayı açtığında/yenilediğinde migration otomatik çalışır, yeni sürüm seçili gelir. Eski sürümler listede kalır (silinmez), kullanıcı isterse geri dönebilir.
 
+## Isınma setleri ve set düzeni satırı (6.0, 07.12.2026)
+
+- Isınma bir hedef grubu olarak yazılır: `1x6-8 ısınma + 3x6-8`. İlk satırın sağında "6-8 · ısınma" görünür, satır sayısı 4 olur.
+- Kartta hedefin altında `setPlanText()` bir satır daha yazar: `1 set ısınma + 3 set`, `1 set ısınma + 2 set tükeniş`, `3 set · son set tükeniş`. Düz `3x8-10` hedeflerde bu satır çıkmaz.
+- "tükeniş" ve "failure" ikisi de tükeniş sayılır.
+
+## Alternatife geçip geri dönmek
+
+`useAlternative()` yeni satıra `altOf` (asıl hareketin kimliği) ve `altOfName` yazar. Böyle bir satırda kart "⇄ değiştir / geri dön" gösterir; pencere asıl hareketin listesini açar, en üstte "Asıl harekete dön" durur. Alternatif, asıl hareketin hedefini kullanır (`exerciseTarget`).
+
 ## Diğer notlar
 
 - **`ORIGINAL_PROGRAM`**: Güray'ın orijinal, değiştirilemez (`deepFreeze`) referans tablosu. Buna dokunulmaz, sadece okunur.

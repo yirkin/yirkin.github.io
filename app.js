@@ -55,6 +55,16 @@ function parseTarget(text) {
   if(lastIntensity)summary+=' · son set '+lastIntensity;
   return {groups,totalSets,hints,summary};
 }
+// Kartta hedefin altındaki set düzeni satırı (07.12.2026, kullanıcı: "hareketin yanına 1 set ısınma 2 set tükeniş yazsın").
+// Yalnız ısınma/çok gruplu ya da "son set" hedeflerde görünür; düz "3x8-10" zaten hedef satırında okunuyor.
+function setPlanText(parsed) {
+  if(!parsed || !(parsed.groups.length>1 || /\bson set\b/.test(parsed.summary)))return '';
+  const label=i=>/ısınma|isinma/i.test(i)?' ısınma':/failure|tükeniş/i.test(i)?' tükeniş':'';
+  let text=parsed.groups.map(g=>`${g.count} set${label(g.intensity)}`).join(' + ');
+  const last=parsed.summary.match(/ · son set (.+)$/);
+  if(last)text+=` · son set ${/failure|tükeniş/i.test(last[1])?'tükeniş':last[1]}`;
+  return text;
+}
 const TARGET_DEFAULTS = {
   'İtiş 1':[['Bench Press','4x6-8 RIR 1-2 son set failure'],['Incline Dumbbell Press','4x6-8 RIR 1-2 son set failure'],['Cable Cross','3x12-15 failure'],['Overhead Press','4x8-10 RIR 1-2'],['Lateral Raise','4x12-15 beyond failure'],['Rear Delt','3x12-15 beyond failure'],['Triceps Pushdown','4x8-10 failure']],
   'Çekiş 1':[['Lat Pulldown','4x8-10 RIR 1-2 son set failure'],['Barbell Row','4x8-10 RIR 1-2 son set failure'],['Cable Row','3x12-15 failure'],['Rope Pullover','3x12-15 failure'],['Pull Up','1xmax failure'],['Barbell Curl','4x8-10 RIR 1 son set failure'],['Dumbbell Curl','4x8-10 RIR 1 son set failure']],
@@ -128,7 +138,7 @@ function markInput(d,e,s) {
 }
 function exerciseOrigin(e) { return e.planSnapshot?.entries.find(p=>p.id===e.id)?.origin || activeVariant(selectedType)?.entries.find(p=>p.id===e.id)?.origin || 'custom'; }
 function originLabel(origin,status=ORIGINAL_PROGRAM.status) { return origin==='reference'?(status==='verified'?'Özgün':'Referans taslağı'):origin==='modified'?'Değiştirildi':'Kişisel'; }
-function exerciseTarget(e) { return (state.programs[selectedType] || []).find(p=>p.id===e.id)?.target || e.planSnapshot?.entries.find(p=>p.id===e.id)?.target || ''; }
+function exerciseTarget(e) { const p=state.programs[selectedType] || []; return p.find(x=>x.id===e.id)?.target || e.planSnapshot?.entries.find(x=>x.id===e.id)?.target || (e.altOf && p.find(x=>x.id===e.altOf)?.target) || ''; }
 function validateSource(s) {
   if(!s || typeof s!=='object' || !['pending','verified','legacy'].includes(s.status) || ['id','version','title','url'].some(k=>typeof s[k]!=='string') || !s.id || !s.version)throw Error('source');
 }
@@ -664,7 +674,59 @@ const NO_MACHINE_UPDATES=[
     ['Bent Over Row (Barbell)','3x6-8 RIR 1',null,'Bent Over Row (Barbell)'],
     ['Lat Pulldown - Close Grip (Cable)','3x6-8 RIR 1','cekis2-dar-pulldown'],
     ['Face Pull','2x12-15 failure','face-pull'],
-    ...KADIR_ARMS_CMT.filter(([n])=>!n.endsWith('· 2. tur'))]}
+    ...KADIR_ARMS_CMT.filter(([n])=>!n.endsWith('· 2. tur'))]},
+  // 6.0 · genel salon (07.12.2026): kullanıcı salonu bir hafta gezip beş günü kendisi yazdı (TASLAK-5.4-genel-salon.md, kök klasörde).
+  // Isınma setleri artık satır: "1x6-8 ısınma + 3x6-8" ilk satırın sağında "ısınma" yazar, kartta "1 set ısınma + 3 set" görünür.
+  // Isınmanın tekrarı söylenmedi, çalışma setinin aralığı yazıldı. Aynı hareket iki günde varsa kimlik ortak olabilir: geçmiş her günde
+  // o günün kaydını gösterir (historyFor). Çekiş 1 ve Çekiş 2 aynı liste; kol kimlikleri Cumartesi'ye ayrı (eski Cumartesi geçmişi sürer).
+  ...(()=>{
+    const cekis=[
+      ['Lat Pulldown (Cable)','4x7-10 failure',null,'Lat Pulldown (Cable)'],
+      ['Chest-Supported Row (Machine)','3x7-8 failure','cekis1-chest-supported-row'],
+      ['Seated Cable Row - V Grip (Cable)','3x7-8 failure',null,'Seated Cable Row - V Grip (Cable)'],
+      ['Rope Straight Arm Pulldown','3x7-8 failure','cekis1-rope-straight-arm-pulldown'],
+      ['Back Extension (Weighted)','2x10 RIR 1-2','cekis1-back-extension'],
+      ['Seated Incline Hammer Curl (Dumbbell)','3x6-10 failure','cekis1-incline-hammer'],
+      ['Seated Incline Curl (Dumbbell)','3x6-8 failure · bilek döndürerek','cekis1-incline-curl'],
+      ['EZ Bar Biceps Curl','3x7-8 failure','cekis1-ez-bar-curl'],
+      ['Reverse Curl (Cable)','4x7-8 failure','cekis1-reverse-curl'],
+      ['Behind the Back Wrist Curl (Barbell)','3x8-10 failure','cekis1-bar-arkadan-bilek-curl'],
+      ['Behind the Back Reverse Wrist Curl (Cable)','3x8-10 failure · ters tutuş','cekis1-arkadan-ters-bilek-curl']];
+    const arms=new Set(['cekis1-incline-hammer','cekis1-incline-curl','cekis1-ez-bar-curl','cekis1-reverse-curl','cekis1-bar-arkadan-bilek-curl','cekis1-arkadan-ters-bilek-curl']);
+    return [
+      {type:'İtiş 1',id:'variant-itis1-salon60-2026-12-07',name:'İtiş 1 6.0 · genel salon',entries:[
+        ['Bench Press','1x6-8 ısınma + 3x6-8'],
+        ['Incline Dumbbell Press','1x6-8 ısınma + 3x6-8'],
+        ['Cable Fly Crossovers','1x10-12 ısınma + 2x10-12 tükeniş',null,['Cable Fly Crossovers','Cable Cross']],
+        ['Lateral Raise (Dumbbell)','3x8-10',null,['Lateral Raise (Dumbbell)','Lateral Raise']],
+        ['Face Pull','3x12-15','face-pull'],
+        ['Shrug (Dumbbell)','3x7-8','dambil-shrug'],
+        ['Skullcrusher (Barbell)','3x6-15 son set failure','itis2-ev-skullcrusher'],
+        ['Triceps Pushdown','3x6-7 failure'],
+        ['Triceps Rope Pushdown','3x6-7 failure','itis1-halat-pushdown'],
+        ['Knee Raise Parallel Bars','3x10-15','karin-knee-raise']]},
+      {type:'Çekiş 1',id:'variant-cekis1-salon60-2026-12-07',name:'Çekiş 1 6.0 · genel salon',entries:cekis},
+      {type:'Bacak',id:'variant-bacak-salon60-2026-12-07',name:'Bacak 6.0 · genel salon',entries:[
+        ['Squat (Barbell)','2x6-8 ısınma + 3x6-8','bacak-bar-squat'],
+        ['Yatay Leg Press','1x8-10 ısınma + 3x8-10','bacak-makineli-2'],
+        ['Oturarak Leg Curl','1x8-12 ısınma + 3x8-12','bacak-makineli-3'],
+        ['Leg Extension','1x10-12 ısınma + 3x10-12','bacak-makineli-5'],
+        ['Hip Adduction (Cable)','2x12-15 RIR 0-1','bacak-kablo-hip-adduction']]},
+      {type:'İtiş 2',id:'variant-itis2-salon60-2026-12-07',name:'İtiş 2 6.0 · genel salon',entries:[
+        ['Shoulder Press (Machine)','1x6-8 ısınma + 3x6-8','itis1-makine-omuz-press'],
+        ['Lateral Raise (Machine)','3x8-10','itis2-lateral-raise-machine'],
+        ['Front Raise (Dumbbell)','3x6-8','itis2-dambil-front-raise'],
+        ['Rear Delt Reverse Fly (Cable)','3x6-8','itis2-kablo-rear-delt'],
+        ['Shrug (Dumbbell)','3x7-8','dambil-shrug'],
+        ['Incline Dumbbell Press','3x6-8'],
+        ['Low Cable Fly Crossovers','3x10-12','itis2-alttan-kablo-fly'],
+        ['Skullcrusher (Barbell)','3x6-15 son set failure','itis2-ev-skullcrusher'],
+        ['Triceps Pushdown','3x6-7 failure'],
+        ['Triceps Rope Pushdown','3x6-7 failure','itis2-halat-pushdown'],
+        ['Knee Raise Parallel Bars','3x10-15','karin-knee-raise']]},
+      {type:'Çekiş 2',id:'variant-cekis2-salon60-2026-12-07',name:'Çekiş 2 6.0 · genel salon',
+        entries:cekis.map(([n,t,id,same])=>[n,t,id && arms.has(id)?id.replace('cekis1-','cekis2-ev-'):id,same])}];
+  })()
 ];
 // Kısa süre yayında kalıp yerini yenisine bırakan sürümler: bir kere kaldırılır (yerine geleni aynı gün ekleniyor).
 const SUPERSEDED_VARIANTS=new Set(['variant-cekis2-makinesiz-2026-11-28','variant-cekis1-makinesiz-2026-11-28',
@@ -776,10 +838,17 @@ const HEVY_EXERCISE={'bench press':'79D0BB3A','incline dumbbell press':'07B38369
   'single arm lateral raise (cable)':'DE68C825','front raise (cable)':'DBB91A3C','shrug (barbell)':'0B841777','bicep curl (cable)':'ADA8623C',
   // 5.x · salon (01.12.2026): hevy-kimlikleri.tsv'den (29.11, hevy.com düzenleyicisi). Chest-Supported Row geçici adı → Seated Row (Machine), kullanıcının makinesi teyit bekliyor.
   'chest fly (machine)':'78683336','rear delt reverse fly (machine)':'D8281C62','chest-supported row (machine)':'1DF4A847','back extension (weighted)':'091737FA',
-  'bent over row (barbell)':'55E6546F','lateral raise (machine)':'D5D0354D','hip thrust (smith machine)':'291ABA92','preacher curl (machine)':'1E9A6B8E'};
+  'bent over row (barbell)':'55E6546F','lateral raise (machine)':'D5D0354D','hip thrust (smith machine)':'291ABA92','preacher curl (machine)':'1E9A6B8E',
+  // 6.0 · genel salon (07.12.2026, hevy-kimlikleri.tsv). Makine omuz press → Hevy'de "Seated Shoulder Press (Machine)".
+  'knee raise parallel bars':'98237BA2','seated incline curl (dumbbell)':'8BAB2735','squat (barbell)':'D04AC939','shoulder press (machine)':'9237BAD1'};
 // data/hareket/<kimlik>-0/1.jpg dosyası olan kimlikler; Flow görseli olmayan her harekette (her gün) gösterilir.
 const HAREKET_FOTO=new Set(['0393F233','059E835D','07B38369','0B9B92BA','0EB695C9','11A123F3','1B2B1E7C','1E42FD5F','37FCC2BB','422B08F1','55E6546F','651F844C','6A6C31A5','72CFFAD5','75A4F6C4','79D0BB3A','8BEBFED6','9273BA17','93A552C6','A5AC6449','AA52E8D2','B8127AD1','D04AC939','D8281C62',
-  '78683336','1DF4A847','091737FA','878CD1D0','D5D0354D','291ABA92','1E9A6B8E']);
+  '78683336','1DF4A847','091737FA','878CD1D0','D5D0354D','291ABA92','1E9A6B8E',
+  // 07.12.2026 (6.0 · genel salon ve alternatifler): free-exercise-db'den en yakın hareketin pozları; bazıları yakın eşdeğer (ör. tek bacak leg press → leg press).
+  'ABEC557F','22578A94','8293E554','C315DC2A','98237BA2','8BAB2735','9237BAD1','046E25A2','112FC6B7','12017185','2EE45F81','32C4D4A2',
+  '36E8F14E','3765684D','3FD83744','4F942934','552AB030','629AE73D','68F8A292','6B4C797E','7E3BC8B6','8B5BED30','9202CC23','9264ADA1',
+  '9372FFAA','ADA8623C','B567DD46','B582299E','B5EFBF9C','BE289E45','C7973E0E','D0C4A899','D3E2AB55','D8460FA6','F1D60854','FAB6EB2F',
+  '08590920','95F2E076','FFABC123','914F3A96','D2387AB1','50DFDFAB','BD86EFD5','0B841777','A05C064D','DBB91A3C','DDCC3821','3601968B','DCFF3E9F','BD5935CF','4F5866F8']);
 // Gün → Hevy rutin bağlantısı (hevy.com/routine/<kod>); telefonda Hevy uygulamasını açar. Rutini olmayan günde bağlantı görünmez.
 const HEVY_ROUTINE={'Çekiş 1':'ebrUfrwpr0Y','Çekiş 2':'ebrUfrwpr0Y'};
 // İngilizce adlarda Türkçe küçük harf (I→ı) eşleşmeyi bozmasın diye ayrı anahtar.
@@ -964,35 +1033,71 @@ Object.entries({'bench press (smith machine)':'Başlangıç 60 kg (bar 10 + yan 
   'romanian deadlift (barbell)':'Plakalı bar 60 → 90 (+10) → Smith RDL · tükeniş yok','bulgarian split squat (dumbbell)':'Dambıl 2 × 10 → 2 × 15 (+2,5 kg) → tempo → Smith squat',
   'behind the back reverse wrist curl (cable)':'Kablo pim → tempo'}).forEach(([k,v])=>{if(EX_ALT[k])EX_ALT[k].merdiven=[v];});
 // Adla bulunamazsa aynı Hevy kimliğini taşıyan tek hareketin listesi (eski adlar: Cable Cross → Cable Fly Crossovers gibi).
+// 6.0 · genel salon (07.12.2026): yeni hareketlerin alternatifleri; her birinin Hevy kimliği ve fotoğrafı var. Varsa eski listenin yerine geçmez.
+Object.entries({
+  'squat (barbell)':[alt('Squat (Smith Machine)','Smith','Rack doluysa ya da tek başına ağır gidiyorsan'),alt('Hack Squat','Makine','Bel yorgunsa'),alt('Yatay Leg Press','Makine','Squat hiç olmuyorsa')],
+  'hip adduction (cable)':[alt('Hip Adduction (Machine)','Makine','Salonda makine varsa'),alt('Squat (Dumbbell)','Dambıl, geniş (sumo) duruş','Kablo doluysa: ayaklar geniş, parmak uçları dışa')],
+  'knee raise parallel bars':[alt('Hanging Knee Raise','Barfiks barı','Alet doluysa: bara asılıp dizleri çek'),alt('Cable Crunch','Kablo, halat','Ağırlıkla çalışmak istersen'),alt('Lying Knee Raise','Bench','Kolların yorulduysa')],
+  'shrug (dumbbell)':[alt('Shrug (Barbell)','Bar','Daha ağır yüklemek için'),alt('Shrug (Cable)','Kablo','Dambıl doluysa')],
+  'front raise (dumbbell)':[alt('Front Raise (Cable)','Kablo','Hareket boyunca sabit gerilim'),alt('Front Raise (Barbell)','Bar ya da plaka','Dambıl doluysa')],
+  'rear delt reverse fly (cable)':[alt('Rear Delt Reverse Fly (Machine)','Makine (reverse pec deck)','Kablo doluysa'),alt('Face Pull','Kablo, halat','Üst sırt da çalışsın istersen'),alt('Chest Supported Reverse Fly (Dumbbell)','Dambıl, eğimli bench','Kablo ve makine doluysa')],
+  'shoulder press (machine)':[alt('Shoulder Press (Dumbbell)','Dambıl','Makine doluysa'),alt('Overhead Press (Smith Machine)','Smith','Ağır gitmek için')],
+  'lateral raise (machine)':[alt('Lateral Raise (Dumbbell)','Dambıl','Makine doluysa'),alt('Single Arm Lateral Raise (Cable)','Kablo','Sabit gerilim, tek kol')],
+  'seated incline curl (dumbbell)':[alt('Bicep Curl (Dumbbell)','Dambıl, ayakta','Bench doluysa; yine bilek döndürerek'),alt('Bicep Curl (Cable)','Kablo','Dambıl doluysa')],
+  'behind the back wrist curl (barbell)':[alt('Behind the Back Wrist Curl (Cable)','Kablo','Bar doluysa'),alt('Seated Wrist Curl (Barbell)','Bar, oturarak','Arkadan tutuş rahatsızsa')],
+  'bench press':[alt('Bench Press (Smith Machine)','Smith','Bench doluysa ya da tek başına tükenişe gidiyorsan'),alt('Bench Press (Dumbbell)','Dambıl','Bar doluysa')],
+  'incline dumbbell press':[alt('Incline Bench Press (Barbell)','Bar','Dambıl doluysa'),alt('Incline Bench Press (Smith Machine)','Smith','Tek başına ağır gidiyorsan')],
+  'chest-supported row (machine)':[alt('Chest Supported Incline Row (Dumbbell)','Dambıl, eğimli bench','Makine doluysa'),alt('Seated Cable Row - Bar Grip','Kablo, düz bar','Makine yoksa'),alt('Dumbbell Row','Dambıl, tek kol','Bench boşsa')],
+  'rope straight arm pulldown':[alt('Straight Arm Lat Pulldown (Cable)','Kablo, düz bar','Halat yoksa'),alt('Single Arm Lat Pulldown','Kablo, tek kol','Değişiklik için')],
+  'back extension (weighted)':[alt('Back Extension (Hyperextension)','Hiperekstansiyon sehpası, ağırlıksız','Bel yorgunsa'),alt('Back Extension (Machine)','Makine','Sehpa doluysa')]
+}).forEach(([k,list])=>{if(!EX_ALT[k])EX_ALT[k]={alternatifler:list};});
+Object.entries({'hanging knee raise':'08590920','lying knee raise':'BD5935CF','squat (dumbbell)':'DCFF3E9F','hip adduction (machine)':'8BEBFED6','front raise (barbell)':'BD86EFD5',
+  'straight arm lat pulldown (cable)':'D2387AB1','back extension (hyperextension)':'4F5866F8','back extension (machine)':'A05C064D'})
+  .forEach(([k,v])=>{if(!HEVY_EXERCISE[k])HEVY_EXERCISE[k]=v;});
 const EX_ALT_BY_ID=(()=>{const seen=new Map();for(const k of Object.keys(EX_ALT)){const id=HEVY_EXERCISE[k];if(!id)continue;seen.set(id,seen.has(id)?null:k);}return seen;})();
 function exAlternatives(name) {
   const key=hevyKey(name), byId=EX_ALT_BY_ID.get(hevyId(name));
   const a=EX_ALT[key] || (byId?EX_ALT[byId]:null);
   return a && (a.alternatifler?.length || a.merdiven?.length) ? a : null;
 }
+function altPhotoHTML(id) {
+  if(id && typeof FLOW_MEDIA!=='undefined' && FLOW_MEDIA.has(id))return `<span class="alt-thumb" aria-hidden="true"><img src="data/flow/${id}.jpg" alt="" loading="lazy"></span>`;
+  return id && HAREKET_FOTO.has(id)?`<span class="alt-thumb" aria-hidden="true"><img src="data/hareket/${id}-0.jpg" alt="" loading="lazy"><img src="data/hareket/${id}-1.jpg" alt="" loading="lazy"></span>`:'';
+}
 function openAlternatives(e,index) {
-  const a=exAlternatives(e.name);if(!a)return;
+  // 07.12.2026 düzeltme: alternatife geçilen satırda da bu pencere açılır (önceden açılmıyordu, geri dönülemiyordu).
+  // Liste her zaman asıl hareketinkidir; en üstte "asıl harekete dön" durur, şu an yapılan alternatif işaretlenir.
+  const base=e.altOf?{id:e.altOf,name:e.altOfName || e.name}:e;
+  const a=exAlternatives(base.name);if(!a)return;
   // Günün programında zaten olan alternatif (ör. 4.1 Pazartesi: halat ve düz bar pushdown ikisi de var) düğme yerine not gösterir.
-  const inDay=new Set((state.programs[selectedType] || []).map(p=>normalizeName(p.name)));
-  const rows=(a.alternatifler || []).map((x,j)=>{const id=hevyId(x.ad);return `<li class="alt-item"><div class="alt-text"><strong>${escapeHTML(x.ad)}</strong> <span class="alt-eq">${escapeHTML(x.ekipman)}</span>${x.ne?`<span class="small alt-when">${escapeHTML(x.ne)}</span>`:''}</div><div class="alt-actions">${id?`<a class="hevy-link" href="https://hevy.com/exercise/${id}" target="_blank" rel="noopener">Hevy ↗</a>`:''}${inDay.has(normalizeName(x.ad))?'<span class="small">bugünkü listede</span>':`<button class="inline-action" data-alt-use="${j}" aria-label="Bugün ${escapeHTML(e.name)} yerine ${escapeHTML(x.ad)}">Bugün bunu yap</button>`}</div></li>`;}).join('');
-  openModal(`${e.name} · alternatifler`,`${rows?`<ul class="alt-list">${rows}</ul>`:''}${a.merdiven?.length?`<h3>Ekipman merdiveni</h3><ol class="alt-ladder">${a.merdiven.map(m=>`<li>${escapeHTML(m)}</li>`).join('')}</ol>`:''}<p class="small">${escapeHTML(a.kural || ALT_RULE)}</p><p class="small">"Bugün bunu yap" sadece bugünkü listeyi değiştirir, program aynı kalır. Alternatifin geçmişi kendi adıyla tutulur.</p>`);
+  const inDay=new Set((state.programs[selectedType] || []).filter(p=>p.id!==base.id).map(p=>normalizeName(p.name)));
+  const now=normalizeName(e.name);
+  const item=(x,j,back)=>{const id=hevyId(x.ad);const action=normalizeName(x.ad)===now?'<span class="small">şu an bu</span>':!back && inDay.has(normalizeName(x.ad))?'<span class="small">bugünkü listede</span>':`<button class="inline-action" data-alt-use="${j}" aria-label="${back?'Asıl harekete dön: ':'Bugün bunu yap: '}${escapeHTML(x.ad)}">${back?'Asıl harekete dön':'Bugün bunu yap'}</button>`;
+    return `<li class="alt-item">${altPhotoHTML(id)}<div class="alt-text"><strong>${escapeHTML(x.ad)}</strong> <span class="alt-eq">${escapeHTML(x.ekipman)}</span>${x.ne?`<span class="small alt-when">${escapeHTML(x.ne)}</span>`:''}</div><div class="alt-actions">${id?`<a class="hevy-link" href="https://hevy.com/exercise/${id}" target="_blank" rel="noopener">Hevy ↗</a>`:''}${action}</div></li>`;};
+  const choices=[...(e.altOf?[{ad:base.name,ekipman:'programdaki',ne:'',back:true}]:[]),...(a.alternatifler || [])];
+  const rows=choices.map((x,j)=>item(x,j,x.back)).join('');
+  openModal(`${base.name} · alternatifler`,`${rows?`<ul class="alt-list">${rows}</ul>`:''}${a.merdiven?.length?`<h3>Ekipman merdiveni</h3><ol class="alt-ladder">${a.merdiven.map(m=>`<li>${escapeHTML(m)}</li>`).join('')}</ol>`:''}<p class="small">${escapeHTML(a.kural || ALT_RULE)}</p><p class="small">"Bugün bunu yap" sadece bugünkü listeyi değiştirir, program aynı kalır. Alternatifin geçmişi kendi adıyla tutulur.</p>`);
   $('#modal-content').onclick=event=>{
     const b=event.target.closest?.('[data-alt-use]');if(!b)return;
-    const x=a.alternatifler[Number(b.dataset.altUse)];if(x)useAlternative(e.id,index,x);
+    const x=choices[Number(b.dataset.altUse)];if(x)useAlternative(e.id,index,x,base);
   };
 }
 // Bugünlük değişim: alternatif aynı yere girer; asıl hareketin yazılmış satırı varsa o kalır, alternatif altına eklenir.
-function useAlternative(id,index,x) {
+function useAlternative(id,index,x,base={id,name:''}) {
   if(ensureDay()){$('#modal').close();return;}
   const d=draft(), i=d.exercises[index]?.id===id?index:d.exercises.findIndex(e=>e.id===id);
   const e=d.exercises[i];if(!e){$('#modal').close();return;}
-  const source=resolveExercise(x.ad);
+  // Asıl harekete dönüş: programdaki kimlik ve ad geri gelir, "alternatif" işareti kalkar.
+  const back=x.back===true;
+  const source=back?{id:base.id}:resolveExercise(x.ad);
   if(d.exercises.some(y=>y.id===source.id)){notify(`${x.ad} bugün zaten listede.`);$('#modal').close();return;}
-  const next={id:source.id,name:x.ad,extra:true,sets:Array.from({length:Math.max(1,e.sets.length)},blankSet)};
+  const inProgram=(state.programs[selectedType] || []).some(p=>p.id===source.id);
+  const next={id:source.id,name:x.ad,extra:!inProgram,sets:Array.from({length:Math.max(1,e.sets.length)},blankSet)};
+  if(!back){next.altOf=base.id;next.altOfName=base.name || e.name;}
   const typed=e.sets.some(s=>setText(s).trim());
   if(typed)d.exercises.splice(i+1,0,next);else d.exercises.splice(i,1,next);
   persist();$('#modal').close();render();
-  notify(typed?`${x.ad} eklendi; ${e.name} yazdığın satırlarla duruyor.`:`Bugün ${e.name} yerine ${x.ad}. Program değişmedi.`);
+  notify(typed?`${x.ad} eklendi; ${e.name} yazdığın satırlarla duruyor.`:back?`${x.ad} hareketine geri dönüldü.`:`Bugün ${e.name} yerine ${x.ad}. Program değişmedi.`);
 }
 function knownExercises() {
   return [...Object.values(state.programs).flat(),...Object.values(state.drafts).flatMap(r=>r.exercises),...allRecords().flatMap(r=>r.exercises)];
@@ -1093,7 +1198,7 @@ function render() {
   $('#cards').innerHTML = draft().exercises.map((e,i) => {
     const target=exerciseTarget(e), parsed=parseTarget(target);
     const hv=hevyId(e.name), hevyURL=hv?`https://hevy.com/exercise/${hv}`:'', guide=exGuide(e.name), fk=flowKey(e.name), photo=hv && !fk && HAREKET_FOTO.has(hv);
-    return `<section class="card ${exerciseOrigin(e)==="reference"?"":"personal-movement"}" data-card="${i}"><div class="card-head"><button class="handle" aria-label="${escapeHTML(e.name)} sırasını sürükleyerek değiştir">⠿</button>${photo?`<a class="ex-thumb" href="${hevyURL}" target="_blank" rel="noopener" aria-label="${escapeHTML(e.name)}: Hevy'de hareketi aç"><img src="data/hareket/${hv}-0.jpg" alt="" loading="lazy"><img src="data/hareket/${hv}-1.jpg" alt="" loading="lazy"></a>`:''}${fk?`<button class="ex-thumb ex-flow" data-action="guide" aria-label="${escapeHTML(e.name)}: nasıl yapılır, hangi kaslar"><img src="data/flow/${fk}.jpg" alt="" loading="lazy"></button>`:guide?`<button class="ex-thumb ex-anim" data-action="guide" aria-label="${escapeHTML(e.name)}: nasıl yapılır, hangi kaslar">${exAnimSVG(guide,'thumb-svg')}</button>`:''}<div class="card-title"><h2>${escapeHTML(e.name)}</h2><small class="origin-label">${originLabel(exerciseOrigin(e),(e.planSnapshot || activeVariant(selectedType))?.source.status)}${hv?` · <a class="hevy-link" href="${hevyURL}" target="_blank" rel="noopener">Hevy ↗</a>`:''}${exAlternatives(e.name)?` · <button class="alt-link" data-action="alternatives" aria-label="${escapeHTML(e.name)}: alternatifler ve ekipman merdiveni">⇄ alternatif</button>`:''}</small>${target?`<p class="target-summary">${escapeHTML(parsed?.summary || target)}</p>`:''}</div><details class="menu"><summary aria-label="Hareket işlemleri">⋯</summary><div class="actions"><button data-action="up">Yukarı taşı</button><button data-action="down">Aşağı taşı</button><button data-action="history">Geçmiş</button><button data-action="remove">Bugünden çıkar</button></div></details></div><div class="rows">${e.sets.map((s,j)=>rowHTML(e,s,j,parsed)).join('')}</div><div class="card-foot"><button class="add-row" data-action="add-row">+ satır</button>${lastSets(e.id)?.sets.some(Boolean)?`<button class="add-row fill-last" data-action="fill-last" aria-label="${escapeHTML(e.name)} boş satırlarını geçen seferki gibi doldur">↺ geçen seferki</button>`:''}</div></section>`;
+    return `<section class="card ${exerciseOrigin(e)==="reference"?"":"personal-movement"}" data-card="${i}"><div class="card-head"><button class="handle" aria-label="${escapeHTML(e.name)} sırasını sürükleyerek değiştir">⠿</button>${photo?`<a class="ex-thumb" href="${hevyURL}" target="_blank" rel="noopener" aria-label="${escapeHTML(e.name)}: Hevy'de hareketi aç"><img src="data/hareket/${hv}-0.jpg" alt="" loading="lazy"><img src="data/hareket/${hv}-1.jpg" alt="" loading="lazy"></a>`:''}${fk?`<button class="ex-thumb ex-flow" data-action="guide" aria-label="${escapeHTML(e.name)}: nasıl yapılır, hangi kaslar"><img src="data/flow/${fk}.jpg" alt="" loading="lazy"></button>`:guide?`<button class="ex-thumb ex-anim" data-action="guide" aria-label="${escapeHTML(e.name)}: nasıl yapılır, hangi kaslar">${exAnimSVG(guide,'thumb-svg')}</button>`:''}<div class="card-title"><h2>${escapeHTML(e.name)}</h2><small class="origin-label">${originLabel(exerciseOrigin(e),(e.planSnapshot || activeVariant(selectedType))?.source.status)}${hv?` · <a class="hevy-link" href="${hevyURL}" target="_blank" rel="noopener">Hevy ↗</a>`:''}${exAlternatives(e.altOfName || e.name)?` · <button class="alt-link" data-action="alternatives" aria-label="${escapeHTML(e.name)}: alternatifler ve ekipman merdiveni">⇄ ${e.altOf?'değiştir / geri dön':'alternatif'}</button>`:''}</small>${e.altOf?`<p class="target-summary small">Bugün ${escapeHTML(e.altOfName || '')} yerine</p>`:''}${target?`<p class="target-summary">${escapeHTML(parsed?.summary || target)}</p>`:''}${setPlanText(parsed)?`<p class="set-plan">${escapeHTML(setPlanText(parsed))}</p>`:''}</div><details class="menu"><summary aria-label="Hareket işlemleri">⋯</summary><div class="actions"><button data-action="up">Yukarı taşı</button><button data-action="down">Aşağı taşı</button><button data-action="history">Geçmiş</button><button data-action="remove">Bugünden çıkar</button></div></details></div><div class="rows">${e.sets.map((s,j)=>rowHTML(e,s,j,parsed)).join('')}</div><div class="card-foot"><button class="add-row" data-action="add-row">+ satır</button>${lastSets(e.id)?.sets.some(Boolean)?`<button class="add-row fill-last" data-action="fill-last" aria-label="${escapeHTML(e.name)} boş satırlarını geçen seferki gibi doldur">↺ geçen seferki</button>`:''}</div></section>`;
   }).join('');
   document.querySelectorAll('textarea').forEach(resize);
   renderExtras(); renderReminders();
@@ -1761,7 +1866,7 @@ async function offlineStatus() {
     if(reg?.installing) return 'Çevrimdışı dosyalar hazırlanıyor. Biraz sonra bu bölümü yeniden kontrol et.';
     if(reg?.waiting) return 'Yeni sürüm hazır. Güncellemeyi uygula düğmesine basabilirsin.';
     if(!reg?.active || !navigator.serviceWorker.controller) return 'Çevrimdışı henüz hazır değil. İlk kurulumdan sonra bu adresi yeniden aç.';
-    const keys=await caches.keys(), names=keys.filter(k=>k==='spor-pwa-v5-0-35b08550dd');
+    const keys=await caches.keys(), names=keys.filter(k=>k.startsWith('spor-pwa-'));
     const required=['/','/app.js','/styles.css','/data/telegram-workouts.json','/manifest.webmanifest','/icons/apple-touch-icon.png','/icons/icon-192.png','/icons/icon-512.png'];
     for(const name of names) {const cache=await caches.open(name);const hit=await Promise.all(required.map(p=>cache.match(p)));if(hit.every(r=>r?.ok))return 'Çevrimdışı hazır: uygulama dosyaları önbellekte. Verilerin bu cihazda saklanır.';}
     return 'Çevrimdışı henüz hazır değil; uygulama dosyalarının önbelleği tamamlanmamış.';

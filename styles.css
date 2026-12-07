@@ -79,3 +79,11 @@ header{top:0;margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:calc
 .guide-links{display:flex;flex-wrap:wrap;gap:8px 16px}
 .alt-actions .inline-action{margin:0;font-size:11px;white-space:nowrap}
 #modal-content ol.alt-ladder li{font-size:13px;line-height:1.45;margin:2px 0}
+
+/* 07.12.2026: set düzeni satırı (1 set ısınma + 3 set) ve alternatif fotoğrafları */
+.set-plan{margin:0 0 2px;font-size:11px;line-height:1.4;color:var(--text,inherit);font-weight:600;overflow-wrap:anywhere}
+.alt-thumb{position:relative;flex:0 0 46px;width:46px;height:46px;border-radius:8px;overflow:hidden;background:#fff;border:1px solid var(--line)}
+.alt-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.alt-thumb img+img{animation:ex-flip 2.4s steps(1,end) infinite}
+@media (prefers-reduced-motion:reduce){.alt-thumb img+img{animation:none;opacity:0}}
+.alt-item .alt-text{flex:1}
