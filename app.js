@@ -2387,7 +2387,9 @@ const exGuide = name => { const id=hevyId(name), key=GUIDE_BY_NAME[hevyKey(name)
 // kare Nano Banana, 4 sn video Omni 1.2 Flash; ileri-geri döngü. Hevy'nin videoları kullanılmadı. Dosyalar data/flow/<Hevy kimliği>.jpg ve .mp4;
 // ters bilek curl aynı Hevy kimliğini paylaştığı için "-ters" ekiyle ayrı. Komutlar: flow-videolar/komutlar.md.
 const FLOW_MEDIA=new Set(['0FBF7195','3A6FA3D1','651F844C','B09A1304','DE68C825','875F585F','94B7239B','93A552C6','23A48484','6A6C31A5','55E6546F','F1E57334','0393F233','C01F58D1','01A35BF9','9F48F858','DDB29047','DDB29047-ters',
-  '293483AD','DBB91A3C','BE640BA0','0B841777','914F3A96','4E5257DE','2B4B7310','B5D3A742','1E42FD5F','0EB695C9','11A123F3','0B9B92BA','75A4F6C4','8BEBFED6']);
+  '293483AD','DBB91A3C','BE640BA0','0B841777','914F3A96','4E5257DE','2B4B7310','B5D3A742','1E42FD5F','0EB695C9','11A123F3','0B9B92BA','75A4F6C4','8BEBFED6',
+  // 6.0 genel salon (07.12.2026, Flow'un yeni asistanıyla; aynı tarz): kalan üçü (22578A94, D5D0354D, 8293E554) kredi yenilenince
+  '79D0BB3A','07B38369','422B08F1','ABEC557F','98237BA2','1DF4A847','9273BA17','091737FA','8BAB2735','D04AC939','9237BAD1','C315DC2A']);
 const flowKey = name => { const id=hevyId(name);if(!id)return null;const k=exGuide(name)?.ters?id+'-ters':id;return FLOW_MEDIA.has(k)?k:null; };
 const AL={shin:32,thigh:34,trunk:44,up:21,fore:19,foot:11}, ANIM_FRAMES=48, ANIM_DUR='4.4s';
 const C={bg:'#15171c',floor:'#2b2f37',mach:'#566070',machL:'#7d8796',body:'#b7bdc9',far:'#6c7482',prim:'#ff3b30',sec:'#ff9f0a',txt:'#c9ced6'};
